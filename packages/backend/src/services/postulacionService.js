@@ -82,14 +82,19 @@ export class PostulacionService {
    *   postulación vigente, el proyecto está finalizado o la búsqueda cerrada; 400 si la persona
    *   no tiene ninguna habilidad requerida.
    */
-  async crearPostulacion(proyectoId, perfilId, personaColaboradoraId, anonima = false) {
-    const persona =
-      await this.personaColaboradoraService.obtenerPersonaColaboradoraPorId(personaColaboradoraId);
+  async crearPostulacion(proyectoId, perfilId, personaColaboradoraId, anonima = false, cuenta) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
+
+    const persona = await this.personaColaboradoraService.obtenerPersonaColaboradoraPorId(
+      cuenta.id,
+    );
     const proyecto = await this.proyectoService.obtenerProyectoPorId(proyectoId);
     const perfil = await this.proyectoService.obtenerPerfilPorId(proyectoId, perfilId);
 
     const postulacionExistenete = await this.repository.obtenerPorPersonaProyectoPerfil(
-      personaColaboradoraId,
+      persona._id,
       proyectoId,
       perfilId,
     );
@@ -135,6 +140,16 @@ export class PostulacionService {
     return postulacion;
   }
 
+  exigirDueno(idDuenio, cuenta) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
+
+    if (String(cuenta.id) !== String(idDuenio)) {
+      throw new AppError("Acceso denegado: no tenés permiso para acceder a este recurso", 403);
+    }
+  }
+
   // VISTAS PÚBLICAS
   /**
    * Postulaciones de una persona, armadas como vista para ella.
@@ -142,7 +157,8 @@ export class PostulacionService {
    * @returns {Promise<VistaPostulacionDePersona[]>}
    * @throws {AppError} 404 si la persona no existe.
    */
-  async obtenerDePersona(personaColaboradoraId) {
+  async obtenerDePersona(personaColaboradoraId, cuenta) {
+    this.exigirDueno(personaColaboradoraId, cuenta);
     await this.personaColaboradoraService.obtenerPersonaColaboradoraPorId(personaColaboradoraId);
 
     const postulaciones = await this.repository.obtenerPorPersona(personaColaboradoraId);
@@ -157,7 +173,8 @@ export class PostulacionService {
    * @returns {Promise<VistaPostulacionDeColectivo[]>}
    * @throws {AppError} 404 si el colectivo no existe.
    */
-  async obtenerDeColectivo(colectivoId, estado) {
+  async obtenerDeColectivo(colectivoId, estado, cuenta) {
+    this.exigirDueno(colectivoId, cuenta);
     await this.colectivoService.obtenerColectivoPorId(colectivoId);
 
     const postulaciones = await this.repository.obtenerPorColectivo(colectivoId, estado);
@@ -202,14 +219,17 @@ export class PostulacionService {
    *   si `nuevoEstado` no es ACEPTADA ni RECHAZADA.
    * @throws {AppError} 404 si no existe; 409 si ya estaba resuelta.
    */
-  async actualizarEstado(postulacionId, nuevoEstado, colectivoId) {
+  async actualizarEstado(postulacionId, nuevoEstado, colectivoId, cuenta) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
     const postulacion = await this.repository.obtenerPostulacionPorId(postulacionId);
     if (!postulacion) {
       throw new AppError(ErrorCatalog.POSTULACION_NO_ENCONTRADA, 404, postulacionId);
     }
-    //if (postulacion.colectivo.toString() !== colectivoId.toString()) {
-    //throw new AppError(ErrorCatalog.POSTULACION_NO_PERTENECE_A_COLECTIVO, 403);
-    //}
+    if (postulacion.colectivo.toString() !== cuenta.id.toString()) {
+      throw new AppError(ErrorCatalog.POSTULACION_NO_PERTENECE_A_COLECTIVO, 403);
+    }
 
     if (postulacion.estado !== EstadoPostulacion.PENDIENTE) {
       throw new AppError(ErrorCatalog.POSTULACION_YA_RESUELTA, 409);
