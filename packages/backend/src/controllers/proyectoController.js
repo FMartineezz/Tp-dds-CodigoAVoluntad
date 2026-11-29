@@ -24,6 +24,7 @@ export class ProyectoController {
       req.body.fechaCierre,
       req.body.fechaLimiteBusqueda,
       req.body.urlDonaciones,
+      req.cuenta,
     );
     // 201 + header Location: la URL donde se puede consultar el recurso recién creado
     res.status(201).location(`/proyectos/${proyecto._id}`).json(proyecto);
@@ -78,7 +79,7 @@ export class ProyectoController {
   actualizarProyecto = async (req, res) => {
     const id = req.params.id;
 
-    const proyecto = await this.proyectoService.actualizarProyecto(id, req.body);
+    const proyecto = await this.proyectoService.actualizarProyecto(id, req.body, req.cuenta);
 
     res.status(200).json(proyecto);
   };
