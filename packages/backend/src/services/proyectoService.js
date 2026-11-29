@@ -264,7 +264,7 @@ export class ProyectoService {
     if (!proyecto) {
       throw new AppError(ErrorCatalog.PROYECTO_NO_ENCONTRADO, 404, id);
     }
-    exigirDueno(proyecto, cuenta);
+    this.exigirDueno(proyecto, cuenta);
 
     if (!cambios || typeof cambios !== "object" || Array.isArray(cambios)) {
       throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
