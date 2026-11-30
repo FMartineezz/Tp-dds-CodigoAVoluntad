@@ -1,9 +1,12 @@
 import { Router } from "express";
-import { mensajeController } from "../container.js";
+import { mensajeController, cargarCuenta } from "../container.js";
 import {
   validarMensaje,
   validarLecturaDeMensajes,
 } from "../middlewares/validations/mensajeValidation.js";
+import { verifyToken, exigirRol } from "../middlewares/auth.js";
+
+const colOOrg = [verifyToken, cargarCuenta, exigirRol("col", "org")];
 
 /**
  * Rutas de mensajes: envío y marcado como leídos.
@@ -12,9 +15,14 @@ import {
 export default function mensajeRoutes() {
   const router = Router();
 
-  router.post("/mensajes", validarMensaje, mensajeController.enviarMensaje);
+  router.post("/mensajes", ...colOOrg, validarMensaje, mensajeController.enviarMensaje);
 
-  router.patch("/mensajes", validarLecturaDeMensajes, mensajeController.marcarComoLeidos);
+  router.patch(
+    "/mensajes",
+    ...colOOrg,
+    validarLecturaDeMensajes,
+    mensajeController.marcarComoLeidos,
+  );
 
   return router;
 }
