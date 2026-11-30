@@ -146,7 +146,7 @@ export class MensajeService {
    * @returns {Promise<MensajeGuardado[]>}
    * @throws {AppError} 404 si no existe el colectivo.
    */
-  async verMensajesColectivo(colectivoId) {
+  async verMensajesColectivo(colectivoId, cuenta) {
     if (!cuenta || String(cuenta.id) !== String(colectivoId)) {
       throw new AppError("Acceso denegado: no podés ver mensajes de otro colectivo", 403);
     }
