@@ -62,7 +62,7 @@ export class MensajeService {
    * @throws {AppError} 404 si no existe el colectivo, la persona o el proyecto; 403 si el
    *   proyecto no es del colectivo, la persona no acepta mensajes o no hay conversación previa.
    */
-  async enviarMensaje(colectivoId, personaColaboradoraId, proyectoId, texto) {
+  async enviarMensaje(colectivoId, personaColaboradoraId, proyectoId, texto, cuenta) {
     this.exigirParticipante(colectivoId, personaColaboradoraId, cuenta);
 
     const emisor = cuenta.tipo === "org" ? Emisor.COLECTIVO : Emisor.PERSONA;
