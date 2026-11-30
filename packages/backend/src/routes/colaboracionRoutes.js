@@ -1,7 +1,10 @@
 import { Router } from "express";
-import { colaboracionController } from "../container.js";
+import { cargarCuenta, colaboracionController } from "../container.js";
 import { exigirIdsValidos } from "../middlewares/validations/idValidation.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
+import { exigirRol, verifyToken } from "../middlewares/auth.js";
+
+const OrgOCol = [verifyToken, cargarCuenta, exigirRol("col", "org")];
 
 /**
  * Rutas de colaboraciones: consulta, baja y listados por persona o proyecto.
@@ -20,7 +23,7 @@ export default function colaboracionRoutes() {
   router.get("/colaboraciones/:id", colaboracionController.obtenerColaboracionPorId);
 
   // Baja: ?por=persona o ?por=colectivo registra quién la dio (opcional)
-  router.delete("/colaboraciones/:id", colaboracionController.desactivarColaboracion);
+  router.delete("/colaboraciones/:id", ...OrgOCol, colaboracionController.desactivarColaboracion);
 
   // Historial de una colaboradora y equipo de un proyecto (activas y dadas de baja)
   router.get(

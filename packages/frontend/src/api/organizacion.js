@@ -190,7 +190,10 @@ function aPostulacionDeLaVista(p) {
     persona: {
       id: persona.id ?? persona._id,
       nombre: persona.nombreFantasia ?? "Colaboradora",
-      foto: urlDeFotoSubida("colaboradoras", persona.id ?? persona._id, persona.fotoSubida) ?? persona.foto ?? null,
+      foto:
+        urlDeFotoSubida("colaboradoras", persona.id ?? persona._id, persona.fotoSubida) ??
+        persona.foto ??
+        null,
       habilidades: (persona.habilidades ?? []).map((h) => h.titulo),
       presentacion: persona.presentacion ?? "",
     },
@@ -232,9 +235,7 @@ export async function obtenerEquipoDelProyecto(proyectoId) {
 // DELETE /colaboraciones/:id → baja lógica (libera el cupo del perfil).
 export async function darDeBajaColaboracion(colaboracionId) {
   // ?por=colectivo deja registrado que la baja la dio la organización
-  const { data } = await api.delete(`/colaboraciones/${colaboracionId}`, {
-    params: { por: "colectivo" },
-  });
+  const { data } = await api.delete(`/colaboraciones/${colaboracionId}`);
   return data;
 }
 

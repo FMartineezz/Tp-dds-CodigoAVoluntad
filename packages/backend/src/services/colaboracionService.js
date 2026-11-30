@@ -131,12 +131,28 @@ export class ColaboracionService {
    * @returns {Promise<void>}
    * @throws {AppError} 400 si `bajaPor` no es válido; 404 si no existe; 409 si ya estaba dada de baja.
    */
-  async desactivarColaboracion(id, bajaPor) {
-    if (bajaPor !== undefined && !Object.values(OrigenBaja).includes(bajaPor)) {
-      throw new AppError(ErrorCatalog.COLABORACION_ORIGEN_BAJA_INVALIDO, 400);
-    }
 
+  async exigirParticipacion(colaboracion, cuenta) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
+    //Si es Person, verifico que sea la misma que la que se quiere dar de baja de esa colaboraracion
+    const personaId = colaboracion.personaColaboradora?._id ?? colaboracion.personaColaboradora;
+    if (cuenta.tipo === "col" && String(cuenta.id) === String(personaId)) return;
+
+    //Si es Colectivo, verifico que la colaboracion pertenezca a ese colectivo mediante el proyecto
+    if (cuenta.tipo === "org") {
+      const proyectoId = colaboracion.proyecto?._id ?? colaboracion.proyecto;
+      const proyecto = await this.proyectoService.obtenerProyectoPorId(proyectoId);
+      const colectivoId = proyecto.colectivo?._id ?? proyecto.colectivo;
+      if (String(cuenta.id) === String(colectivoId)) return;
+    }
+  }
+
+  async desactivarColaboracion(id, cuenta) {
     const colaboracion = await this.colaboracionRepository.obtenerPorId(id);
+
+    await this.exigirParticipacion(colaboracion, cuenta);
 
     if (!colaboracion) {
       throw new AppError(ErrorCatalog.COLABORACION_NO_ENCONTRADA, 404, id);
@@ -146,6 +162,7 @@ export class ColaboracionService {
       throw new AppError(ErrorCatalog.COLABORACION_YA_DADA_DE_BAJA, 409, id);
     }
 
+    const bajaPor = cuenta.tipo === "col" ? OrigenBaja.PERSONA : OrigenBaja.COLECTIVO;
     await this.colaboracionRepository.desactivar(id, bajaPor);
   }
 

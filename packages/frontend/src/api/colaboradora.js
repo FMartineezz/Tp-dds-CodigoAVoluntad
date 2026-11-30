@@ -199,7 +199,7 @@ async function idsDeColaboracionesValoradas(id) {
 // DELETE /colaboraciones/:id → baja lógica (permanente: habría que volver a postularse).
 export async function darseDeBaja(idColaboracion) {
   // ?por=persona deja registrado que la baja la dio ella (no el colectivo)
-  await api.delete(`/colaboraciones/${idColaboracion}`, { params: { por: "persona" } });
+  await api.delete(`/colaboraciones/${idColaboracion}`);
 }
 
 // POST /valoraciones → la persona valora al colectivo de una colaboración terminada.
@@ -242,14 +242,13 @@ export async function obtenerProyectosAcordes(id, { pagina = 1, limite = 20 } = 
 // y espera a que terminen todos (si uno falla, falla todo y la pantalla muestra el error).
 export async function obtenerPanel(id) {
   // Las notificaciones no van acá: las pide «Última actividad» (hooks/useNotificaciones.js).
-  const [perfil, postulaciones, colaboraciones, mensajes, acordes] =
-    await Promise.all([
-      api.get(`/colaboradoras/${id}`).then(({ data }) => data),
-      obtenerPostulaciones(id),
-      obtenerMisColaboraciones(id),
-      api.get(`/colaboradoras/${id}/mensajes`).then(({ data }) => data),
-      obtenerProyectosAcordes(id, { pagina: 1, limite: 20 }),
-    ]);
+  const [perfil, postulaciones, colaboraciones, mensajes, acordes] = await Promise.all([
+    api.get(`/colaboradoras/${id}`).then(({ data }) => data),
+    obtenerPostulaciones(id),
+    obtenerMisColaboraciones(id),
+    api.get(`/colaboradoras/${id}/mensajes`).then(({ data }) => data),
+    obtenerProyectosAcordes(id, { pagina: 1, limite: 20 }),
+  ]);
   return {
     nombre: perfil.nombreFantasia,
     pendientes: postulaciones.filter((p) => p.estado === "pendiente").length,
