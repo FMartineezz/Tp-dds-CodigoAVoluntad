@@ -4,5 +4,7 @@ export {
   useVision,
   PERFILES_VISION,
   PERFIL_VISION_INICIAL,
+  PATRON_INICIAL,
   CLAVE_VISION,
+  CLAVE_PATRON,
 } from './Vision.js';

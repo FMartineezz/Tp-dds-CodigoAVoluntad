@@ -247,11 +247,11 @@ export default function Info({ tema }) {
             respeto por la preferencia de movimiento reducido.
           </Text>
           <Text variant="prose">
-            Las mejoras de accesibilidad visual —texturas y cantidades en gráficos,
-            bordes e íconos diferenciadores en formularios, estados e insignias— están
-            activadas por defecto en todos los perfiles de visión para no depender solo
-            del color. Desde «Ajustes visuales» podés elegir además la paleta de color
-            que mejor se adapte a tu visión.
+            El refuerzo «Patrones y etiquetas» —texturas y cantidades en gráficos,
+            bordes e íconos diferenciadores en formularios, estados e insignias— viene
+            activado por defecto para no depender solo del color. Desde «Ajustes
+            visuales» podés activarlo o desactivarlo de forma independiente y probar la
+            simulación visual de protanopía sobre toda la interfaz.
           </Text>
           <div>
             <AjustesVisuales alinear="izq" />

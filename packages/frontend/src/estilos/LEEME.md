@@ -10,8 +10,8 @@ Todo el aspecto del sitio sale de acá. Los componentes **no** escriben colores 
 | `titulos.css` | h1–h6 y display (tamaño, interlineado, ancho) | Cambia los títulos de ese nivel en todo el sitio |
 | `espaciado-y-forma.css` | Espacios, esquinas, bordes, sombra | Cambia el «aire» y la forma de todo |
 | `base.css` | Reset, foco, utilidades, reglas por área | Rara vez hace falta tocarlo |
-| `accesibilidad.css` | Mejoras siempre activas (texturas, bordes, íconos, números) | Aplica en todos los perfiles de visión |
-| `temas/vision.css` | Paletas alternativas por perfil (`estandar`, `protanopia`, `deuteranopia`, `tritanopia`) | Se activa con `data-vision="…"` |
+| `accesibilidad.css` | Patrones, cantidades, bordes e íconos diferenciadores | Activo por defecto con `data-patron="true"` |
+| `temas/vision.css` | Simulación de perfiles de visión (filtro SVG en raíz) | Se activa con `data-vision="…"` |
 | `index.css` | Orden en que se cargan | Agregá acá archivos nuevos |
 
 Regla de oro: **un color nuevo se declara en `paleta.css` y recién después se usa**.
