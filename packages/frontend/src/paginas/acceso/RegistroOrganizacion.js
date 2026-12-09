@@ -224,7 +224,7 @@ export default function RegistroOrganizacion() {
             Acepto los <Link to="/terminos">términos y condiciones</Link>
           </Checkbox>
           {/* Aparece solo si hay error en términos (no se tildó y ya se tocó o se intentó enviar) */}
-          {errores.terminos && <p className={s.error}>{errores.terminos}</p>}
+          {errores.terminos && <p className={s.error} data-field-error="">{errores.terminos}</p>}
         </div>
       </div>
 

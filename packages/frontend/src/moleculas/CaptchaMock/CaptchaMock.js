@@ -9,12 +9,12 @@ import s from "./CaptchaMock.module.css";
 
 export function CaptchaMock({ ok, onChange, error }) {
   return (
-    <div className={s.captcha}>
+    <div className={s.captcha} data-field-control-invalid={error ? "true" : undefined}>
       <Checkbox checked={ok} onChange={(e) => onChange(e.target.checked)}>
         No soy un robot
       </Checkbox>
       <small>Verificación hCaptcha (simulada)</small>
-      {error && <p className={s.error}>{error}</p>}
+      {error && <p className={s.error} data-field-error="">{error}</p>}
     </div>
   );
 }

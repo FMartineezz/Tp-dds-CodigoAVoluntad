@@ -1,4 +1,5 @@
 export { default as Navbar } from './Navbar/Navbar.js';
+export { AjustesVisuales } from './AjustesVisuales/AjustesVisuales.js';
 export { Campana, MenuUsuario, BottomNav } from './BarraSuperior/index.js';
 export { Footer } from './Footer/Footer.js';
 export { ProyectoCard } from './ProyectoCard/ProyectoCard.js';

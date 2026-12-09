@@ -1,4 +1,4 @@
-/* Pie de página con enlaces e interruptor de modo daltónico. */
+/* Pie de página con enlaces informativos. */
 .footer { margin-top: var(--space-8); border-top: var(--border); background: var(--color-inverse-bg); color: var(--color-inverse-text); }
 .footer :global(span), .footer :global(a) { color: inherit; }
 .contenido { display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding-block: var(--space-6); }

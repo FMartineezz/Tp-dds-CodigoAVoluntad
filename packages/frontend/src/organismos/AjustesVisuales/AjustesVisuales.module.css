@@ -1,0 +1,136 @@
+/* Menú desplegable discreto «Ajustes visuales» integrado con la estética papel y tinta. */
+.desplegable {
+  position: relative;
+  display: inline-block;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: var(--border-thin);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font: 600 var(--text-label) / 1 var(--font-mono);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boton:hover,
+.boton[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 35;
+  width: min(19rem, calc(100vw - 2rem));
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-print);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.panelIzq {
+  right: auto;
+  left: 0;
+}
+
+.titulo {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  border-bottom: 1px dashed var(--color-border);
+  font: 600 var(--text-label) / 1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.lista {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--color-hover);
+}
+
+.activa {
+  background: var(--color-selected);
+  border-color: var(--color-border);
+  box-shadow: inset 4px 0 0 var(--color-accent);
+}
+
+.opcionTexto {
+  display: grid;
+  gap: 2px;
+}
+
+.opcionNombre {
+  font: 600 var(--text-small) / 1.25 var(--font-mono);
+}
+
+.opcionDesc {
+  font: 400 0.8125rem / 1.3 var(--font-lectura);
+  color: var(--color-text-muted);
+}
+
+.marca {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.marcaActiva {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--paper-100);
+}
+
+@media (max-width: 860px) {
+  .desplegable {
+    width: 100%;
+  }
+
+  .boton {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .panel {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+}

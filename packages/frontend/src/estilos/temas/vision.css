@@ -1,0 +1,42 @@
+/* =====================================================================
+   PERFILES DE VISIÓN  ·  paletas adaptadas por tipo de daltonismo
+   =====================================================================
+   Se aplica mediante <html data-vision="estandar|protanopia|deuteranopia|tritanopia">
+   desde el menú «Ajustes visuales».
+   · estandar     → conserva la paleta original definida en paleta.css.
+   · protanopia   → evita rojo oscuro confuso; separa turquesa, magenta-vino, ámbar y azul.
+   · deuteranopia → paleta Okabe-Ito segura para rojo/verde (verde azulado, bermellón, ámbar y azul).
+   · tritanopia   → aprovecha el eje cian/rojo preservado (teal, carmesí, coral y rosa cálido).
+
+   Las mejoras estructurales de accesibilidad (texturas, números, íconos y
+   bordes) viven en accesibilidad.css y permanecen activas en todos los perfiles. */
+
+:root[data-vision='protanopia'] {
+  --green-700: #006a6a;
+  --red-700: #8e2c5c;
+  --red-500: #c43e7b;
+  --orange-500: #cc5a00;
+  --blue-600: #0b5a9a;
+  --blue-800: #083f6d;
+  --yellow-400: #e69f00;
+}
+
+:root[data-vision='deuteranopia'] {
+  --green-700: #0b6b57;
+  --red-700: #a54300;
+  --red-500: #d55e00;
+  --orange-500: #d55e00;
+  --blue-600: #0b5a9a;
+  --blue-800: #083f6d;
+  --yellow-400: #e69f00;
+}
+
+:root[data-vision='tritanopia'] {
+  --green-700: #006670;
+  --red-700: #b01e3c;
+  --red-500: #d62848;
+  --orange-500: #e05a47;
+  --blue-600: #184e77;
+  --blue-800: #0f3554;
+  --yellow-400: #f0a5a8;
+}

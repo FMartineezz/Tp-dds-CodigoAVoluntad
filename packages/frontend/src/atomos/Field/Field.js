@@ -18,8 +18,8 @@ export default function Field({ as: Control = 'input', label, hint, error, requi
   const hintId = hint ? `${id}-hint` : undefined;
   const errId = error ? `${id}-err` : undefined;
   return (
-    <div className={cx(s.field, className)}>
-      <label htmlFor={id} className={s.label}>
+    <div className={cx(s.field, className)} data-field-invalid={error ? 'true' : undefined}>
+      <label htmlFor={id} className={s.label} data-field-label="">
         {label}
         {required && <span className={s.required}> (obligatorio)</span>}
         {optional && <span className={s.required}> (opcional)</span>}
@@ -40,8 +40,8 @@ export default function Field({ as: Control = 'input', label, hint, error, requi
         {children}
       </Control>
       {error && (
-        <p id={errId} className={s.error}>
-          <span aria-hidden="true">✕ </span>
+        <p id={errId} className={s.error} data-field-error="">
+          <span data-error-icon="" aria-hidden="true">✕ </span>
           {error}
         </p>
       )}

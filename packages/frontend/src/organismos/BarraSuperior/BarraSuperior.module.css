@@ -15,10 +15,6 @@
 .menu a, .menu button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 2.75rem; padding: 0 var(--space-3); background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-text); font: 500 var(--text-small) / 1 var(--font-mono); text-decoration: none; cursor: pointer; text-align: left; }
 .menu a:hover, .menu button:hover { background: var(--color-hover); }
 .link { justify-self: start; min-height: 2.75rem; padding: 0 var(--space-3); background: transparent; border: 0; font: 600 var(--text-label) / 1 var(--font-mono); color: var(--color-accent); text-decoration: underline; cursor: pointer; }
-.interruptor { position: relative; width: 2.4rem; height: 1.35rem; border: var(--border); border-radius: 99px; background: var(--color-surface); flex-shrink: 0; }
-.interruptor::after { content: ''; position: absolute; top: 2px; left: 2px; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--ink-900); transition: transform var(--dur-fast) var(--ease); }
-.interruptor.encendido { background: var(--color-accent); }
-.interruptor.encendido::after { transform: translateX(1.05rem); background: var(--paper-100); }
 
 .barraInferior { display: none; }
 @media (max-width: 800px) {

@@ -24,7 +24,7 @@ export default function StatusBadge({ status }) {
   const e = ESTADOS[status];
   if (!e) return null;
   return (
-    <span className={cx(s.badge, s[status])}>
+    <span className={cx(s.badge, s[status])} data-status={status}>
       <span aria-hidden="true">{e.glyph}</span>
       {e.label}
     </span>

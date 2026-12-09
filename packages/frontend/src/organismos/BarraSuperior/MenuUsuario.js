@@ -7,7 +7,7 @@ import { useDisclosure } from '../../hooks';
 import s from './BarraSuperior.module.css';
 
 export function MenuUsuario() {
-  const { rol, salir, dalt, toggleDalt } = useAuth();
+  const { rol, salir } = useAuth();
   const nav = useNavigate();
   const { open, setOpen, ref } = useDisclosure();
   const id = useId();
@@ -22,11 +22,6 @@ export function MenuUsuario() {
           {rol !== 'adm' && (
             <li><Link to={rol === 'org' ? '/org/perfil' : '/panel/perfil'} onClick={() => setOpen(false)}>Mi perfil</Link></li>
           )}
-          <li>
-            <button type="button" role="switch" aria-checked={dalt} onClick={toggleDalt}>
-              Modo daltónico <span className={`${s.interruptor} ${dalt ? s.encendido : ''}`} aria-hidden="true" />
-            </button>
-          </li>
           <li><button type="button" onClick={() => { setOpen(false); salir(); nav('/'); }}>Salir</button></li>
         </ul>
       )}

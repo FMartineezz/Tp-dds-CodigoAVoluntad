@@ -12,14 +12,14 @@
  *   · EstadisticasEnVivo (componente chico) → pide GET /estadisticas y muestra la respuesta
  *                        real; solo se dibuja en la pestaña «Respuesta en vivo» (así no se
  *                        gastan pedidos: el backend permite 5 cada 20 minutos).
- *   1. DATOS Y ESTADO  → el prop `tema` y lo que viene de la sesión para el modo daltónico.
+ *   1. DATOS Y ESTADO  → el prop `tema`.
  *   4. LO QUE SE DIBUJA → la página que pide `tema` y, siempre, el botón «Volver al inicio».
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Heading, Icon, Text } from '../../atomos';
 import { Alert, RowsSkeleton, Tabs } from '../../moleculas';
-import { useAuth } from '../../contexto';
+import { AjustesVisuales } from '../../organismos';
 import { usePedido } from '../../hooks';
 import { obtenerEstadisticas } from '../../api/estadisticas.js';
 import { mensajeDeError } from '../../api/errores.js';
@@ -230,10 +230,6 @@ function EstadisticasEnVivo() {
 // Recibe un único prop: `tema`, que puede ser 'terminos', 'accesibilidad', 'api' o 'contacto'.
 // Se lo define en App.js, una vez por cada ruta (ver packages/frontend/docs/GLOSARIO.md → Props).
 export default function Info({ tema }) {
-  // ───── 1. DATOS Y ESTADO ─────
-  // `dalt` es true si el modo daltónico está activado, y `toggleDalt` lo prende o apaga.
-  const { dalt, toggleDalt } = useAuth();
-
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
     <div className={`container ${sh.page}`}>
@@ -251,14 +247,14 @@ export default function Info({ tema }) {
             respeto por la preferencia de movimiento reducido.
           </Text>
           <Text variant="prose">
-            El modo daltónico reemplaza los pares rojo y verde por una paleta segura. Los
-            estados nunca dependen solo del color: siempre llevan texto e ícono.
+            Las mejoras de accesibilidad visual —texturas y cantidades en gráficos,
+            bordes e íconos diferenciadores en formularios, estados e insignias— están
+            activadas por defecto en todos los perfiles de visión para no depender solo
+            del color. Desde «Ajustes visuales» podés elegir además la paleta de color
+            que mejor se adapte a tu visión.
           </Text>
           <div>
-            {/* Interruptor del modo daltónico: el texto dice en qué estado quedó */}
-            <Button variant="secondary" role="switch" aria-checked={dalt} onClick={toggleDalt}>
-              Modo daltónico: {dalt ? 'activado' : 'desactivado'}
-            </Button>
+            <AjustesVisuales alinear="izq" />
           </div>
         </>
       )}

@@ -77,7 +77,7 @@ export function SubirFoto({ recurso, id, nombre, foto, fotoDeRespaldo, square = 
           )}
         </div>
         <span className={s.ayuda}>JPG o PNG. Se recorta cuadrada.</span>
-        {error && <span className={s.error} role="alert">{error}</span>}
+        {error && <span className={s.error} data-field-error="" role="alert">{error}</span>}
       </div>
     </div>
   );

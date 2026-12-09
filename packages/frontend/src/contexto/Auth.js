@@ -1,9 +1,9 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/react-in-jsx-scope */
 /**
-- Sesión con Keycloak (rol: null | 'col' | 'org' | 'adm') y modo daltónico.
+- Sesión con Keycloak (rol: null | 'col' | 'org' | 'adm').
  *
-- USO: useAuth() → { rol, id, entrar(), salir(), dalt, toggleDalt }.  <Privada rol="org"> protege una ruta.
+- USO: useAuth() → { rol, id, entrar(), salir() }.  <Privada rol="org"> protege una ruta.
  */
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
@@ -27,24 +27,6 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [rol, setRol] = useState(null);
   const isRun = useRef(false);
-
-  // Conservamos intacto el modo daltónico de tu aplicación
-  const [dalt, setDalt] = useState(() => {
-    try {
-      return localStorage.getItem("cav-daltonico") === "1";
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = dalt ? "daltonico" : "estandar";
-    try {
-      localStorage.setItem("cav-daltonico", dalt ? "1" : "0");
-    } catch {
-      /* sin storage */
-    }
-  }, [dalt]);
 
   // Consulta tu endpoint GET /auth/estado en Express
   const cargarEstadoPerfil = async () => {
@@ -138,8 +120,6 @@ export function AuthProvider({ children }) {
         rol,
         entrar,
         salir,
-        dalt,
-        toggleDalt: () => setDalt((d) => !d),
         keycloak,
         token: keycloak.token,
         authenticated,

@@ -19,9 +19,23 @@ const TONO_POR_ESTADO = {
   descartada: 'outline',
 };
 
+// Grupo visual siempre activo para diferenciar por forma e ícono (evita colisionar con clases genéricas de Tag como .sand).
+const GRUPO_POR_ESTADO = {
+  pendiente: 'espera',
+  nuevo: 'espera',
+  en_revision: 'revision',
+  resuelta: 'cerrado',
+  resuelto: 'cerrado',
+  descartada: 'cerrado',
+};
+
 export function EstadoTag({ estado }) {
   const texto = ESTADOS_DE_DENUNCIA[estado] ?? ESTADOS_DE_REPORTE[estado] ?? estado;
-  return <Tag tone={TONO_POR_ESTADO[estado]}>{texto}</Tag>;
+  return (
+    <Tag tone={TONO_POR_ESTADO[estado]} data-grupo={GRUPO_POR_ESTADO[estado]}>
+      {texto}
+    </Tag>
+  );
 }
 
 export function PantallaCargando() {
