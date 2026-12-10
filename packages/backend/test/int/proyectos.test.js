@@ -2,9 +2,11 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
-import { habilidadService, colectivoService } from "../../src/container.js";
+import { habilidadService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { crearColaboradora, crearColectivo } from "../utils/escenarios.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
@@ -33,12 +35,19 @@ function proyectoBody(cambios = {}) {
   };
 }
 
-const postProyecto = (body) => request(app).post("/proyectos").send(body);
+// El colectivo logueado (se crea en el beforeEach): crear y editar proyectos es solo de colectivos
+let huerta;
+
+const postProyecto = (body, cuenta = huerta) =>
+  request(app).post("/proyectos").set(authDe(cuenta)).send(body);
+
+const patchProyecto = (id, body, cuenta = huerta) =>
+  request(app).patch(`/proyectos/${id}`).set(authDe(cuenta)).send(body);
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
   await habilidadService.crearHabilidad("Frontend", "Interfaces web");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  huerta = await crearColectivo("Huerta Comunitaria");
 });
 
 describe("POST /proyectos", () => {
@@ -93,13 +102,35 @@ describe("POST /proyectos", () => {
     expect(await ProyectoModel.countDocuments()).toBe(1);
   });
 
-  test("responde 400 si el colectivo no existe", async () => {
+  test("el proyecto queda a nombre del colectivo logueado aunque el body nombre otro", async () => {
     // Ejecución
     const respuesta = await postProyecto(proyectoBody({ colectivo: "Fantasma" }));
 
     // Validación
-    expect(respuesta.status).toBe(400);
-    expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_NO_ENCONTRADO_POR_NOMBRE.code);
+    expect(respuesta.status).toBe(201);
+    const guardado = await ProyectoModel.findById(respuesta.body._id).lean();
+    expect(String(guardado.colectivo)).toBe(huerta.id);
+  });
+
+  test("responde 401 sin token", async () => {
+    // Ejecución
+    const respuesta = await request(app).post("/proyectos").send(proyectoBody());
+
+    // Validación
+    expect(respuesta.status).toBe(401);
+    expect(await ProyectoModel.countDocuments()).toBe(0);
+  });
+
+  test("responde 403 si quien lo crea es una colaboradora", async () => {
+    // Preparación
+    const colaboradora = await crearColaboradora({ habilidades: ["backend"] });
+
+    // Ejecución
+    const respuesta = await postProyecto(proyectoBody(), colaboradora);
+
+    // Validación
+    expect(respuesta.status).toBe(403);
+    expect(await ProyectoModel.countDocuments()).toBe(0);
   });
 
   test("responde 400 si alguna habilidad no existe", async () => {
@@ -246,9 +277,7 @@ describe("PATCH /proyectos/:id", () => {
     const { body: creado } = await postProyecto(proyectoBody()).expect(201);
 
     // Ejecución
-    const respuesta = await request(app)
-      .patch(`/proyectos/${creado._id}`)
-      .send({ finalizado: true });
+    const respuesta = await patchProyecto(creado._id, { finalizado: true });
 
     // Validación
     expect(respuesta.status).toBe(200);
@@ -259,12 +288,10 @@ describe("PATCH /proyectos/:id", () => {
   test("responde 400 si el proyecto ya estaba finalizado", async () => {
     // Preparación
     const { body: creado } = await postProyecto(proyectoBody()).expect(201);
-    await request(app).patch(`/proyectos/${creado._id}`).send({ finalizado: true }).expect(200);
+    await patchProyecto(creado._id, { finalizado: true }).expect(200);
 
     // Ejecución
-    const respuesta = await request(app)
-      .patch(`/proyectos/${creado._id}`)
-      .send({ finalizado: true });
+    const respuesta = await patchProyecto(creado._id, { finalizado: true });
 
     // Validación
     expect(respuesta.status).toBe(400);
@@ -276,12 +303,10 @@ describe("PATCH /proyectos/:id", () => {
     const { body: creado } = await postProyecto(proyectoBody()).expect(201);
 
     // Ejecución
-    const conUrl = await request(app)
-      .patch(`/proyectos/${creado._id}`)
-      .send({ urlDonaciones: "https://mercadopago.com/huerta" });
-    const sinUrl = await request(app)
-      .patch(`/proyectos/${creado._id}`)
-      .send({ urlDonaciones: null });
+    const conUrl = await patchProyecto(creado._id, {
+      urlDonaciones: "https://mercadopago.com/huerta",
+    });
+    const sinUrl = await patchProyecto(creado._id, { urlDonaciones: null });
 
     // Validación
     expect(conUrl.status).toBe(200);
@@ -304,7 +329,7 @@ describe("PATCH /proyectos/:id", () => {
     const { body: creado } = await postProyecto(proyectoBody()).expect(201);
 
     // Ejecución
-    const respuesta = await request(app).patch(`/proyectos/${creado._id}`).send(body);
+    const respuesta = await patchProyecto(creado._id, body);
 
     // Validación
     expect(respuesta.status).toBe(400);
@@ -313,11 +338,22 @@ describe("PATCH /proyectos/:id", () => {
     expect(guardado).toMatchObject({ titulo: "Huerta digital", finalizado: false });
   });
 
+  test("responde 403 si el proyecto es de otro colectivo", async () => {
+    // Preparación
+    const { body: creado } = await postProyecto(proyectoBody()).expect(201);
+    const otroColectivo = await crearColectivo();
+
+    // Ejecución
+    const respuesta = await patchProyecto(creado._id, { finalizado: true }, otroColectivo);
+
+    // Validación
+    expect(respuesta.status).toBe(403);
+    expect((await ProyectoModel.findById(creado._id).lean()).finalizado).toBe(false);
+  });
+
   test("responde 404 si el proyecto no existe", async () => {
     // Ejecución
-    const respuesta = await request(app)
-      .patch(`/proyectos/${new mongoose.Types.ObjectId()}`)
-      .send({ finalizado: true });
+    const respuesta = await patchProyecto(new mongoose.Types.ObjectId(), { finalizado: true });
 
     // Validación
     expect(respuesta.status).toBe(404);
