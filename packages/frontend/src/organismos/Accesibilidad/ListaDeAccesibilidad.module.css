@@ -6,3 +6,5 @@
 .nombre { display: block; font-weight: 600; }
 .descripcion { display: block; font-size: var(--text-label); color: var(--color-text-muted); }
 
+/* En la pantalla /accesibilidad las opciones se reparten a lo ancho, en columnas */
+.enColumnas { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-3) var(--space-5); }

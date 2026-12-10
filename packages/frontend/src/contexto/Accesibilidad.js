@@ -3,12 +3,14 @@
  * Mejoras de accesibilidad que cada persona prende o apaga (texturas, íconos, bordes,
  * menos movimiento y texto más grande).
  *
- * USO: useAccesibilidad() → { opciones, activas, estaActiva, alternar, alternarTodas,
- *                             activarTodas, todasActivas, algunaActiva }
+ * USO: useAccesibilidad() → { opciones, activas, estaActiva, activarTodas, elegir,
+ *                             todasActivas, algunaActiva }
  *
  * Las mejoras elegidas se escriben en <html data-accesibilidad="graficos iconos …">
  * y el CSS (estilos/accesibilidad.css) cuelga de ahí con [data-accesibilidad~='graficos'].
- * Se guardan en localStorage para que sigan al recargar.
+ * Se guardan en localStorage para que sigan al recargar. Con sesión, además, en la cuenta
+ * (pantalla /accesibilidad → «Guardar preferencias»), y se traen al entrar
+ * (hooks/usePreferenciasDeLaCuenta.js).
  *
  * CÓMO AGREGAR UNA MEJORA:
  *   1) sumala a OPCIONES_DE_ACCESIBILIDAD, 2) escribí sus reglas en accesibilidad.css
@@ -19,6 +21,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 export const CLAVE_ACCESIBILIDAD = 'cav-accesibilidad';
 
 // Cada mejora: id (va en el atributo de <html>), nombre y qué cambia.
+// Los ids son los mismos que models/preferenciasAccesibilidad.js del backend.
 export const OPCIONES_DE_ACCESIBILIDAD = [
   { id: 'graficos', nombre: 'Texturas en gráficos', descripcion: 'Rayas, puntos y cantidades en cada tramo' },
   { id: 'iconos', nombre: 'Errores y estados con íconos', descripcion: '⚠ en los campos con error y ◷ ◐ ✓ en cada estado' },
@@ -29,11 +32,14 @@ export const OPCIONES_DE_ACCESIBILIDAD = [
 
 const IDS = OPCIONES_DE_ACCESIBILIDAD.map((opcion) => opcion.id);
 
+/** Deja solo ids conocidos, sin repetir y en el orden de la lista (así dos elecciones iguales se comparan fácil). */
+export const ordenarMejoras = (ids) => IDS.filter((id) => ids.includes(id));
+
 /** Lee las mejoras guardadas; si no hay o están rotas, arranca sin ninguna. */
 function leerGuardadas() {
   try {
     const guardadas = JSON.parse(localStorage.getItem(CLAVE_ACCESIBILIDAD) ?? '[]');
-    return Array.isArray(guardadas) ? guardadas.filter((id) => IDS.includes(id)) : [];
+    return Array.isArray(guardadas) ? ordenarMejoras(guardadas) : [];
   } catch {
     return [];
   }
@@ -62,25 +68,18 @@ export function AccesibilidadProvider({ children }) {
 
   const todasActivas = activas.length === IDS.length;
 
-  /** Prende o apaga una mejora. */
-  const alternar = (id) =>
-    setActivas((actuales) =>
-      actuales.includes(id) ? actuales.filter((otro) => otro !== id) : [...actuales, id],
-    );
-
-  /** Si están todas, las apaga; si no, las prende todas. */
-  const alternarTodas = () => setActivas(todasActivas ? [] : IDS);
-
   /** Prende todas (lo usa el primer clic del toggle). */
   const activarTodas = () => setActivas(IDS);
+
+  /** Reemplaza todas de una vez (al guardar la pantalla o al traer las de la cuenta). */
+  const elegir = (ids) => setActivas(ordenarMejoras(ids));
 
   const valor = {
     opciones: OPCIONES_DE_ACCESIBILIDAD,
     activas,
     estaActiva: (id) => activas.includes(id),
-    alternar,
-    alternarTodas,
     activarTodas,
+    elegir,
     todasActivas,
     algunaActiva: activas.length > 0,
   };

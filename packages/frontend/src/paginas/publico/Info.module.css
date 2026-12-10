@@ -27,3 +27,6 @@
 .tablaConScroll { overflow-x: auto; }
 .campo { font-weight: 600; overflow-wrap: anywhere; }
 .codigo { margin: 0; padding: var(--space-5); background: var(--color-inverse-bg); color: var(--color-inverse-text); border-radius: var(--radius); overflow: auto; font-size: var(--text-small); line-height: 1.6; }
+
+/* ---------- Accesibilidad: casillas a lo ancho y «Guardar preferencias» ---------- */
+.accesibilidad { display: grid; gap: var(--space-5); width: 100%; }

@@ -5,3 +5,4 @@ export { useConteo } from './useConteo.js';
 export { useDemorado } from './useDemorado.js';
 export { useNotificaciones } from './useNotificaciones.js';
 export { useFichaPegajosa } from './useFichaPegajosa.js';
+export { usePreferenciasDeLaCuenta } from './usePreferenciasDeLaCuenta.js';

@@ -4,4 +4,5 @@ export {
   useAccesibilidad,
   OPCIONES_DE_ACCESIBILIDAD,
   CLAVE_ACCESIBILIDAD,
+  ordenarMejoras,
 } from './Accesibilidad.js';

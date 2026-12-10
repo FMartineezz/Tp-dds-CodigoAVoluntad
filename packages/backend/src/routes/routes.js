@@ -15,6 +15,7 @@ import denunciaRoutes from "./denunciaRoutes.js";
 import notificacionRoute from "./notificacionRoutes.js";
 import mensajeRoutes from "./mensajeRoutes.js";
 import reporteRoutes from "./reporteRoutes.js";
+import preferenciasAccesibilidadRoutes from "./preferenciasAccesibilidadRoutes.js";
 
 /**
  * Todos los routers de la API, en el orden en que se montan en la app (ver buildApp).
@@ -38,6 +39,7 @@ const routes = [
   notificacionRoute(),
   mensajeRoutes(),
   reporteRoutes(),
+  preferenciasAccesibilidadRoutes(),
 ];
 
 export default routes;

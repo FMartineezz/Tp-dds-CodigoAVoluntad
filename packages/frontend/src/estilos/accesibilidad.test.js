@@ -2,18 +2,30 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MemoryRouter } from 'react-router-dom';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Field, StatusBadge, Tag } from '../atomos';
 import { BarrasApiladas } from '../moleculas';
 import { Footer, ListaDeAccesibilidad, MenuUsuario, ToggleAccesibilidad } from '../organismos';
 import { AccesibilidadProvider, CLAVE_ACCESIBILIDAD } from '../contexto';
 import { EstadoTag } from '../paginas/admin/auxiliares.js';
 import { sinAnimaciones } from '../utilidades/sinAnimaciones.js';
+import Info from '../paginas/publico/Info.js';
+import { usePreferenciasDeLaCuenta } from '../hooks';
+import {
+  guardarPreferenciasAccesibilidad,
+  obtenerPreferenciasAccesibilidad,
+} from '../api/preferencias.js';
 
 // El menú «Mi cuenta» necesita una sesión: simulamos una cuenta de colectivo
 vi.mock('../contexto', async (original) => ({
   ...(await original()),
   useAuth: () => ({ rol: 'org', salir: () => {} }),
+}));
+
+// Las preferencias de la cuenta no viajan al backend en los tests
+vi.mock('../api/preferencias.js', () => ({
+  obtenerPreferenciasAccesibilidad: vi.fn(async () => []),
+  guardarPreferenciasAccesibilidad: vi.fn(async (opciones) => opciones),
 }));
 
 const htmlBase = readFileSync(resolve(import.meta.dirname, '../../index.html'), 'utf8');
@@ -213,5 +225,68 @@ describe('toggle de accesibilidad', () => {
     expect(screen.getByText('Resuelto')).toHaveAttribute('data-grupo', 'cerrado');
     expect(screen.getByText('Diseño')).not.toHaveAttribute('data-grupo');
     expect(screen.getByText('Rechazada')).toHaveAttribute('data-status', 'rechazada');
+  });
+});
+
+describe('pantalla /accesibilidad con sesión', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.accesibilidad;
+    vi.clearAllMocks();
+  });
+
+  /** La pantalla de accesibilidad, con la sesión de colectivo del mock de useAuth. */
+  const renderPantalla = () =>
+    render(
+      <MemoryRouter>
+        <AccesibilidadProvider>
+          <Info tema="accesibilidad" />
+        </AccesibilidadProvider>
+      </MemoryRouter>,
+    );
+  const guardarBoton = () => screen.getByRole('button', { name: 'Guardar preferencias' });
+
+  test('arranca con todo apagado, sin el párrafo del toggle ni «Volver al inicio»', () => {
+    renderPantalla();
+    expect(screen.getAllByRole('checkbox').every((casilla) => !casilla.checked)).toBe(true);
+    expect(screen.queryByText(/Además, estas opciones/)).toBeNull();
+    expect(screen.queryByRole('link', { name: /volver al inicio/i })).toBeNull();
+    expect(guardarBoton()).toHaveAttribute('aria-disabled', 'true'); // nada que guardar todavía
+  });
+
+  test('las casillas no cambian nada hasta «Guardar preferencias», que las guarda en la cuenta', async () => {
+    renderPantalla();
+    fireEvent.click(screen.getByRole('checkbox', { name: /bordes distintivos/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /texto más grande/i }));
+    expect(mejorasEnHtml()).toBe('');
+
+    fireEvent.click(guardarBoton());
+
+    expect(await screen.findByText(/guardadas en tu cuenta/i)).toBeInTheDocument();
+    expect(guardarPreferenciasAccesibilidad).toHaveBeenCalledWith(['bordes', 'texto']);
+    expect(mejorasEnHtml()).toBe('bordes texto');
+    expect(guardarBoton()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('si el backend falla avisa y no aplica nada', async () => {
+    guardarPreferenciasAccesibilidad.mockRejectedValueOnce(new Error('caído'));
+    renderPantalla();
+    fireEvent.click(screen.getByRole('checkbox', { name: /texturas en gráficos/i }));
+
+    fireEvent.click(guardarBoton());
+
+    expect(await screen.findByText(/no pudimos guardar tus preferencias/i)).toBeInTheDocument();
+    expect(mejorasEnHtml()).toBe('');
+  });
+
+  test('al entrar con una cuenta se aplican las preferencias que tiene guardadas', async () => {
+    obtenerPreferenciasAccesibilidad.mockResolvedValueOnce(['iconos', 'animaciones']);
+    function ConLaCuenta() {
+      usePreferenciasDeLaCuenta();
+      return null;
+    }
+    render(<AccesibilidadProvider><ConLaCuenta /></AccesibilidadProvider>);
+
+    await waitFor(() => expect(mejorasEnHtml()).toBe('animaciones iconos'));
   });
 });

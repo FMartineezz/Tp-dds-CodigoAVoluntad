@@ -5,6 +5,7 @@ import { Button, Logo, NavItem } from "../atomos";
 import { BottomNav, Campana, Footer, MenuUsuario, Navbar, ToggleAccesibilidad } from "../organismos";
 import { useAuth } from "../contexto";
 import { obtenerCantidadNoLeidos } from "../api/mensajes.js";
+import { usePreferenciasDeLaCuenta } from "../hooks";
 import { ENLACES_PIE, MENUS, destinosMovil } from "./menus.js";
 import s from "./LayoutPrincipal.module.css";
 
@@ -13,6 +14,8 @@ export function LayoutPrincipal() {
   const { pathname } = useLocation();
   const [noLeidos, setNoLeidos] = useState(0);
   const menu = MENUS[rol];
+  // Con sesión, las preferencias de accesibilidad guardadas en la cuenta pisan las del navegador
+  usePreferenciasDeLaCuenta();
 
   // Cada pantalla nueva arranca arriba de todo. Si no, al tocar un enlace del pie la
   // pantalla siguiente aparece scrolleada hasta abajo y parece vacía.
