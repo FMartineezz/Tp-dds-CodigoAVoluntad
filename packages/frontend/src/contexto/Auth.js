@@ -111,7 +111,7 @@ export function AuthProvider({ children }) {
   };
 
   if (!isReady) {
-    return <div>Cargando sesión...</div>;
+    return <PantallaDeCarga />;
   }
 
   return (
@@ -135,6 +135,17 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(Ctx);
+
+/** Lo que se ve mientras Keycloak confirma la sesión: la misma pantalla que trae index.html,
+ *  así no hay salto entre que baja el JS y que arranca React (el CSS está en index.html). */
+function PantallaDeCarga() {
+  return (
+    <div className="pantalla-de-carga" role="status">
+      <span className="pantalla-de-carga__sol" aria-hidden="true">✺</span>
+      Entrando a Código a Voluntad…
+    </div>
+  );
+}
 
 /** Ruta privada: sin sesión va a Ingresar; sin perfil va a Registro; con otro rol va a sin-permiso. */
 export function Privada({ rol, children }) {
