@@ -6,6 +6,8 @@
  * se reemplaza es el cliente HTTP (api/cliente.js): en lugar de hablar con el backend,
  * contesta con respuestas armadas igual que las del backend. Así se prueba que la pantalla
  * pide lo que tiene que pedir, traduce bien las respuestas y muestra el feedback.
+ * La sesión es la real (AuthProvider), pero Keycloak se reemplaza por una sesión ya iniciada
+ * y GET /auth/estado contesta como el backend para un colectivo.
  *
  * Cada test sigue la estructura preparación → ejecución → validación.
  */
@@ -14,9 +16,22 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../../contexto';
 import PostulacionesOrg from './PostulacionesOrg.js';
 import { api } from '../../api/cliente.js';
+import keycloak from '../../api/keycloack.js';
 
 vi.mock('../../api/cliente.js', () => ({
   api: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+}));
+
+// Keycloak de mentira: una sesión ya iniciada, con token y sin rol de admin
+vi.mock('../../api/keycloack.js', () => ({
+  default: {
+    init: vi.fn(),
+    login: vi.fn(),
+    logout: vi.fn(),
+    authenticated: true,
+    token: 'token-de-prueba',
+    tokenParsed: { realm_access: { roles: [] } },
+  },
 }));
 
 const COLECTIVO_ID = 'c00000000000000000000001';
@@ -75,10 +90,24 @@ function backendConPostulaciones(obtenerPostulaciones) {
   });
 }
 
+/**
+ * Simula el login del colectivo dueño del proyecto: Keycloak arranca con la sesión iniciada y
+ * GET /auth/estado responde como el backend (rol 'org' y los datos del colectivo).
+ */
+function iniciarSesionComoColectivo() {
+  keycloak.init.mockResolvedValue(true);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ perfilCompletado: true, rol: 'org', datos: { _id: COLECTIVO_ID } }),
+    }))
+  );
+}
+
 // Abre la pantalla como la organización dueña del proyecto.
 function renderizarPantalla() {
-  sessionStorage.setItem('cav-rol', 'org');
-  sessionStorage.setItem('cav-id', COLECTIVO_ID);
+  iniciarSesionComoColectivo();
   return render(
     <AuthProvider>
       <MemoryRouter initialEntries={[`/org/proyectos/${PROYECTO_ID}/postulaciones`]}>
@@ -93,7 +122,10 @@ function renderizarPantalla() {
 describe('PostulacionesOrg: el colectivo resuelve postulaciones', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   test('aceptar una postulación pendiente la manda al backend y la mueve a «Aceptadas»', async () => {
