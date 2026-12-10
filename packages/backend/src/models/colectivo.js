@@ -46,7 +46,7 @@ class Colectivo {
    * @param {string} descripcion
    * @param {string | null} ubicacion Uno de UBICACION_VALIDA, o null.
    * @param {typeof TipoColectivo[keyof typeof TipoColectivo]} tipoDeColectivo
-   * @param {Array<Id | object>} [proyectos] Ids o proyectos (ver cargarProyecto).
+   * @param {string} [keycloackId] Id del usuario en Keycloak (sin él en seeds y tests).
    * @param {import("./redSocial.js").RedSocial[]} [redesSociales]
    */
   constructor(
@@ -66,6 +66,9 @@ class Colectivo {
     this.activo = true;
     this.keycloackId = keycloackId;
     this.redesSociales = redesSociales;
+    // Nace sin proyectos: se suman con cargarProyecto
+    /** @type {Array<Id | object>} */
+    this.proyectos = [];
     /** @type {import("./denuncia.js").Denuncia[]} */
     this.denuncias = [];
   }

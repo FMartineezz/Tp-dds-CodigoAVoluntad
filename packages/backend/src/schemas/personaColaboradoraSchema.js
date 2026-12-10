@@ -127,6 +127,8 @@ export const personaColaboradoraSchema = new mongoose.Schema(
     keycloackId: {
       type: String,
       unique: true,
+      // sparse: las cuentas sin usuario de Keycloak (seeds, tests) no chocan entre sí
+      sparse: true,
       select: false,
     },
     activo: {

@@ -35,6 +35,7 @@ const crearPersona = ({
     "Programadora",
     contactos,
     bloquearMensajeInterno,
+    undefined, // keycloackId
     redesSociales,
   );
 
