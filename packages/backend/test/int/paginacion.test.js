@@ -10,8 +10,25 @@ import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO } from "../../src/utils/paginacion.js
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
 import { ColectivoModel } from "../../src/schemas/colectivoSchema.js";
 import { PersonaColaboradoraModel } from "../../src/schemas/personaColaboradoraSchema.js";
+import { randomUUID } from "node:crypto";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
+
+/**
+ * Le da a FullstackFer (sembrada sin usuario de Keycloak) un keycloackId, como hace
+ * seeds/cuentasDePrueba.js con la cuenta colaboradora.prueba, para pedir tokens a su nombre.
+ * @returns {Promise<{ _id: unknown, habilidades: unknown[], keycloackId: string }>}
+ */
+async function loguearAFer() {
+  const keycloackId = randomUUID();
+  const fer = await PersonaColaboradoraModel.findOneAndUpdate(
+    { nombreFantasia: "FullstackFer" },
+    { keycloackId },
+    { returnDocument: "after" },
+  ).lean();
+  return { ...fer, keycloackId };
+}
 
 // Datos reales del seed en modo volumen, achicado para que cada test siembre rápido
 beforeEach(() =>
@@ -188,7 +205,7 @@ describe("búsquedas paginadas", () => {
 
   test("GET /colaboradoras/:id/proyectos-acordes pagina los que todavía buscan gente", async () => {
     // Preparación: FullstackFer tiene JS, Node, React y Postman
-    const fer = await PersonaColaboradoraModel.findOne({ nombreFantasia: "FullstackFer" });
+    const fer = await loguearAFer();
     const total = await ProyectoModel.countDocuments({
       finalizado: { $ne: true },
       busquedaCerrada: { $ne: true },
@@ -197,9 +214,9 @@ describe("búsquedas paginadas", () => {
     });
 
     // Ejecución
-    const respuesta = await request(app).get(
-      `/colaboradoras/${fer._id}/proyectos-acordes?limite=4`,
-    );
+    const respuesta = await request(app)
+      .get(`/colaboradoras/${fer._id}/proyectos-acordes?limite=4`)
+      .set(authDe(fer));
 
     // Validación
     expect(total).toBeGreaterThan(4);
@@ -213,11 +230,11 @@ describe("búsquedas paginadas", () => {
   });
 
   test("las búsquedas también validan los parámetros", async () => {
-    const fer = await PersonaColaboradoraModel.findOne({ nombreFantasia: "FullstackFer" });
+    const fer = await loguearAFer();
 
-    const respuesta = await request(app).get(
-      `/colaboradoras/${fer._id}/proyectos-acordes?pagina=0`,
-    );
+    const respuesta = await request(app)
+      .get(`/colaboradoras/${fer._id}/proyectos-acordes?pagina=0`)
+      .set(authDe(fer));
 
     expect(respuesta.status).toBe(400);
     expect(respuesta.body.code).toBe(ErrorCatalog.PAGINACION_PAGINA_INVALIDA.code);

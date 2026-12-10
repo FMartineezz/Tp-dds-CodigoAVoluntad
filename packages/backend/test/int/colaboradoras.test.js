@@ -1,10 +1,14 @@
 import request from "supertest";
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authAdmin, authSinCuenta } from "./utils/auth.js";
+import { CAPTCHA_DE_PRUEBA, usarHcaptchaSimulado } from "./utils/captcha.js";
 
 usarBaseDeDatos();
+usarHcaptchaSimulado();
 
 const idInexistente = () => new mongoose.Types.ObjectId().toString();
 
@@ -17,11 +21,28 @@ const colaboradoraValida = (cambios = {}) => ({
   pronombres: ["ella"],
   presentacion: "Programadora",
   contactos: [{ tipo: "EMAIL", valor: "ada@mail.com" }],
+  captcha: CAPTCHA_DE_PRUEBA,
   ...cambios,
 });
 
-const crearColaboradora = (body = colaboradoraValida()) =>
-  request(app).post("/colaboradoras").send(body);
+/**
+ * Da de alta una colaboradora como un usuario nuevo de Keycloak (el keycloackId sale del token).
+ * La respuesta trae además `auth`: el header para actuar después como esa colaboradora.
+ * @param {object} [body]
+ */
+const crearColaboradora = async (body = colaboradoraValida()) => {
+  const auth = authSinCuenta(randomUUID());
+  const respuesta = await request(app).post("/colaboradoras").set(auth).send(body);
+  return Object.assign(respuesta, { auth });
+};
+
+/**
+ * PATCH de la colaboradora con su propio token.
+ * @param {{ body: { id: string }, auth: object }} creada Lo que devuelve crearColaboradora.
+ * @param {object} cambios
+ */
+const editar = (creada, cambios) =>
+  request(app).patch(`/colaboradoras/${creada.body.id}`).set(creada.auth).send(cambios);
 
 describe("Colaboradoras (HTTP)", () => {
   beforeEach(async () => {
@@ -131,6 +152,23 @@ describe("Colaboradoras (HTTP)", () => {
       expect(listado.body.resultados).toEqual([]);
     });
 
+    test("responde 401 sin token", async () => {
+      // Ejecución
+      const respuesta = await request(app).post("/colaboradoras").send(colaboradoraValida());
+
+      // Validación
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 400 sin captcha", async () => {
+      // Ejecución
+      const respuesta = await crearColaboradora(colaboradoraValida({ captcha: undefined }));
+
+      // Validación
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body.code).toBe(ErrorCatalog.CAPTCHA_REQUERIDO.code);
+    });
+
     test("responde 400 si la lista de habilidades está vacía", async () => {
       // Ejecución
       const respuesta = await crearColaboradora(colaboradoraValida({ habilidades: [] }));
@@ -203,9 +241,11 @@ describe("Colaboradoras (HTTP)", () => {
       const react = (await request(app).get("/habilidades")).body.find((h) => h.codigo === "react");
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colaboradoras/${creada.body.id}`)
-        .send({ presentacion: "Nueva", habilidades: ["react"], bloquearMensajeInterno: true });
+      const respuesta = await editar(creada, {
+        presentacion: "Nueva",
+        habilidades: ["react"],
+        bloquearMensajeInterno: true,
+      });
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -226,7 +266,7 @@ describe("Colaboradoras (HTTP)", () => {
     ])("responde 400 con %j", async (cambios, error) => {
       const creada = await crearColaboradora();
 
-      const respuesta = await request(app).patch(`/colaboradoras/${creada.body.id}`).send(cambios);
+      const respuesta = await editar(creada, cambios);
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog[error].code);
@@ -235,12 +275,8 @@ describe("Colaboradoras (HTTP)", () => {
     test("acepta pronombres como texto o como lista", async () => {
       const creada = await crearColaboradora();
 
-      const texto = await request(app)
-        .patch(`/colaboradoras/${creada.body.id}`)
-        .send({ pronombres: "ella/la" });
-      const lista = await request(app)
-        .patch(`/colaboradoras/${creada.body.id}`)
-        .send({ pronombres: ["ella", "la"] });
+      const texto = await editar(creada, { pronombres: "ella/la" });
+      const lista = await editar(creada, { pronombres: ["ella", "la"] });
 
       expect(texto.status).toBe(200);
       expect(lista.status).toBe(200);
@@ -252,9 +288,9 @@ describe("Colaboradoras (HTTP)", () => {
       const creada = await crearColaboradora();
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colaboradoras/${creada.body.id}`)
-        .send({ redesSociales: [{ tipo: "LinkedIn", url: "https://linkedin.com/in/ada" }] });
+      const respuesta = await editar(creada, {
+        redesSociales: [{ tipo: "LinkedIn", url: "https://linkedin.com/in/ada" }],
+      });
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -287,7 +323,7 @@ describe("Colaboradoras (HTTP)", () => {
       const creada = await crearColaboradora();
 
       // Ejecución
-      const respuesta = await request(app).patch(`/colaboradoras/${creada.body.id}`).send(body);
+      const respuesta = await editar(creada, body);
 
       // Validación
       expect(respuesta.status).toBe(400);
@@ -299,9 +335,7 @@ describe("Colaboradoras (HTTP)", () => {
       const creada = await crearColaboradora();
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colaboradoras/${creada.body.id}`)
-        .send({ habilidades: ["cobol"] });
+      const respuesta = await editar(creada, { habilidades: ["cobol"] });
 
       // Validación
       expect(respuesta.status).toBe(400);
@@ -310,15 +344,34 @@ describe("Colaboradoras (HTTP)", () => {
       expect(consulta.body.habilidades).toHaveLength(1);
     });
 
-    test("responde 404 si la colaboradora no existe", async () => {
+    test("responde 401 sin token", async () => {
+      // Preparación
+      const creada = await crearColaboradora();
+
       // Ejecución
       const respuesta = await request(app)
-        .patch(`/colaboradoras/${idInexistente()}`)
+        .patch(`/colaboradoras/${creada.body.id}`)
         .send({ presentacion: "x" });
 
       // Validación
-      expect(respuesta.status).toBe(404);
-      expect(respuesta.body.code).toBe(ErrorCatalog.COLABORADORA_NO_ENCONTRADA.code);
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 403 si una colaboradora edita a otra", async () => {
+      // Preparación
+      const creada = await crearColaboradora();
+      const otra = await crearColaboradora(colaboradoraValida({ nombreFantasia: "grace" }));
+
+      // Ejecución
+      const respuesta = await request(app)
+        .patch(`/colaboradoras/${creada.body.id}`)
+        .set(otra.auth)
+        .send({ presentacion: "Hackeada" });
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+      const consulta = await request(app).get(`/colaboradoras/${creada.body.id}`);
+      expect(consulta.body.presentacion).toBe("Programadora");
     });
   });
 
@@ -328,7 +381,9 @@ describe("Colaboradoras (HTTP)", () => {
       const creada = await crearColaboradora();
 
       // Ejecución
-      const respuesta = await request(app).delete(`/colaboradoras/${creada.body.id}`);
+      const respuesta = await request(app)
+        .delete(`/colaboradoras/${creada.body.id}`)
+        .set(creada.auth);
 
       // Validación
       expect(respuesta.status).toBe(204);
@@ -341,26 +396,60 @@ describe("Colaboradoras (HTTP)", () => {
       });
     });
 
-    test("responde 409 si la colaboradora ya fue dada de baja", async () => {
+    test("después de la baja su token ya no tiene cuenta (403)", async () => {
       // Preparación
       const creada = await crearColaboradora();
-      await request(app).delete(`/colaboradoras/${creada.body.id}`);
+      await request(app).delete(`/colaboradoras/${creada.body.id}`).set(creada.auth).expect(204);
 
       // Ejecución
-      const respuesta = await request(app).delete(`/colaboradoras/${creada.body.id}`);
+      const respuesta = await request(app)
+        .delete(`/colaboradoras/${creada.body.id}`)
+        .set(creada.auth);
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+    });
+
+    test("el admin recibe 409 si la colaboradora ya fue dada de baja", async () => {
+      // Preparación
+      const creada = await crearColaboradora();
+      await request(app).delete(`/colaboradoras/${creada.body.id}`).set(creada.auth).expect(204);
+
+      // Ejecución
+      const respuesta = await request(app)
+        .delete(`/colaboradoras/${creada.body.id}`)
+        .set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORADORA_YA_DADA_DE_BAJA.code);
     });
 
-    test("responde 404 si la colaboradora no existe", async () => {
+    test("el admin recibe 404 si la colaboradora no existe", async () => {
       // Ejecución
-      const respuesta = await request(app).delete(`/colaboradoras/${idInexistente()}`);
+      const respuesta = await request(app)
+        .delete(`/colaboradoras/${idInexistente()}`)
+        .set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORADORA_NO_ENCONTRADA.code);
+    });
+
+    test("responde 403 si una colaboradora da de baja a otra", async () => {
+      // Preparación
+      const creada = await crearColaboradora();
+      const otra = await crearColaboradora(colaboradoraValida({ nombreFantasia: "grace" }));
+
+      // Ejecución
+      const respuesta = await request(app)
+        .delete(`/colaboradoras/${creada.body.id}`)
+        .set(otra.auth);
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+      const consulta = await request(app).get(`/colaboradoras/${creada.body.id}`);
+      expect(consulta.body.nombreFantasia).toBe("ada");
     });
   });
 });

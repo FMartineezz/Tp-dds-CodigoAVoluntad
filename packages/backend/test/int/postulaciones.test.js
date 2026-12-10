@@ -10,13 +10,22 @@ import {
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
 import { ColaboracionModel } from "../../src/schemas/colaboracionSchema.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
 const rutaPostulacion = (e) => `/proyectos/${e.proyectoId}/perfiles/${e.perfilId}/postulaciones`;
 
-const postularse = (e, body = { personaColaboradoraId: e.personaId }) =>
-  request(app).post(rutaPostulacion(e)).send(body);
+/**
+ * Se postula logueada como `persona` (por defecto la del escenario): el service toma a la
+ * persona de la cuenta, el body igual tiene que traer personaColaboradoraId.
+ */
+const postularse = (e, body = { personaColaboradoraId: e.personaId }, persona = e.persona) =>
+  request(app).post(rutaPostulacion(e)).set(authDe(persona)).send(body);
+
+/** Resuelve la postulación logueado como el colectivo del escenario (dueño del proyecto). */
+const resolver = (e, postulacionId, body) =>
+  request(app).patch(`/postulaciones/${postulacionId}`).set(authDe(e.colectivo)).send(body);
 
 describe("Postulaciones (HTTP)", () => {
   describe("POST /proyectos/:proyectoId/perfiles/:perfilId/postulaciones", () => {
@@ -64,7 +73,11 @@ describe("Postulaciones (HTTP)", () => {
 
     test("responde 409 si el proyecto está finalizado", async () => {
       const e = await armarEscenario();
-      await request(app).patch(`/proyectos/${e.proyectoId}`).send({ finalizado: true });
+      await request(app)
+        .patch(`/proyectos/${e.proyectoId}`)
+        .set(authDe(e.colectivo))
+        .send({ finalizado: true })
+        .expect(200);
 
       const respuesta = await postularse(e);
 
@@ -96,10 +109,34 @@ describe("Postulaciones (HTTP)", () => {
       const otra = await crearHabilidad();
       const persona = await crearColaboradora({ habilidades: [otra.codigo] });
 
-      const respuesta = await postularse(e, { personaColaboradoraId: persona.id });
+      const respuesta = await postularse(e, { personaColaboradoraId: persona.id }, persona);
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_HABILIDAD_REQUERIDA.code);
+    });
+
+    test("responde 401 sin token", async () => {
+      // Preparación
+      const e = await armarEscenario();
+
+      // Ejecución
+      const respuesta = await request(app)
+        .post(rutaPostulacion(e))
+        .send({ personaColaboradoraId: e.personaId });
+
+      // Validación
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 403 si se postula un colectivo", async () => {
+      // Preparación
+      const e = await armarEscenario();
+
+      // Ejecución
+      const respuesta = await postularse(e, { personaColaboradoraId: e.personaId }, e.colectivo);
+
+      // Validación
+      expect(respuesta.status).toBe(403);
     });
 
     test("responde 404 si el perfil no existe", async () => {
@@ -127,14 +164,16 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       const { body: p1 } = await postularse(e);
-      await postularse(e, { personaColaboradoraId: otra.id });
-      await request(app).patch(`/postulaciones/${p1.id}`).send({ estado: "rechazada" });
+      await postularse(e, { personaColaboradoraId: otra.id }, otra);
+      await resolver(e, p1.id, { estado: "rechazada" });
 
       // Ejecución
-      const todas = await request(app).get(`/colectivos/${e.colectivoId}/postulaciones`);
-      const pendientes = await request(app).get(
-        `/colectivos/${e.colectivoId}/postulaciones?estado=pendiente`,
-      );
+      const todas = await request(app)
+        .get(`/colectivos/${e.colectivoId}/postulaciones`)
+        .set(authDe(e.colectivo));
+      const pendientes = await request(app)
+        .get(`/colectivos/${e.colectivoId}/postulaciones?estado=pendiente`)
+        .set(authDe(e.colectivo));
 
       // Validación
       expect(todas.status).toBe(200);
@@ -149,18 +188,35 @@ describe("Postulaciones (HTTP)", () => {
       });
     });
 
-    test("GET /colectivos/:id/postulaciones responde 404 si el colectivo no existe", async () => {
-      const respuesta = await request(app).get(`/colectivos/${idInexistente()}/postulaciones`);
+    test("GET /colectivos/:id/postulaciones responde 403 si las pide otro colectivo", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const otro = await armarEscenario();
 
-      expect(respuesta.status).toBe(404);
-      expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_NO_ENCONTRADO.code);
+      // Ejecución
+      const respuesta = await request(app)
+        .get(`/colectivos/${e.colectivoId}/postulaciones`)
+        .set(authDe(otro.colectivo));
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+    });
+
+    test("GET /colectivos/:id/postulaciones responde 401 sin token", async () => {
+      const e = await armarEscenario();
+
+      const respuesta = await request(app).get(`/colectivos/${e.colectivoId}/postulaciones`);
+
+      expect(respuesta.status).toBe(401);
     });
 
     test("GET /colaboradoras/:id/postulaciones lista las postulaciones de la colaboradora", async () => {
       const e = await armarEscenario();
       await postularse(e);
 
-      const respuesta = await request(app).get(`/colaboradoras/${e.personaId}/postulaciones`);
+      const respuesta = await request(app)
+        .get(`/colaboradoras/${e.personaId}/postulaciones`)
+        .set(authDe(e.persona));
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body).toHaveLength(1);
@@ -173,11 +229,18 @@ describe("Postulaciones (HTTP)", () => {
       });
     });
 
-    test("GET /colaboradoras/:id/postulaciones responde 404 si la colaboradora no existe", async () => {
-      const respuesta = await request(app).get(`/colaboradoras/${idInexistente()}/postulaciones`);
+    test("GET /colaboradoras/:id/postulaciones responde 403 si las pide otra colaboradora", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
 
-      expect(respuesta.status).toBe(404);
-      expect(respuesta.body.code).toBe(ErrorCatalog.COLABORADORA_NO_ENCONTRADA.code);
+      // Ejecución
+      const respuesta = await request(app)
+        .get(`/colaboradoras/${e.personaId}/postulaciones`)
+        .set(authDe(otra));
+
+      // Validación
+      expect(respuesta.status).toBe(403);
     });
   });
 
@@ -186,9 +249,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
       const { body: postulacion } = await postularse(e);
 
-      const respuesta = await request(app)
-        .patch(`/postulaciones/${postulacion.id}`)
-        .send({ estado: "ACEPTADA" });
+      const respuesta = await resolver(e, postulacion.id, { estado: "ACEPTADA" });
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body.estado).toBe("aceptada");
@@ -200,9 +261,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
       const { body: postulacion } = await postularse(e);
 
-      const respuesta = await request(app)
-        .patch(`/postulaciones/${postulacion.id}`)
-        .send({ estado: "rechazada" });
+      const respuesta = await resolver(e, postulacion.id, { estado: "rechazada" });
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body.estado).toBe("rechazada");
@@ -213,7 +272,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
       const { body: postulacion } = await postularse(e);
 
-      const respuesta = await request(app).patch(`/postulaciones/${postulacion.id}`).send({});
+      const respuesta = await resolver(e, postulacion.id, {});
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_ESTADO_REQUERIDO.code);
@@ -223,9 +282,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
       const { body: postulacion } = await postularse(e);
 
-      const respuesta = await request(app)
-        .patch(`/postulaciones/${postulacion.id}`)
-        .send({ estado: "pendiente" });
+      const respuesta = await resolver(e, postulacion.id, { estado: "pendiente" });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_ESTADO_INVALIDO.code);
@@ -234,35 +291,46 @@ describe("Postulaciones (HTTP)", () => {
     test("responde 409 si la postulación ya fue resuelta", async () => {
       const e = await armarEscenario();
       const { body: postulacion } = await postularse(e);
-      await request(app).patch(`/postulaciones/${postulacion.id}`).send({ estado: "aceptada" });
+      await resolver(e, postulacion.id, { estado: "aceptada" });
 
-      const respuesta = await request(app)
-        .patch(`/postulaciones/${postulacion.id}`)
-        .send({ estado: "rechazada" });
+      const respuesta = await resolver(e, postulacion.id, { estado: "rechazada" });
 
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_YA_RESUELTA.code);
     });
 
     test("responde 404 si la postulación no existe", async () => {
-      const respuesta = await request(app)
-        .patch(`/postulaciones/${idInexistente()}`)
-        .send({ estado: "aceptada" });
+      const e = await armarEscenario();
+
+      const respuesta = await resolver(e, idInexistente(), { estado: "aceptada" });
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_NO_ENCONTRADA.code);
+    });
+
+    test("responde 403 si la resuelve otro colectivo", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const otro = await armarEscenario();
+      const { body: postulacion } = await postularse(e);
+
+      // Ejecución
+      const respuesta = await resolver(otro, postulacion.id, { estado: "aceptada" });
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+      expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_NO_PERTENECE_A_COLECTIVO.code);
+      expect(await ColaboracionModel.countDocuments()).toBe(0);
     });
 
     test("responde 409 al aceptar con el cupo del perfil completo", async () => {
       const e = await armarEscenario({ cantidadMaxima: 1 });
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       const { body: p1 } = await postularse(e);
-      const { body: p2 } = await postularse(e, { personaColaboradoraId: otra.id });
-      await request(app).patch(`/postulaciones/${p1.id}`).send({ estado: "aceptada" });
+      const { body: p2 } = await postularse(e, { personaColaboradoraId: otra.id }, otra);
+      await resolver(e, p1.id, { estado: "aceptada" });
 
-      const respuesta = await request(app)
-        .patch(`/postulaciones/${p2.id}`)
-        .send({ estado: "aceptada" });
+      const respuesta = await resolver(e, p2.id, { estado: "aceptada" });
 
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_CUPO_COMPLETO.code);
@@ -276,7 +344,9 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario({ contactos });
       await postularse(e);
 
-      const respuesta = await request(app).get(`/colectivos/${e.colectivoId}/postulaciones`);
+      const respuesta = await request(app)
+        .get(`/colectivos/${e.colectivoId}/postulaciones`)
+        .set(authDe(e.colectivo));
 
       expect(respuesta.status).toBe(200);
       expect(JSON.stringify(respuesta.body)).not.toContain("ana@contacto.test");
@@ -287,11 +357,11 @@ describe("Postulaciones (HTTP)", () => {
     test.failing("con la postulación aceptada, el colectivo recibe los contactos", async () => {
       const e = await armarEscenario({ contactos });
       const { body: postulacion } = await postularse(e);
-      await request(app).patch(`/postulaciones/${postulacion.id}`).send({ estado: "aceptada" });
+      await resolver(e, postulacion.id, { estado: "aceptada" });
 
-      const respuesta = await request(app).get(
-        `/colectivos/${e.colectivoId}/postulaciones?estado=aceptada`,
-      );
+      const respuesta = await request(app)
+        .get(`/colectivos/${e.colectivoId}/postulaciones?estado=aceptada`)
+        .set(authDe(e.colectivo));
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body[0].personaColaboradora.contactos).toEqual(contactos);

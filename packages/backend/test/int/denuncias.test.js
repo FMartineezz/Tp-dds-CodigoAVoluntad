@@ -8,6 +8,7 @@ import {
   sembrarDenuncia,
 } from "../utils/escenarios.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authAdmin, authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
@@ -74,9 +75,11 @@ describe("Denuncias (HTTP)", () => {
       const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
 
       // Ejecución
-      const todas = await request(app).get("/admin/denuncias");
-      const pendientes = await request(app).get("/admin/denuncias?estado=pendiente");
-      const resueltas = await request(app).get("/admin/denuncias?estado=resuelta");
+      const todas = await request(app).get("/admin/denuncias").set(authAdmin());
+      const pendientes = await request(app)
+        .get("/admin/denuncias?estado=pendiente")
+        .set(authAdmin());
+      const resueltas = await request(app).get("/admin/denuncias?estado=resuelta").set(authAdmin());
 
       // Validación
       expect(todas.status).toBe(200);
@@ -97,7 +100,9 @@ describe("Denuncias (HTTP)", () => {
       await sembrarDenuncia(e1.colectivoId, (await crearColaboracion(e1)).colaboracionId);
       await sembrarDenuncia(e2.colectivoId, (await crearColaboracion(e2)).colaboracionId);
 
-      const respuesta = await request(app).get(`/admin/denuncias?colectivoId=${e1.colectivoId}`);
+      const respuesta = await request(app)
+        .get(`/admin/denuncias?colectivoId=${e1.colectivoId}`)
+        .set(authAdmin());
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body).toHaveLength(1);
@@ -111,7 +116,7 @@ describe("Denuncias (HTTP)", () => {
         descripcion: "Trato inadecuado",
       });
 
-      const respuesta = await request(app).get(`/admin/denuncias/${denunciaId}`);
+      const respuesta = await request(app).get(`/admin/denuncias/${denunciaId}`).set(authAdmin());
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body.descripcion).toBe("Trato inadecuado");
@@ -123,16 +128,31 @@ describe("Denuncias (HTTP)", () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
       const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
-      await request(app).delete(`/colectivos/${e.colectivoId}`).expect(204);
+      await request(app).delete(`/colectivos/${e.colectivoId}`).set(authAdmin()).expect(204);
 
-      const respuesta = await request(app).get(`/admin/denuncias/${denunciaId}`);
+      const respuesta = await request(app).get(`/admin/denuncias/${denunciaId}`).set(authAdmin());
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body.colectivoActivo).toBe(false);
     });
 
+    test("responde 401 sin token y 403 si quien pide no es admin", async () => {
+      // Preparación
+      const e = await armarEscenario();
+
+      // Ejecución
+      const sinToken = await request(app).get("/admin/denuncias");
+      const comoColectivo = await request(app).get("/admin/denuncias").set(authDe(e.colectivo));
+
+      // Validación
+      expect(sinToken.status).toBe(401);
+      expect(comoColectivo.status).toBe(403);
+    });
+
     test("GET /admin/denuncias/:id responde 404 si no existe", async () => {
-      const respuesta = await request(app).get(`/admin/denuncias/${idInexistente()}`);
+      const respuesta = await request(app)
+        .get(`/admin/denuncias/${idInexistente()}`)
+        .set(authAdmin());
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.DENUNCIA_NO_ENCONTRADA.code);
@@ -145,6 +165,7 @@ describe("Denuncias (HTTP)", () => {
 
       const respuesta = await request(app)
         .patch(`/admin/denuncias/${denunciaId}/estado`)
+        .set(authAdmin())
         .send({ estado: "Descartada" });
 
       expect(respuesta.status).toBe(200);
@@ -156,9 +177,13 @@ describe("Denuncias (HTTP)", () => {
       const { colaboracionId } = await crearColaboracion(e);
       const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
 
-      const sinEstado = await request(app).patch(`/admin/denuncias/${denunciaId}/estado`).send({});
+      const sinEstado = await request(app)
+        .patch(`/admin/denuncias/${denunciaId}/estado`)
+        .set(authAdmin())
+        .send({});
       const invalido = await request(app)
         .patch(`/admin/denuncias/${denunciaId}/estado`)
+        .set(authAdmin())
         .send({ estado: "pendiente" });
 
       expect(sinEstado.status).toBe(400);
@@ -170,6 +195,7 @@ describe("Denuncias (HTTP)", () => {
     test("PATCH /admin/denuncias/:id/estado responde 404 si no existe", async () => {
       const respuesta = await request(app)
         .patch(`/admin/denuncias/${idInexistente()}/estado`)
+        .set(authAdmin())
         .send({ estado: "resuelta" });
 
       expect(respuesta.status).toBe(404);

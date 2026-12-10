@@ -13,6 +13,7 @@ import {
 import { EstadoPostulacion } from "../../src/models/postulacion.js";
 import { PostulacionModel } from "../../src/schemas/postulacionSchema.js";
 import { ColectivoModel } from "../../src/schemas/colectivoSchema.js";
+import { cuentaDeColaboradora, cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -36,7 +37,8 @@ async function crearPersona(nombre, habilidades, bloquearMensajeInterno) {
   );
 }
 
-async function crearProyecto(titulo) {
+// El proyecto queda a nombre del colectivo de la cuenta
+async function crearProyecto(titulo, colectivo) {
   const creado = await proyectoService.crearProyecto(
     titulo,
     "Descripción",
@@ -50,8 +52,12 @@ async function crearProyecto(titulo) {
         modalidadDeColaboracion: "gratuita",
       },
     ],
-    "Huerta Comunitaria",
+    colectivo.nombre,
     "https://huerta.org",
+    undefined,
+    undefined,
+    undefined,
+    cuentaDeColectivo(colectivo),
   );
   const proyecto = await proyectoService.obtenerProyectoPorId(creado._id);
   return { id: String(proyecto._id), perfilId: String(proyecto.perfiles[0]._id) };
@@ -84,31 +90,50 @@ describe("GET /estadisticas", () => {
     // Preparación
     await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
     await habilidadService.crearHabilidad("Frontend", "Interfaces web");
-    await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta", "caba", "ong");
+    const colectivoHuerta = await colectivoService.crearColectivo(
+      "Huerta Comunitaria",
+      "Huerta",
+      "caba",
+      "ong",
+    );
     await colectivoService.crearColectivo("Comedor", "Comedor", "caba", "asamblea");
     await colectivoService.crearColectivo("Biblioteca", "Biblioteca", "cordoba", "fundacion");
 
     const ana = await crearPersona("Ana", ["backend", "frontend"], true);
     const beto = await crearPersona("Beto", ["backend"], false);
 
-    const huerta = await crearProyecto("Huerta digital");
-    const comedor = await crearProyecto("Comedor online");
+    const huerta = await crearProyecto("Huerta digital", colectivoHuerta);
+    const comedor = await crearProyecto("Comedor online", colectivoHuerta);
 
     const anaEnHuerta = await postulacionService.crearPostulacion(
       huerta.id,
       huerta.perfilId,
       String(ana.id),
       true,
+      cuentaDeColaboradora(ana),
     );
-    await postulacionService.crearPostulacion(huerta.id, huerta.perfilId, String(beto.id));
+    await postulacionService.crearPostulacion(
+      huerta.id,
+      huerta.perfilId,
+      String(beto.id),
+      false,
+      cuentaDeColaboradora(beto),
+    );
     const anaEnComedor = await postulacionService.crearPostulacion(
       comedor.id,
       comedor.perfilId,
       String(ana.id),
+      false,
+      cuentaDeColaboradora(ana),
     );
 
     // Aceptar crea una colaboración anónima; se suma una colaboración pública directa
-    await postulacionService.actualizarEstado(anaEnHuerta.id, EstadoPostulacion.ACEPTADA);
+    await postulacionService.actualizarEstado(
+      anaEnHuerta.id,
+      EstadoPostulacion.ACEPTADA,
+      colectivoHuerta.id,
+      cuentaDeColectivo(colectivoHuerta),
+    );
     await colaboracionService.crearColaboracion(String(beto.id), huerta.id, huerta.perfilId, false);
 
     // Cerrar el comedor rechaza la postulación pendiente de Ana (vía evento asíncrono)

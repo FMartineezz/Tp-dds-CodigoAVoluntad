@@ -3,13 +3,15 @@ import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import { armarEscenario, crearColaboracion, idInexistente } from "../utils/escenarios.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
 async function colaboracionDadaDeBaja() {
   const e = await armarEscenario();
   const { colaboracionId } = await crearColaboracion(e);
-  await request(app).delete(`/colaboraciones/${colaboracionId}`);
+  // La baja la da la propia colaboradora (requiere su token)
+  await request(app).delete(`/colaboraciones/${colaboracionId}`).set(authDe(e.persona)).expect(200);
   return { e, colaboracionId };
 }
 

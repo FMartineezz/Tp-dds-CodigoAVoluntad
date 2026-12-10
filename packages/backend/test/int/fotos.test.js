@@ -1,16 +1,39 @@
 import request from "supertest";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
-import { crearColaboradora, crearColectivo, crearHabilidad, idInexistente } from "../utils/escenarios.js";
+import {
+  crearColaboradora,
+  crearColectivo,
+  crearHabilidad,
+  idInexistente,
+} from "../utils/escenarios.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
 // Unos bytes cualquiera hacen de imagen: el backend guarda y devuelve lo que recibe
 const IMAGEN = Buffer.from("una imagen de prueba");
 
-const subir = (ruta, id, cuerpo = IMAGEN, tipo = "image/jpeg") =>
-  request(app).put(`/${ruta}/${id}/foto`).set("Content-Type", tipo).send(cuerpo);
+/**
+ * Sube la foto de la cuenta con su propio token (o con el de `como`, si lo pasás).
+ * @param {string} ruta "colectivos" o "colaboradoras".
+ * @param {{ id: string, keycloackId: string }} cuenta
+ */
+const subir = (ruta, cuenta, cuerpo = IMAGEN, tipo = "image/jpeg", como = cuenta) =>
+  request(app)
+    .put(`/${ruta}/${cuenta.id}/foto`)
+    .set(authDe(como))
+    .set("Content-Type", tipo)
+    .send(cuerpo);
+
+/**
+ * Borra la foto de la cuenta con el token de `como` (por defecto, la misma cuenta).
+ * @param {string} ruta
+ * @param {{ id: string, keycloackId: string }} cuenta
+ */
+const borrarFoto = (ruta, cuenta, como = cuenta) =>
+  request(app).delete(`/${ruta}/${cuenta.id}/foto`).set(authDe(como));
 
 // Lo mismo vale para colectivos y para colaboradoras
 const RECURSOS = [
@@ -29,7 +52,7 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
     const cuenta = await crear();
 
     // Ejecución
-    const subida = await subir(ruta, cuenta.id);
+    const subida = await subir(ruta, cuenta);
     const foto = await request(app).get(`/${ruta}/${cuenta.id}/foto`);
 
     // Validación
@@ -42,7 +65,7 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
 
   test("el GET de la cuenta trae fotoSubida pero no los bytes", async () => {
     const cuenta = await crear();
-    await subir(ruta, cuenta.id);
+    await subir(ruta, cuenta);
 
     const respuesta = await request(app).get(`/${ruta}/${cuenta.id}`);
 
@@ -53,7 +76,7 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
   test("PUT rechaza lo que no es JPG, PNG o WebP (400)", async () => {
     const cuenta = await crear();
 
-    const respuesta = await subir(ruta, cuenta.id, "<svg></svg>", "image/svg+xml");
+    const respuesta = await subir(ruta, cuenta, "<svg></svg>", "image/svg+xml");
 
     expect(respuesta.status).toBe(400);
     expect(respuesta.body.code).toBe(ErrorCatalog.FOTO_TIPO_INVALIDO.code);
@@ -62,7 +85,7 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
   test("PUT rechaza una foto vacía (400)", async () => {
     const cuenta = await crear();
 
-    const respuesta = await subir(ruta, cuenta.id, Buffer.alloc(0));
+    const respuesta = await subir(ruta, cuenta, Buffer.alloc(0));
 
     expect(respuesta.status).toBe(400);
     expect(respuesta.body.code).toBe(ErrorCatalog.FOTO_TIPO_INVALIDO.code);
@@ -71,7 +94,7 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
   test("PUT rechaza una foto de más de 300 KB (413)", async () => {
     const cuenta = await crear();
 
-    const respuesta = await subir(ruta, cuenta.id, Buffer.alloc(400 * 1024));
+    const respuesta = await subir(ruta, cuenta, Buffer.alloc(400 * 1024));
 
     expect(respuesta.status).toBe(413);
     expect(respuesta.body.code).toBe(ErrorCatalog.FOTO_MUY_GRANDE.code);
@@ -88,9 +111,9 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
 
   test("DELETE borra la foto", async () => {
     const cuenta = await crear();
-    await subir(ruta, cuenta.id);
+    await subir(ruta, cuenta);
 
-    const borrado = await request(app).delete(`/${ruta}/${cuenta.id}/foto`);
+    const borrado = await borrarFoto(ruta, cuenta);
     const foto = await request(app).get(`/${ruta}/${cuenta.id}/foto`);
     const datos = await request(app).get(`/${ruta}/${cuenta.id}`);
 
@@ -99,24 +122,53 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
     expect(datos.body.fotoSubida).toBeNull();
   });
 
-  test("responde 404 si la cuenta no existe", async () => {
-    const id = idInexistente();
+  test("GET responde 404 si la cuenta no existe", async () => {
+    // Ejecución
+    const foto = await request(app).get(`/${ruta}/${idInexistente()}/foto`);
 
-    const subida = await subir(ruta, id);
-    const foto = await request(app).get(`/${ruta}/${id}/foto`);
-    const borrado = await request(app).delete(`/${ruta}/${id}/foto`);
+    // Validación
+    expect(foto.status).toBe(404);
+    expect(foto.body.code).toBe(noEncontrado.code);
+  });
 
-    for (const respuesta of [subida, foto, borrado]) {
-      expect(respuesta.status).toBe(404);
-      expect(respuesta.body.code).toBe(noEncontrado.code);
-    }
+  test("PUT y DELETE responden 401 sin token", async () => {
+    // Preparación
+    const cuenta = await crear();
+
+    // Ejecución
+    const subida = await request(app)
+      .put(`/${ruta}/${cuenta.id}/foto`)
+      .set("Content-Type", "image/jpeg")
+      .send(IMAGEN);
+    const borrado = await request(app).delete(`/${ruta}/${cuenta.id}/foto`);
+
+    // Validación
+    expect(subida.status).toBe(401);
+    expect(borrado.status).toBe(401);
+  });
+
+  test("otra cuenta del mismo tipo no puede cambiar ni borrar la foto (403)", async () => {
+    // Preparación
+    const cuenta = await crear();
+    const otra = await crear();
+    await subir(ruta, cuenta);
+
+    // Ejecución
+    const subida = await subir(ruta, cuenta, IMAGEN, "image/jpeg", otra);
+    const borrado = await borrarFoto(ruta, cuenta, otra);
+
+    // Validación
+    expect(subida.status).toBe(403);
+    expect(borrado.status).toBe(403);
+    const foto = await request(app).get(`/${ruta}/${cuenta.id}/foto`);
+    expect(foto.status).toBe(200);
   });
 
   test("la baja de la cuenta borra su foto", async () => {
     const cuenta = await crear();
-    await subir(ruta, cuenta.id);
+    await subir(ruta, cuenta);
 
-    await request(app).delete(`/${ruta}/${cuenta.id}`).expect(204);
+    await request(app).delete(`/${ruta}/${cuenta.id}`).set(authDe(cuenta)).expect(204);
     const foto = await request(app).get(`/${ruta}/${cuenta.id}/foto`);
 
     expect(foto.status).toBe(404);

@@ -11,8 +11,13 @@ import {
 } from "../utils/escenarios.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ColaboracionModel } from "../../src/schemas/colaboracionSchema.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
+
+/** Da de baja la colaboración logueada como `cuenta` (una colaboradora o un colectivo). */
+const darDeBaja = (colaboracionId, cuenta) =>
+  request(app).delete(`/colaboraciones/${colaboracionId}`).set(authDe(cuenta));
 
 describe("Colaboraciones (HTTP)", () => {
   describe("GET /colaboraciones", () => {
@@ -22,7 +27,7 @@ describe("Colaboraciones (HTTP)", () => {
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       await crearColaboracion(e);
       const { colaboracionId } = await crearColaboracion(e, { persona: otra });
-      await request(app).delete(`/colaboraciones/${colaboracionId}`);
+      await darDeBaja(colaboracionId, otra).expect(200);
 
       // Ejecución
       const respuesta = await request(app).get("/colaboraciones");
@@ -78,7 +83,7 @@ describe("Colaboraciones (HTTP)", () => {
       const { colaboracionId } = await crearColaboracion(e);
 
       // Ejecución
-      const respuesta = await request(app).delete(`/colaboraciones/${colaboracionId}`);
+      const respuesta = await darDeBaja(colaboracionId, e.persona);
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -93,9 +98,9 @@ describe("Colaboraciones (HTTP)", () => {
     test("la baja es permanente: un segundo DELETE responde 409", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
-      await request(app).delete(`/colaboraciones/${colaboracionId}`);
+      await darDeBaja(colaboracionId, e.persona);
 
-      const respuesta = await request(app).delete(`/colaboraciones/${colaboracionId}`);
+      const respuesta = await darDeBaja(colaboracionId, e.persona);
 
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_YA_DADA_DE_BAJA.code);
@@ -104,10 +109,11 @@ describe("Colaboraciones (HTTP)", () => {
     test("la baja es permanente: la persona no puede volver a postularse al perfil", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
-      await request(app).delete(`/colaboraciones/${colaboracionId}`);
+      await darDeBaja(colaboracionId, e.persona);
 
       const respuesta = await request(app)
         .post(`/proyectos/${e.proyectoId}/perfiles/${e.perfilId}/postulaciones`)
+        .set(authDe(e.persona))
         .send({ personaColaboradoraId: e.personaId });
 
       expect(respuesta.status).toBe(409);
@@ -121,15 +127,18 @@ describe("Colaboraciones (HTTP)", () => {
       const { colaboracionId } = await crearColaboracion(e);
       const { body: pendiente } = await request(app)
         .post(`/proyectos/${e.proyectoId}/perfiles/${e.perfilId}/postulaciones`)
+        .set(authDe(otra))
         .send({ personaColaboradoraId: otra.id });
       const sinCupo = await request(app)
         .patch(`/postulaciones/${pendiente.id}`)
+        .set(authDe(e.colectivo))
         .send({ estado: "aceptada" });
 
       // Ejecución
-      await request(app).delete(`/colaboraciones/${colaboracionId}`);
+      await darDeBaja(colaboracionId, e.persona);
       const conCupo = await request(app)
         .patch(`/postulaciones/${pendiente.id}`)
+        .set(authDe(e.colectivo))
         .send({ estado: "aceptada" });
 
       // Validación
@@ -140,30 +149,32 @@ describe("Colaboraciones (HTTP)", () => {
     });
 
     test("responde 404 si no existe", async () => {
-      const respuesta = await request(app).delete(`/colaboraciones/${idInexistente()}`);
+      const e = await armarEscenario();
+
+      const respuesta = await darDeBaja(idInexistente(), e.persona);
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_NO_ENCONTRADA.code);
     });
 
     test("responde 404 si el id no tiene formato válido", async () => {
-      const respuesta = await request(app).delete("/colaboraciones/no-es-un-id");
+      const e = await armarEscenario();
+
+      const respuesta = await darDeBaja("no-es-un-id", e.persona);
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_NO_ENCONTRADA.code);
     });
   });
 
-  describe("DELETE /colaboraciones/:id?por=", () => {
-    test("registra quién dio la baja", async () => {
+  describe("DELETE /colaboraciones/:id (quién la da de baja)", () => {
+    test("registra que la baja la dio el colectivo cuando la pide el colectivo", async () => {
       // Preparación
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
 
       // Ejecución
-      const respuesta = await request(app).delete(
-        `/colaboraciones/${colaboracionId}?por=colectivo`,
-      );
+      const respuesta = await darDeBaja(colaboracionId, e.colectivo);
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -171,14 +182,41 @@ describe("Colaboraciones (HTTP)", () => {
       expect(guardada).toMatchObject({ activo: false, bajaPor: "colectivo" });
     });
 
-    test("responde 400 si `por` no es persona ni colectivo", async () => {
+    test("registra que la baja la dio la persona cuando la pide ella", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
 
-      const respuesta = await request(app).delete(`/colaboraciones/${colaboracionId}?por=nadie`);
+      const respuesta = await darDeBaja(colaboracionId, e.persona);
 
-      expect(respuesta.status).toBe(400);
-      expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_ORIGEN_BAJA_INVALIDO.code);
+      expect(respuesta.status).toBe(200);
+      const guardada = await ColaboracionModel.findById(colaboracionId).lean();
+      expect(guardada).toMatchObject({ activo: false, bajaPor: "persona" });
+    });
+
+    test("responde 401 sin token", async () => {
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+
+      const respuesta = await request(app).delete(`/colaboraciones/${colaboracionId}`);
+
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 403 si quien la pide no participa de la colaboración", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const otro = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+
+      // Ejecución
+      const deOtraPersona = await darDeBaja(colaboracionId, otro.persona);
+      const deOtroColectivo = await darDeBaja(colaboracionId, otro.colectivo);
+
+      // Validación
+      expect(deOtraPersona.status).toBe(403);
+      expect(deOtroColectivo.status).toBe(403);
+      const guardada = await ColaboracionModel.findById(colaboracionId).lean();
+      expect(guardada.activo).toBe(true);
     });
   });
 
@@ -188,7 +226,7 @@ describe("Colaboraciones (HTTP)", () => {
       const e = await armarEscenario();
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       const { colaboracionId } = await crearColaboracion(e, { anonima: true });
-      await request(app).delete(`/colaboraciones/${colaboracionId}?por=persona`);
+      await darDeBaja(colaboracionId, e.persona).expect(200);
       await crearColaboracion(e, { persona: otra });
 
       // Ejecución

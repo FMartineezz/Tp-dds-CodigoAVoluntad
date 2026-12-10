@@ -2,8 +2,10 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
-import { habilidadService, colectivoService } from "../../src/container.js";
+import { habilidadService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { crearColectivo } from "../utils/escenarios.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
@@ -14,15 +16,18 @@ function logro(descripcion, porcentaje) {
 }
 
 let proyectoId;
+// El colectivo dueño del proyecto (crear y finalizar proyectos pide su token)
+let huerta;
 let rutaLogros;
 
 const postLogro = (body, ruta = rutaLogros) => request(app).post(ruta).send(body);
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  huerta = await crearColectivo("Huerta Comunitaria");
   const { body } = await request(app)
     .post("/proyectos")
+    .set(authDe(huerta))
     .send({
       titulo: "Huerta digital",
       descripcion: "Sistema para organizar la huerta",
@@ -90,7 +95,11 @@ describe("POST /proyectos/:id/logros", () => {
 
   test("responde 400 si el proyecto está finalizado", async () => {
     // Preparación
-    await request(app).patch(`/proyectos/${proyectoId}`).send({ finalizado: true }).expect(200);
+    await request(app)
+      .patch(`/proyectos/${proyectoId}`)
+      .set(authDe(huerta))
+      .send({ finalizado: true })
+      .expect(200);
 
     // Ejecución
     const respuesta = await postLogro(logro("MVP", 30));
@@ -209,7 +218,11 @@ describe("DELETE /proyectos/:id/logros/:logroId", () => {
   test("responde 400 si el proyecto está finalizado", async () => {
     // Preparación
     const { body: mvp } = await postLogro(logro("MVP", 50)).expect(201);
-    await request(app).patch(`/proyectos/${proyectoId}`).send({ finalizado: true }).expect(200);
+    await request(app)
+      .patch(`/proyectos/${proyectoId}`)
+      .set(authDe(huerta))
+      .send({ finalizado: true })
+      .expect(200);
 
     // Ejecución
     const respuesta = await request(app).delete(`${rutaLogros}/${mvp._id}`);

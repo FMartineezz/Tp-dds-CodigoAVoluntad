@@ -5,6 +5,9 @@ import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ReporteModel } from "../../src/schemas/reporteSchema.js";
 import { LARGO_MAXIMO_DESCRIPCION_REPORTE } from "../../src/middlewares/validations/reporteValidation.js";
 
+import { crearColectivo } from "../utils/escenarios.js";
+import { authAdmin, authDe } from "./utils/auth.js";
+
 usarBaseDeDatos();
 
 const reportar = (body) => request(app).post("/reportes").send(body);
@@ -97,7 +100,7 @@ describe("Reportes de problemas (HTTP)", () => {
       await crearReporte("Segundo");
 
       // Ejecución
-      const respuesta = await request(app).get("/admin/reportes");
+      const respuesta = await request(app).get("/admin/reportes").set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -112,8 +115,9 @@ describe("Reportes de problemas (HTTP)", () => {
       // Ejecución
       const cambio = await request(app)
         .patch(`/admin/reportes/${id}/estado`)
+        .set(authAdmin())
         .send({ estado: "resuelto" });
-      const resueltos = await request(app).get("/admin/reportes?estado=resuelto");
+      const resueltos = await request(app).get("/admin/reportes?estado=resuelto").set(authAdmin());
 
       // Validación
       expect(cambio.status).toBe(200);
@@ -127,7 +131,7 @@ describe("Reportes de problemas (HTTP)", () => {
       const id = await crearReporte("Detalle");
 
       // Ejecución
-      const respuesta = await request(app).get(`/admin/reportes/${id}`);
+      const respuesta = await request(app).get(`/admin/reportes/${id}`).set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -140,16 +144,30 @@ describe("Reportes de problemas (HTTP)", () => {
     ])("%s con datos inválidos responde %#", async (metodo, sufijo, body, status, codigo) => {
       // Ejecución: un id que no existe (para el PATCH, uno que sí existe con estado inválido)
       const id = metodo === "patch" ? await crearReporte() : "aaaaaaaaaaaaaaaaaaaaaaaa";
-      const respuesta = await request(app)[metodo](`/admin/reportes/${id}/${sufijo}`).send(body);
+      const pedido = request(app)[metodo](`/admin/reportes/${id}/${sufijo}`);
+      const respuesta = await pedido.set(authAdmin()).send(body);
 
       // Validación
       expect(respuesta.status).toBe(status);
       expect(respuesta.body.code).toBe(codigo);
     });
 
+    test("responde 401 sin token y 403 si quien pide no es admin", async () => {
+      // Preparación
+      const colectivo = await crearColectivo();
+
+      // Ejecución
+      const sinToken = await request(app).get("/admin/reportes");
+      const comoColectivo = await request(app).get("/admin/reportes").set(authDe(colectivo));
+
+      // Validación
+      expect(sinToken.status).toBe(401);
+      expect(comoColectivo.status).toBe(403);
+    });
+
     test("GET ?estado= con un estado que no existe responde 400", async () => {
       // Ejecución
-      const respuesta = await request(app).get("/admin/reportes?estado=archivado");
+      const respuesta = await request(app).get("/admin/reportes?estado=archivado").set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(400);
