@@ -17,7 +17,6 @@ const cuerpo = (e, extra = {}) => ({
   colectivoId: e.colectivoId,
   personaColaboradoraId: e.personaId,
   proyectoId: e.proyectoId,
-  emisor: "colectivo",
   texto: "Hola, ¿querés sumarte?",
   ...extra,
 });
@@ -32,8 +31,7 @@ const marcar = (body, cuenta) => request(app).patch("/mensajes").set(authDe(cuen
 const enviarDesdeColectivo = (e, extra) => enviar(cuerpo(e, extra), e.colectivo);
 
 /** Mensaje de la colaboradora del escenario a su colectivo. */
-const enviarDesdePersona = (e, extra) =>
-  enviar(cuerpo(e, { emisor: "persona", ...extra }), e.persona);
+const enviarDesdePersona = (e, extra) => enviar(cuerpo(e, extra), e.persona);
 
 describe("Mensajes (HTTP)", () => {
   describe("POST /mensajes", () => {
@@ -48,14 +46,6 @@ describe("Mensajes (HTTP)", () => {
         texto: "Hola, ¿querés sumarte?",
         leido: false,
       });
-    });
-
-    test("el emisor se acepta en mayúsculas", async () => {
-      const e = await armarEscenario();
-
-      const respuesta = await enviarDesdeColectivo(e, { emisor: "COLECTIVO" });
-
-      expect(respuesta.status).toBe(201);
     });
 
     test("el emisor sale de la cuenta logueada aunque el body diga otro", async () => {
@@ -173,26 +163,6 @@ describe("Mensajes (HTTP)", () => {
       expect(numero.body.code).toBe(ErrorCatalog.MENSAJE_TEXTO_FORMATO.code);
     });
 
-    test("responde 400 si el emisor no es colectivo ni persona", async () => {
-      const e = await armarEscenario();
-
-      const respuesta = await enviarDesdeColectivo(e, { emisor: "admin" });
-
-      expect(respuesta.status).toBe(400);
-      expect(respuesta.body.code).toBe(ErrorCatalog.MENSAJE_EMISOR_INVALIDO.code);
-    });
-
-    test("responde 400 si falta el emisor", async () => {
-      const e = await armarEscenario();
-      const body = cuerpo(e);
-      delete body.emisor;
-
-      const respuesta = await enviar(body, e.colectivo);
-
-      expect(respuesta.status).toBe(400);
-      expect(respuesta.body.code).toBe("ERR-VAL-806");
-    });
-
     test("responde 404 si el colectivo no existe", async () => {
       const e = await armarEscenario();
 
@@ -250,7 +220,6 @@ describe("Mensajes (HTTP)", () => {
       colectivoId: e.colectivoId,
       personaColaboradoraId: e.personaId,
       proyectoId: e.proyectoId,
-      lector: "persona",
       leido: true,
       ...extra,
     });
@@ -265,20 +234,6 @@ describe("Mensajes (HTTP)", () => {
       expect(respuesta.status).toBe(200);
       expect(respuesta.body).toEqual({ actualizados: 2 });
       expect(await MensajeModel.countDocuments({ leido: true })).toBe(2);
-    });
-
-    test("responde 400 si falta el lector o es inválido", async () => {
-      const e = await armarEscenario();
-      const sinLector = lectura(e);
-      delete sinLector.lector;
-
-      const faltante = await marcar(sinLector, e.persona);
-      const invalido = await marcar(lectura(e, { lector: "admin" }), e.persona);
-
-      expect(faltante.status).toBe(400);
-      expect(faltante.body.code).toBe(ErrorCatalog.MENSAJE_LECTOR_REQUERIDO.code);
-      expect(invalido.status).toBe(400);
-      expect(invalido.body.code).toBe(ErrorCatalog.MENSAJE_LECTOR_INVALIDO.code);
     });
 
     // BUG: `leido: zod.boolean()` no define un código del catálogo; el mensaje de zod no existe

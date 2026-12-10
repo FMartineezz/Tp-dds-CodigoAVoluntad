@@ -143,14 +143,12 @@ export async function crearColaboracion(
   const postulacion = await postulacionService.crearPostulacion(
     escenario.proyectoId,
     escenario.perfilId,
-    persona.id,
     anonima,
     cuentaDeColaboradora(persona),
   );
   await postulacionService.actualizarEstado(
     postulacion.id,
     EstadoPostulacion.ACEPTADA,
-    escenario.colectivoId,
     cuentaDeColectivo({ id: escenario.colectivoId }),
   );
 

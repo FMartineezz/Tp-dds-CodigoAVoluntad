@@ -1,7 +1,6 @@
 import { z as zod } from "zod";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
-import { Emisor } from "../../models/mensaje.js";
 
 const mensajeSchema = zod.object({
   // zod.any().refine(...) -> "requerido" va adentro del refine porque zod.any() acepta undefined
@@ -14,15 +13,6 @@ const mensajeSchema = zod.object({
   proyectoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
     message: "MENSAJE_PROYECTO_REQUERIDO",
   }),
-  emisor: zod.preprocess(
-    (valor) => (typeof valor === "string" ? valor.toLowerCase() : valor),
-    zod.enum([Emisor.COLECTIVO, Emisor.PERSONA], {
-      errorMap: (issue) => ({
-        message:
-          issue.code === "invalid_type" ? "MENSAJE_EMISOR_REQUERIDO" : "MENSAJE_EMISOR_INVALIDO",
-      }),
-    }),
-  ),
   texto: zod
     .string({
       required_error: "MENSAJE_TEXTO_REQUERIDO",
@@ -41,17 +31,12 @@ const lecturaSchema = zod.object({
   proyectoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
     message: "MENSAJE_PROYECTO_REQUERIDO",
   }),
-  lector: zod.nativeEnum(Emisor, {
-    errorMap: (issue) => ({
-      message:
-        issue.code === "invalid_type" ? "MENSAJE_LECTOR_REQUERIDO" : "MENSAJE_LECTOR_INVALIDO",
-    }),
-  }),
   leido: zod.boolean(),
 });
 
 /**
- * Valida el body de POST /mensajes: ids de colectivo, persona y proyecto, emisor y texto.
+ * Valida el body de POST /mensajes: ids de colectivo, persona y proyecto (la conversación) y
+ * texto. Quién escribe no viene en el body: sale de la cuenta logueada.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
@@ -69,7 +54,8 @@ export const validarMensaje = (req, res, next) => {
 };
 
 /**
- * Valida el body de PATCH /mensajes: ids de colectivo, persona y proyecto, lector y `leido`.
+ * Valida el body de PATCH /mensajes: ids de colectivo, persona y proyecto (la conversación) y
+ * `leido`. Quién lee no viene en el body: sale de la cuenta logueada.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next

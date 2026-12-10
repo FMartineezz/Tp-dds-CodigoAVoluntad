@@ -458,16 +458,6 @@ const ErrorCatalog = {
     message: "El proyecto es requerido",
   },
 
-  MENSAJE_EMISOR_REQUERIDO: {
-    code: "ERR-VAL-806",
-    message: "El emisor es requerido",
-  },
-
-  MENSAJE_EMISOR_INVALIDO: {
-    code: "ERR-VAL-807",
-    message: "EL emisor debe ser un colectivo o una persona",
-  },
-
   MENSAJE_TEXTO_FORMATO: {
     code: "ERR-VAL-811",
     message: "El texto del mensaje debe ser un texto",
@@ -481,16 +471,6 @@ const ErrorCatalog = {
   MENSAJE_COLECTIVO_NO_COINCIDE_CON_PROYECTO: {
     code: "ERR-VAL-808",
     message: "El proyecto debe pertenecer al colectivo",
-  },
-
-  MENSAJE_LECTOR_REQUERIDO: {
-    code: "ERR-VAL-809",
-    message: "El lector es requerido",
-  },
-
-  MENSAJE_LECTOR_INVALIDO: {
-    code: "ERR-VAL-810",
-    message: "El lector del mensaje debe ser un colectivo o una persona",
   },
 
   // =========================
@@ -514,11 +494,6 @@ const ErrorCatalog = {
 
   // POSTULACION
   // =========================
-
-  POSTULACION_PERSONA_REQUERIDA: {
-    code: "ERR-VAL-1001",
-    message: "La persona colaboradora que se postula es requerida",
-  },
 
   POSTULACION_ANONIMA_FORMATO: {
     code: "ERR-VAL-1002",

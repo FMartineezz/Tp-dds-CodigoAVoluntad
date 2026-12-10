@@ -114,7 +114,7 @@ describe("Colaboraciones (HTTP)", () => {
       const respuesta = await request(app)
         .post(`/proyectos/${e.proyectoId}/perfiles/${e.perfilId}/postulaciones`)
         .set(authDe(e.persona))
-        .send({ personaColaboradoraId: e.personaId });
+        .send({});
 
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_DUPLICADA.code);
@@ -128,7 +128,7 @@ describe("Colaboraciones (HTTP)", () => {
       const { body: pendiente } = await request(app)
         .post(`/proyectos/${e.proyectoId}/perfiles/${e.perfilId}/postulaciones`)
         .set(authDe(otra))
-        .send({ personaColaboradoraId: otra.id });
+        .send({});
       const sinCupo = await request(app)
         .patch(`/postulaciones/${pendiente.id}`)
         .set(authDe(e.colectivo))

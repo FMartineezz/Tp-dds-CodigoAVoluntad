@@ -108,21 +108,18 @@ describe("GET /estadisticas", () => {
     const anaEnHuerta = await postulacionService.crearPostulacion(
       huerta.id,
       huerta.perfilId,
-      String(ana.id),
       true,
       cuentaDeColaboradora(ana),
     );
     await postulacionService.crearPostulacion(
       huerta.id,
       huerta.perfilId,
-      String(beto.id),
       false,
       cuentaDeColaboradora(beto),
     );
     const anaEnComedor = await postulacionService.crearPostulacion(
       comedor.id,
       comedor.perfilId,
-      String(ana.id),
       false,
       cuentaDeColaboradora(ana),
     );
@@ -131,7 +128,6 @@ describe("GET /estadisticas", () => {
     await postulacionService.actualizarEstado(
       anaEnHuerta.id,
       EstadoPostulacion.ACEPTADA,
-      colectivoHuerta.id,
       cuentaDeColectivo(colectivoHuerta),
     );
     await colaboracionService.crearColaboracion(String(beto.id), huerta.id, huerta.perfilId, false);

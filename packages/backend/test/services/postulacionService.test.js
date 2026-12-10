@@ -31,7 +31,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -56,7 +55,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         true,
         cuentaDeColaboradora(e.persona),
       );
@@ -74,7 +72,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -89,7 +86,6 @@ describe("PostulacionService", () => {
       await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -99,7 +95,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -119,7 +114,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -138,7 +132,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -156,7 +149,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -176,7 +168,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          sinHabilidad.id,
           false,
           cuentaDeColaboradora(sinHabilidad),
         ),
@@ -196,7 +187,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          personaInexistente,
           false,
           cuentaDeColaboradora({ id: personaInexistente }),
         ),
@@ -207,7 +197,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           idInexistente(),
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -218,7 +207,6 @@ describe("PostulacionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           idInexistente(),
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -236,21 +224,18 @@ describe("PostulacionService", () => {
       const p1 = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
       await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        otra.id,
         false,
         cuentaDeColaboradora(otra),
       );
       await postulacionService.actualizarEstado(
         p1.id,
         EstadoPostulacion.RECHAZADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 
@@ -288,14 +273,12 @@ describe("PostulacionService", () => {
       await postulacionService.crearPostulacion(
         e1.proyectoId,
         e1.perfilId,
-        e1.personaId,
         false,
         cuentaDeColaboradora(e1.persona),
       );
       await postulacionService.crearPostulacion(
         e2.proyectoId,
         e2.perfilId,
-        e2.personaId,
         false,
         cuentaDeColaboradora(e2.persona),
       );
@@ -332,7 +315,6 @@ describe("PostulacionService", () => {
       await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         true,
         cuentaDeColaboradora(e.persona),
       );
@@ -374,7 +356,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         true,
         cuentaDeColaboradora(e.persona),
       );
@@ -383,7 +364,6 @@ describe("PostulacionService", () => {
       const resultado = await postulacionService.actualizarEstado(
         postulacion.id,
         EstadoPostulacion.ACEPTADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 
@@ -403,7 +383,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -412,7 +391,6 @@ describe("PostulacionService", () => {
       const resultado = await postulacionService.actualizarEstado(
         postulacion.id,
         EstadoPostulacion.RECHAZADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 
@@ -427,14 +405,12 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
       await postulacionService.actualizarEstado(
         postulacion.id,
         EstadoPostulacion.RECHAZADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 
@@ -443,7 +419,6 @@ describe("PostulacionService", () => {
         postulacionService.actualizarEstado(
           postulacion.id,
           EstadoPostulacion.ACEPTADA,
-          e.colectivoId,
           cuentaDeColectivo(e.colectivo),
         ),
         ErrorCatalog.POSTULACION_YA_RESUELTA,
@@ -459,7 +434,6 @@ describe("PostulacionService", () => {
         postulacionService.actualizarEstado(
           idInexistente(),
           EstadoPostulacion.ACEPTADA,
-          e.colectivoId,
           cuentaDeColectivo(e.colectivo),
         ),
         ErrorCatalog.POSTULACION_NO_ENCONTRADA,
@@ -474,7 +448,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -484,7 +457,6 @@ describe("PostulacionService", () => {
         postulacionService.actualizarEstado(
           postulacion.id,
           EstadoPostulacion.ACEPTADA,
-          otro.colectivoId,
           cuentaDeColectivo(otro.colectivo),
         ),
         ErrorCatalog.POSTULACION_NO_PERTENECE_A_COLECTIVO,
@@ -500,21 +472,18 @@ describe("PostulacionService", () => {
       const p1 = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
       const p2 = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        segunda.id,
         false,
         cuentaDeColaboradora(segunda),
       );
       await postulacionService.actualizarEstado(
         p1.id,
         EstadoPostulacion.ACEPTADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 
@@ -523,7 +492,6 @@ describe("PostulacionService", () => {
         postulacionService.actualizarEstado(
           p2.id,
           EstadoPostulacion.ACEPTADA,
-          e.colectivoId,
           cuentaDeColectivo(e.colectivo),
         ),
         ErrorCatalog.COLABORACION_CUPO_COMPLETO,
@@ -541,21 +509,18 @@ describe("PostulacionService", () => {
       const p1 = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
       const p2 = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        segunda.id,
         false,
         cuentaDeColaboradora(segunda),
       );
       await postulacionService.actualizarEstado(
         p1.id,
         EstadoPostulacion.ACEPTADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
       const colaboracion = await ColaboracionModel.findOne().lean();
@@ -568,7 +533,6 @@ describe("PostulacionService", () => {
       const resultado = await postulacionService.actualizarEstado(
         p2.id,
         EstadoPostulacion.ACEPTADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 
@@ -585,7 +549,6 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -611,7 +574,6 @@ describe("PostulacionService", () => {
       await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         false,
         cuentaDeColaboradora(e.persona),
       );
@@ -639,14 +601,12 @@ describe("PostulacionService", () => {
         const postulacion = await postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         );
         await postulacionService.actualizarEstado(
           postulacion.id,
           EstadoPostulacion.ACEPTADA,
-          e.colectivoId,
           cuentaDeColectivo(e.colectivo),
         );
 

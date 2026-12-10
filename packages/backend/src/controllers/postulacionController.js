@@ -20,7 +20,6 @@ export class PostulacionController {
     const postulacion = await this.postulacionService.crearPostulacion(
       proyectoId,
       perfilId,
-      req.body.personaColaboradoraId,
       req.body.anonima,
       req.cuenta,
     );
@@ -31,7 +30,7 @@ export class PostulacionController {
   };
 
   /**
-   * PATCH /postulaciones/:postulacionId (body `{ estado, colectivoId }`; estado validado por
+   * PATCH /postulaciones/:postulacionId (body `{ estado }`; estado validado por
    * validarResolucionPostulacion) → 200 con la postulación aceptada o rechazada.
    * @param {import("../types.js").RequestConParams} req
    * @param {import("express").Response} res
@@ -42,7 +41,6 @@ export class PostulacionController {
     const postulacion = await this.postulacionService.actualizarEstado(
       postulacionId,
       req.body.estado,
-      req.body.colectivoId,
       req.cuenta,
     );
 

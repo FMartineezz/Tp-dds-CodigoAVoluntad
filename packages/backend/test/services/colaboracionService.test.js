@@ -158,7 +158,6 @@ describe("ColaboracionService", () => {
         postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
           false,
           cuentaDeColaboradora(e.persona),
         ),
@@ -176,7 +175,6 @@ describe("ColaboracionService", () => {
       const pendiente = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        otra.id,
         false,
         cuentaDeColaboradora(otra),
       );
@@ -189,7 +187,6 @@ describe("ColaboracionService", () => {
       await postulacionService.actualizarEstado(
         pendiente.id,
         EstadoPostulacion.ACEPTADA,
-        e.colectivoId,
         cuentaDeColectivo(e.colectivo),
       );
 

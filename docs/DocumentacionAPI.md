@@ -988,10 +988,11 @@ Estados (`EstadoPostulacion`): `pendiente` → `aceptada` | `rechazada`. Toda po
 
 **Body:**
 
-| Campo                   | Tipo    | Requerido | Notas                                                                              |
-| ----------------------- | ------- | --------- | ---------------------------------------------------------------------------------- |
-| `personaColaboradoraId` | string  | sí        | id de la persona que se postula                                                    |
-| `anonima`               | boolean | no        | si es `true`, la colaboración que se cree al aceptar será anónima. Default `false` |
+| Campo     | Tipo    | Requerido | Notas                                                                              |
+| --------- | ------- | --------- | ---------------------------------------------------------------------------------- |
+| `anonima` | boolean | no        | si es `true`, la colaboración que se cree al aceptar será anónima. Default `false` |
+
+Quién se postula sale del token de la persona colaboradora logueada; no se manda en el body.
 
 **Reglas de negocio:**
 
@@ -1029,7 +1030,6 @@ Estados (`EstadoPostulacion`): `pendiente` → `aceptada` | `rechazada`. Toda po
 
 | Status | code           | Cuándo                                                        |
 | ------ | -------------- | ------------------------------------------------------------- |
-| 400    | `ERR-VAL-1001` | Falta `personaColaboradoraId`                                 |
 | 400    | `ERR-VAL-1002` | `anonima` no es booleano                                      |
 | 400    | `ERR-VAL-1007` | La persona no tiene ninguna habilidad requerida por el perfil |
 | 404    | `ERR-NOT-405`  | No existe la persona colaboradora                             |

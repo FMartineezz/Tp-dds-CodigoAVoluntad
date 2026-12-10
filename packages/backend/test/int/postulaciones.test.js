@@ -10,17 +10,15 @@ import {
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
 import { ColaboracionModel } from "../../src/schemas/colaboracionSchema.js";
+import { PostulacionModel } from "../../src/schemas/postulacionSchema.js";
 import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
 const rutaPostulacion = (e) => `/proyectos/${e.proyectoId}/perfiles/${e.perfilId}/postulaciones`;
 
-/**
- * Se postula logueada como `persona` (por defecto la del escenario): el service toma a la
- * persona de la cuenta, el body igual tiene que traer personaColaboradoraId.
- */
-const postularse = (e, body = { personaColaboradoraId: e.personaId }, persona = e.persona) =>
+/** Se postula logueada como `persona` (por defecto la del escenario): quién se postula sale del token. */
+const postularse = (e, body = {}, persona = e.persona) =>
   request(app).post(rutaPostulacion(e)).set(authDe(persona)).send(body);
 
 /** Resuelve la postulación logueado como el colectivo del escenario (dueño del proyecto). */
@@ -34,7 +32,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
 
       // Ejecución
-      const respuesta = await postularse(e, { personaColaboradoraId: e.personaId, anonima: true });
+      const respuesta = await postularse(e, { anonima: true });
 
       // Validación
       expect(respuesta.status).toBe(201);
@@ -43,19 +41,24 @@ describe("Postulaciones (HTTP)", () => {
       expect(respuesta.body.anonima).toBe(true);
     });
 
-    test("responde 400 si falta la colaboradora", async () => {
+    test("quién se postula sale del token aunque el body diga otra persona", async () => {
+      // Preparación
       const e = await armarEscenario();
+      const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
 
-      const respuesta = await postularse(e, {});
+      // Ejecución
+      const respuesta = await postularse(e, { personaColaboradoraId: otra.id });
 
-      expect(respuesta.status).toBe(400);
-      expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_PERSONA_REQUERIDA.code);
+      // Validación
+      expect(respuesta.status).toBe(201);
+      const guardada = await PostulacionModel.findById(respuesta.body.id).lean();
+      expect(guardada.personaColaboradora.toString()).toBe(e.personaId);
     });
 
     test("responde 400 si anonima no es booleano", async () => {
       const e = await armarEscenario();
 
-      const respuesta = await postularse(e, { personaColaboradoraId: e.personaId, anonima: "si" });
+      const respuesta = await postularse(e, { anonima: "si" });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_ANONIMA_FORMATO.code);
@@ -109,7 +112,7 @@ describe("Postulaciones (HTTP)", () => {
       const otra = await crearHabilidad();
       const persona = await crearColaboradora({ habilidades: [otra.codigo] });
 
-      const respuesta = await postularse(e, { personaColaboradoraId: persona.id }, persona);
+      const respuesta = await postularse(e, {}, persona);
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.POSTULACION_HABILIDAD_REQUERIDA.code);
@@ -120,9 +123,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
 
       // Ejecución
-      const respuesta = await request(app)
-        .post(rutaPostulacion(e))
-        .send({ personaColaboradoraId: e.personaId });
+      const respuesta = await request(app).post(rutaPostulacion(e)).send({});
 
       // Validación
       expect(respuesta.status).toBe(401);
@@ -133,7 +134,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
 
       // Ejecución
-      const respuesta = await postularse(e, { personaColaboradoraId: e.personaId }, e.colectivo);
+      const respuesta = await postularse(e, {}, e.colectivo);
 
       // Validación
       expect(respuesta.status).toBe(403);
@@ -164,7 +165,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario();
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       const { body: p1 } = await postularse(e);
-      await postularse(e, { personaColaboradoraId: otra.id }, otra);
+      await postularse(e, {}, otra);
       await resolver(e, p1.id, { estado: "rechazada" });
 
       // Ejecución
@@ -327,7 +328,7 @@ describe("Postulaciones (HTTP)", () => {
       const e = await armarEscenario({ cantidadMaxima: 1 });
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       const { body: p1 } = await postularse(e);
-      const { body: p2 } = await postularse(e, { personaColaboradoraId: otra.id }, otra);
+      const { body: p2 } = await postularse(e, {}, otra);
       await resolver(e, p1.id, { estado: "aceptada" });
 
       const respuesta = await resolver(e, p2.id, { estado: "aceptada" });

@@ -1356,20 +1356,15 @@
       },
       "PostulacionInput": {
         "type": "object",
-        "required": ["personaColaboradoraId"],
         "properties": {
-          "personaColaboradoraId": {
-            "type": "string",
-            "example": "6acfd66264d02459ba8dc6a2",
-            "description": "Id de la persona colaboradora que se postula."
-          },
           "anonima": {
             "type": "boolean",
             "default": false,
             "example": false,
             "description": "Si es `true`, la colaboración que se cree al aceptar la postulación será anónima (se oculta la persona colaboradora en `GET /colaboraciones`)."
           }
-        }
+        },
+        "description": "Quién se postula sale del token de la persona colaboradora logueada."
       },
       "PostulacionResolucionInput": {
         "type": "object",
@@ -4868,15 +4863,15 @@
             }
           },
           "400": {
-            "description": "Datos inválidos o la persona no tiene ninguna habilidad requerida por el perfil. Códigos posibles: `ERR-VAL-1001`, `ERR-VAL-1002`, `ERR-VAL-1007`",
+            "description": "Datos inválidos o la persona no tiene ninguna habilidad requerida por el perfil. Códigos posibles: `ERR-VAL-1002`, `ERR-VAL-1007`",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "code": "ERR-VAL-1001",
-                  "message": "La persona colaboradora que se postula es requerida"
+                  "code": "ERR-VAL-1002",
+                  "message": "El campo anonima debe ser true o false"
                 }
               }
             }

@@ -75,14 +75,14 @@ export class PostulacionService {
    * sigue buscando gente y tiene alguna de las habilidades requeridas.
    * @param {Id} proyectoId
    * @param {Id} perfilId
-   * @param {Id} personaColaboradoraId
-   * @param {boolean} [anonima]
+   * @param {boolean} anonima
+   * @param {import("../types.js").Cuenta} cuenta La persona que se postula (sale del token).
    * @returns {Promise<Postulacion>} La postulación con el `id` asignado.
    * @throws {AppError} 404 si no existe la persona, el proyecto o el perfil; 409 si ya hay una
    *   postulación vigente, el proyecto está finalizado o la búsqueda cerrada; 400 si la persona
    *   no tiene ninguna habilidad requerida.
    */
-  async crearPostulacion(proyectoId, perfilId, personaColaboradoraId, anonima = false, cuenta) {
+  async crearPostulacion(proyectoId, perfilId, anonima = false, cuenta) {
     if (!cuenta) {
       throw new AppError("Acceso denegado: cuenta no identificada", 403);
     }
@@ -214,12 +214,12 @@ export class PostulacionService {
    * Resuelve una postulación pendiente (aceptar o rechazar).
    * @param {Id} postulacionId
    * @param {EstadoPostulacionValor} nuevoEstado ACEPTADA o RECHAZADA.
-   * @param {Id} colectivoId Hoy no se usa: el chequeo de pertenencia está comentado.
+   * @param {import("../types.js").Cuenta} cuenta Tiene que ser el colectivo dueño del proyecto.
    * @returns {Promise<PostulacionGuardada | null | undefined>} La postulación actualizada; undefined
    *   si `nuevoEstado` no es ACEPTADA ni RECHAZADA.
    * @throws {AppError} 404 si no existe; 409 si ya estaba resuelta.
    */
-  async actualizarEstado(postulacionId, nuevoEstado, colectivoId, cuenta) {
+  async actualizarEstado(postulacionId, nuevoEstado, cuenta) {
     if (!cuenta) {
       throw new AppError("Acceso denegado: cuenta no identificada", 403);
     }

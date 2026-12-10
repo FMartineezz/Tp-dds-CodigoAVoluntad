@@ -70,7 +70,6 @@ function postular({ proyectoId, perfilId }, persona) {
   return postulacionService.crearPostulacion(
     proyectoId,
     perfilId,
-    String(persona.id),
     false,
     cuentaDeColaboradora(persona),
   );
@@ -78,12 +77,7 @@ function postular({ proyectoId, perfilId }, persona) {
 
 /** Resuelve la postulación como lo haría el colectivo dueño del proyecto. */
 function resolver(postulacionId, estado) {
-  return postulacionService.actualizarEstado(
-    postulacionId,
-    estado,
-    colectivo.id,
-    cuentaDeColectivo(colectivo),
-  );
+  return postulacionService.actualizarEstado(postulacionId, estado, cuentaDeColectivo(colectivo));
 }
 
 beforeEach(async () => {
