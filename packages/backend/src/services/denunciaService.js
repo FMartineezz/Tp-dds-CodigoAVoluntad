@@ -42,13 +42,15 @@ export class DenunciaService {
   /**
    * Crea una denuncia a partir de una colaboración (una sola por colaboración).
    * @param {Id} colaboracionId
-   * @param {{ descripcion?: string }} [datos]
+   * @param {{ descripcion?: string }} datos
+   * @param {import("../types.js").Cuenta} cuenta Quien denuncia: tiene que ser la persona de la colaboración.
    * @returns {Promise<DenunciaCreada>}
    * @throws {AppError} 400 si falta la descripción o la colaboración no acredita participación
-   *   o su proyecto no tiene colectivo; 404 si no existe la colaboración o el colectivo;
+   *   o su proyecto no tiene colectivo; 403 si quien denuncia no es la persona de la colaboración;
+   *   404 si no existe la colaboración o el colectivo;
    *   409 si ya hay una denuncia para esa colaboración.
    */
-  async crearDenuncia(colaboracionId, { descripcion } = {}) {
+  async crearDenuncia(colaboracionId, { descripcion } = {}, cuenta) {
     if (!descripcion || typeof descripcion !== "string" || descripcion.trim() === "") {
       throw new AppError(ErrorCatalog.DENUNCIA_DESCRIPCION_REQUERIDA, 400);
     }
@@ -66,9 +68,14 @@ export class DenunciaService {
       throw new AppError(ErrorCatalog.DENUNCIA_COLABORACION_NO_ACREDITA_PARTICIPACION, 400);
     }
 
+    // Solo puede denunciar la persona que participó de esa colaboración
+    const personaId = colaboracion.personaColaboradora._id ?? colaboracion.personaColaboradora;
+    if (cuenta?.tipo !== "col" || String(cuenta.id) !== String(personaId)) {
+      throw new AppError("Acceso denegado: no participaste de esta colaboración", 403);
+    }
+
     const proyecto = colaboracion.proyecto;
-    const colectivoId =
-      proyecto.colectivo?._id || proyecto.colectivo?.id || proyecto.colectivo;
+    const colectivoId = proyecto.colectivo?._id || proyecto.colectivo?.id || proyecto.colectivo;
 
     if (!colectivoId) {
       throw new AppError(ErrorCatalog.DENUNCIA_PROYECTO_SIN_COLECTIVO, 400);
@@ -86,10 +93,7 @@ export class DenunciaService {
     }
 
     const denuncia = new Denuncia(descripcion.trim(), colaboracionId);
-    const denunciaGuardada = await this.colectivoRepository.guardarDenuncia(
-      colectivoId,
-      denuncia,
-    );
+    const denunciaGuardada = await this.colectivoRepository.guardarDenuncia(colectivoId, denuncia);
     denuncia.id = denunciaGuardada.id || denunciaGuardada._id;
 
     // Respuesta protegida: solo retorna los atributos de la denuncia, sin identidad

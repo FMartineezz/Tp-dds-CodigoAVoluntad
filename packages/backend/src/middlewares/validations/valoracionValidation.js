@@ -1,5 +1,4 @@
 import { z as zod } from "zod";
-import { TipoEvaluador } from "../../models/valoracion.js";
 import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 
@@ -7,10 +6,6 @@ export const valoracionSchema = zod.object({
   colaboracionId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
     message: "VALORACION_COLABORACION_ID_INVALIDO",
   }),
-  evaluador: zod.enum(
-    [TipoEvaluador.PERSONA, TipoEvaluador.COLECTIVO],
-    { errorMap: () => ({ message: "VALORACION_EVALUADOR_TIPO_FORMATO" }) }
-  ),
   puntaje: zod
     .number({ invalid_type_error: "VALORACION_PUNTAJE_FORMATO" })
     .int("VALORACION_PUNTAJE_FORMATO")
@@ -26,8 +21,9 @@ export const valoracionSchema = zod.object({
 });
 
 /**
- * Valida el body de POST /valoraciones (colaboración, evaluador, puntaje 1 a 5 y comentario
- * opcional) y reemplaza req.body por los datos parseados.
+ * Valida el body de POST /valoraciones (colaboración, puntaje 1 a 5 y comentario opcional)
+ * y reemplaza req.body por los datos parseados. Quién valora no viene en el body: sale de la
+ * cuenta logueada (si mandan `evaluador`, zod lo descarta).
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next

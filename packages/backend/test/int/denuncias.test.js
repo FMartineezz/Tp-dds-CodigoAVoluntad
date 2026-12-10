@@ -12,8 +12,14 @@ import { authAdmin, authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
-const denunciar = (colaboracionId, body = { descripcion: "Trato inadecuado" }) =>
-  request(app).post(`/colaboraciones/${colaboracionId}/denuncia`).send(body);
+/**
+ * POST /colaboraciones/:id/denuncia logueado como `cuenta` (por lo general, la colaboradora).
+ * @param {{ keycloackId: string }} cuenta
+ * @param {string} colaboracionId
+ * @param {object} [body]
+ */
+const denunciar = (cuenta, colaboracionId, body = { descripcion: "Trato inadecuado" }) =>
+  request(app).post(`/colaboraciones/${colaboracionId}/denuncia`).set(authDe(cuenta)).send(body);
 
 describe("Denuncias (HTTP)", () => {
   describe("POST /colaboraciones/:id/denuncia", () => {
@@ -23,7 +29,7 @@ describe("Denuncias (HTTP)", () => {
       const { colaboracionId } = await crearColaboracion(e);
 
       // Ejecución
-      const respuesta = await denunciar(colaboracionId);
+      const respuesta = await denunciar(e.persona, colaboracionId);
 
       // Validación
       expect(respuesta.status).toBe(201);
@@ -40,7 +46,7 @@ describe("Denuncias (HTTP)", () => {
       const { colaboracionId } = await crearColaboracion(e);
       await sembrarDenuncia(e.colectivoId, colaboracionId);
 
-      const respuesta = await denunciar(colaboracionId);
+      const respuesta = await denunciar(e.persona, colaboracionId);
 
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.DENUNCIA_DUPLICADA.code);
@@ -50,8 +56,8 @@ describe("Denuncias (HTTP)", () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
 
-      const sinDescripcion = await denunciar(colaboracionId, {});
-      const vacia = await denunciar(colaboracionId, { descripcion: "   " });
+      const sinDescripcion = await denunciar(e.persona, colaboracionId, {});
+      const vacia = await denunciar(e.persona, colaboracionId, { descripcion: "   " });
 
       expect(sinDescripcion.status).toBe(400);
       expect(sinDescripcion.body.code).toBe(ErrorCatalog.DENUNCIA_DESCRIPCION_REQUERIDA.code);
@@ -60,10 +66,49 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("responde 404 si la colaboración no existe", async () => {
-      const respuesta = await denunciar(idInexistente());
+      const e = await armarEscenario();
+
+      const respuesta = await denunciar(e.persona, idInexistente());
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_NO_ENCONTRADA.code);
+    });
+  });
+
+  describe("permisos al denunciar", () => {
+    test("responde 401 sin token", async () => {
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+
+      const respuesta = await request(app)
+        .post(`/colaboraciones/${colaboracionId}/denuncia`)
+        .send({ descripcion: "Trato inadecuado" });
+
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 403 si denuncia un colectivo o el admin", async () => {
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+
+      const colectivo = await denunciar(e.colectivo, colaboracionId);
+      const admin = await request(app)
+        .post(`/colaboraciones/${colaboracionId}/denuncia`)
+        .set(authAdmin())
+        .send({ descripcion: "Trato inadecuado" });
+
+      expect(colectivo.status).toBe(403);
+      expect(admin.status).toBe(403);
+    });
+
+    test("responde 403 si denuncia otra colaboradora que no participó", async () => {
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+      const otra = await armarEscenario();
+
+      const respuesta = await denunciar(otra.persona, colaboracionId);
+
+      expect(respuesta.status).toBe(403);
     });
   });
 

@@ -4,6 +4,7 @@ import {
   armarEscenario,
   crearColaboracion,
   cuentaDeColaboradora,
+  cuentaDeColectivo,
   idInexistente,
   sembrarDenuncia,
 } from "../utils/escenarios.js";
@@ -22,9 +23,11 @@ describe("DenunciaService", () => {
       const { colaboracionId } = await crearColaboracion(e);
 
       // Ejecución
-      const denuncia = await denunciaService.crearDenuncia(colaboracionId, {
-        descripcion: "  Trato inadecuado  ",
-      });
+      const denuncia = await denunciaService.crearDenuncia(
+        colaboracionId,
+        { descripcion: "  Trato inadecuado  " },
+        cuentaDeColaboradora(e.persona),
+      );
 
       // Validación
       expect(denuncia).toMatchObject({
@@ -46,7 +49,11 @@ describe("DenunciaService", () => {
         cuentaDeColaboradora(e.persona),
       );
 
-      const denuncia = await denunciaService.crearDenuncia(colaboracionId, { descripcion: "X" });
+      const denuncia = await denunciaService.crearDenuncia(
+        colaboracionId,
+        { descripcion: "X" },
+        cuentaDeColaboradora(e.persona),
+      );
 
       expect(denuncia.estado).toBe(EstadoDenuncia.PENDIENTE);
     });
@@ -57,7 +64,11 @@ describe("DenunciaService", () => {
       await sembrarDenuncia(e.colectivoId, colaboracionId);
 
       await esperarAppError(
-        denunciaService.crearDenuncia(colaboracionId, { descripcion: "Segunda" }),
+        denunciaService.crearDenuncia(
+          colaboracionId,
+          { descripcion: "Segunda" },
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.DENUNCIA_DUPLICADA,
         409,
       );
@@ -70,7 +81,11 @@ describe("DenunciaService", () => {
         const { colaboracionId } = await crearColaboracion(e);
 
         await esperarAppError(
-          denunciaService.crearDenuncia(colaboracionId, { descripcion }),
+          denunciaService.crearDenuncia(
+            colaboracionId,
+            { descripcion },
+            cuentaDeColaboradora(e.persona),
+          ),
           ErrorCatalog.DENUNCIA_DESCRIPCION_REQUERIDA,
           400,
         );
@@ -78,11 +93,31 @@ describe("DenunciaService", () => {
     );
 
     test("falla con 404 si la colaboración no existe", async () => {
+      const e = await armarEscenario();
+
       await esperarAppError(
-        denunciaService.crearDenuncia(idInexistente(), { descripcion: "X" }),
+        denunciaService.crearDenuncia(
+          idInexistente(),
+          { descripcion: "X" },
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.COLABORACION_NO_ENCONTRADA,
         404,
       );
+    });
+
+    test("falla con 403 si quien denuncia no es la persona de la colaboración", async () => {
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+      const otra = await armarEscenario();
+
+      for (const cuenta of [cuentaDeColaboradora(otra.persona), cuentaDeColectivo(e.colectivo)]) {
+        await expect(
+          denunciaService.crearDenuncia(colaboracionId, { descripcion: "X" }, cuenta),
+        ).rejects.toMatchObject({ statusCode: 403 });
+      }
+      const colectivo = await ColectivoModel.findById(e.colectivoId).select("+denuncias").lean();
+      expect(colectivo.denuncias ?? []).toHaveLength(0);
     });
   });
 

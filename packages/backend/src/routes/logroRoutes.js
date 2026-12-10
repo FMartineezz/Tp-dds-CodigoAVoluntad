@@ -5,7 +5,12 @@ import {
   validarActualizacionLogro,
 } from "../middlewares/validations/logroValidation.js";
 import { exigirIdsValidos } from "../middlewares/validations/idValidation.js";
+import { verifyToken, exigirRol } from "../middlewares/auth.js";
+import { cargarCuenta } from "../container.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
+
+// Cargar, editar y borrar logros es solo del colectivo dueño (el service chequea que sea el dueño)
+const soloOrg = [verifyToken, cargarCuenta, exigirRol("org")];
 
 const pathLogros = "/proyectos/:proyectoId/logros";
 
@@ -20,7 +25,7 @@ export default function logroRoutes() {
     logroId: ErrorCatalog.PROYECTO_LOGRO_NO_ENCONTRADO,
   });
 
-  router.post(pathLogros, validarLogro, logroController.crearLogro);
+  router.post(pathLogros, ...soloOrg, validarLogro, logroController.crearLogro);
 
   router.get(pathLogros, logroController.obtenerLogros);
 
@@ -28,11 +33,12 @@ export default function logroRoutes() {
 
   router.patch(
     pathLogros + "/:logroId",
+    ...soloOrg,
     validarActualizacionLogro,
     logroController.actualizarLogro,
   );
 
-  router.delete(pathLogros + "/:logroId", logroController.eliminarLogro);
+  router.delete(pathLogros + "/:logroId", ...soloOrg, logroController.eliminarLogro);
 
   return router;
 }

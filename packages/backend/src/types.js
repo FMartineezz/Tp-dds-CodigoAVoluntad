@@ -62,6 +62,12 @@
 /** @typedef {Guardado<import("./models/denuncia.js").Denuncia>} DenunciaGuardada */
 
 /**
+ * Cuenta que hace el pedido, armada por cargarCuenta a partir del token:
+ * "col" (persona colaboradora), "org" (colectivo) o "adm" (equipo administrativo, sin id).
+ * @typedef {{ tipo: "col" | "org" | "adm", id: string | null }} Cuenta
+ */
+
+/**
  * Request de Express con los parámetros de ruta (:id, :colectivoId…) como string.
  * @typedef {import("express").Request<Record<string, string>>} RequestConParams
  */

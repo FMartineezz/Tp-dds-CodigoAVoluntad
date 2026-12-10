@@ -243,7 +243,7 @@ export async function darDeBajaColaboracion(colaboracionId) {
 
 // POST /valoraciones: el colectivo valora a la persona de una colaboración ya terminada.
 export async function valorarColaboracion(colaboracionId, { puntaje, texto }) {
-  const cuerpo = { colaboracionId, evaluador: "colectivo", puntaje };
+  const cuerpo = { colaboracionId, puntaje };
   if (texto?.trim()) cuerpo.comentario = texto.trim();
   const { data } = await api.post("/valoraciones", cuerpo);
   return data;

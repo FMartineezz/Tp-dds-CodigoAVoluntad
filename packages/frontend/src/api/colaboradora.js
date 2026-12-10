@@ -203,9 +203,9 @@ export async function darseDeBaja(idColaboracion) {
 }
 
 // POST /valoraciones → la persona valora al colectivo de una colaboración terminada.
-// El backend calcula solo quién valora a quién a partir de la colaboración y `evaluador`.
+// El backend sabe quién valora a quién por la cuenta logueada.
 export async function valorarColectivo(idColaboracion, { puntaje, texto }) {
-  const cuerpo = { colaboracionId: idColaboracion, evaluador: "persona", puntaje };
+  const cuerpo = { colaboracionId: idColaboracion, puntaje };
   // El comentario es opcional: si quedó vacío no se manda.
   if (texto?.trim()) cuerpo.comentario = texto.trim();
   await api.post("/valoraciones", cuerpo);

@@ -37,17 +37,18 @@ export class ValoracionService {
   }
 
   /**
-   * Crea la valoración de una colaboración finalizada. El autor y el destinatario se deducen
-   * del evaluador (colectivo → persona o persona → colectivo).
+   * Crea la valoración de una colaboración finalizada. Quién valora sale de la cuenta:
+   * el colectivo valora a la persona y la persona al colectivo.
    * @param {Id} colaboracionId
-   * @param {TipoEvaluadorValor} evaluador
+   * @param {import("../types.js").Cuenta} cuenta Una de las dos partes de la colaboración.
    * @param {number} puntaje
    * @param {string | null} [comentario]
    * @returns {Promise<ValoracionGuardada>}
-   * @throws {AppError} 404 si no existe la colaboración (o le falta persona o colectivo); 400 si
-   *   la colaboración no terminó, el evaluador es inválido o ya hay una valoración suya.
+   * @throws {AppError} 404 si no existe la colaboración (o le falta persona o colectivo);
+   *   403 si la cuenta no es parte de la colaboración; 400 si la colaboración no terminó
+   *   o ya hay una valoración suya.
    */
-  async crearValoracion(colaboracionId, evaluador, puntaje, comentario = null) {
+  async crearValoracion(colaboracionId, cuenta, puntaje, comentario = null) {
     const colaboracion = this.colaboracionRepository.obtenerPorIdCompleto
       ? await this.colaboracionRepository.obtenerPorIdCompleto(colaboracionId)
       : await this.colaboracionRepository.obtenerPorId(colaboracionId);
@@ -58,7 +59,10 @@ export class ValoracionService {
 
     let proyecto = colaboracion.proyecto;
     const proyectoId = proyecto?._id || proyecto?.id || proyecto;
-    if ((!proyecto || typeof proyecto !== "object" || proyecto.finalizado === undefined) && this.proyectoRepository) {
+    if (
+      (!proyecto || typeof proyecto !== "object" || proyecto.finalizado === undefined) &&
+      this.proyectoRepository
+    ) {
       proyecto = await this.proyectoRepository.obtenerPorId(proyectoId);
     }
 
@@ -73,27 +77,17 @@ export class ValoracionService {
       colaboracion.personaColaboradora?._id ||
       colaboracion.personaColaboradora?.id ||
       colaboracion.personaColaboradora;
-    const colectivoId =
-      proyecto?.colectivo?._id ||
-      proyecto?.colectivo?.id ||
-      proyecto?.colectivo;
+    const colectivoId = proyecto?.colectivo?._id || proyecto?.colectivo?.id || proyecto?.colectivo;
 
     if (!personaColaboradoraId || !colectivoId) {
       throw new AppError(ErrorCatalog.RECURSO_NO_ENCONTRADO, 404);
     }
 
-    let autor;
-    let destinatario;
-
-    if (evaluador === TipoEvaluador.COLECTIVO) {
-      autor = colectivoId;
-      destinatario = personaColaboradoraId;
-    } else if (evaluador === TipoEvaluador.PERSONA) {
-      autor = personaColaboradoraId;
-      destinatario = colectivoId;
-    } else {
-      throw new AppError(ErrorCatalog.VALORACION_EVALUADOR_TIPO_FORMATO, 400);
-    }
+    const { evaluador, autor, destinatario } = this.partesDeLaValoracion(
+      cuenta,
+      personaColaboradoraId,
+      colectivoId,
+    );
 
     const valoracionExistente = await this.valoracionRepository.obtenerPorColaboracionIdYEvaluador(
       colaboracionId,
@@ -123,6 +117,38 @@ export class ValoracionService {
   }
 
   /**
+   * Decide quién valora a quién según la cuenta logueada. Solo pueden valorar la persona
+   * y el colectivo de esa colaboración.
+   * @param {import("../types.js").Cuenta} cuenta
+   * @param {Id} personaColaboradoraId
+   * @param {Id} colectivoId
+   * @returns {{ evaluador: TipoEvaluadorValor, autor: Id, destinatario: Id }}
+   * @throws {AppError} 403 si la cuenta no es ninguna de las dos partes.
+   */
+  partesDeLaValoracion(cuenta, personaColaboradoraId, colectivoId) {
+    const esLaPersona =
+      cuenta?.tipo === "col" && String(cuenta.id) === String(personaColaboradoraId);
+    if (esLaPersona) {
+      return {
+        evaluador: TipoEvaluador.PERSONA,
+        autor: personaColaboradoraId,
+        destinatario: colectivoId,
+      };
+    }
+
+    const esElColectivo = cuenta?.tipo === "org" && String(cuenta.id) === String(colectivoId);
+    if (esElColectivo) {
+      return {
+        evaluador: TipoEvaluador.COLECTIVO,
+        autor: colectivoId,
+        destinatario: personaColaboradoraId,
+      };
+    }
+
+    throw new AppError("Acceso denegado: no participaste de esta colaboración", 403);
+  }
+
+  /**
    * Valoraciones de una persona: "recibidas" (de colectivos), "emitidas" (suyas) o "todas".
    * @param {Id} personaColaboradoraId
    * @param {{ direccion?: DireccionValoracion }} [opciones]
@@ -137,9 +163,8 @@ export class ValoracionService {
       }
     }
 
-    const colaboraciones = await this.colaboracionRepository.obtenerPorPersonaColaboradoraId(
-      personaColaboradoraId,
-    );
+    const colaboraciones =
+      await this.colaboracionRepository.obtenerPorPersonaColaboradoraId(personaColaboradoraId);
     const colaboracionIds = colaboraciones.map((c) => c._id || c.id);
 
     let evaluadorFiltro;
@@ -149,10 +174,9 @@ export class ValoracionService {
       evaluadorFiltro = TipoEvaluador.PERSONA;
     }
 
-    return await this.valoracionRepository.obtenerPorColaboracionIds(
-      colaboracionIds,
-      { evaluador: evaluadorFiltro },
-    );
+    return await this.valoracionRepository.obtenerPorColaboracionIds(colaboracionIds, {
+      evaluador: evaluadorFiltro,
+    });
   }
 
   /**
@@ -183,9 +207,8 @@ export class ValoracionService {
       evaluadorFiltro = TipoEvaluador.COLECTIVO;
     }
 
-    return await this.valoracionRepository.obtenerPorColaboracionIds(
-      colaboracionIds,
-      { evaluador: evaluadorFiltro },
-    );
+    return await this.valoracionRepository.obtenerPorColaboracionIds(colaboracionIds, {
+      evaluador: evaluadorFiltro,
+    });
   }
 }

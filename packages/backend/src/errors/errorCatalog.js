@@ -277,8 +277,7 @@ const ErrorCatalog = {
   // PER = permiso: el pedido es válido pero quien lo hace no tiene acceso (403)
   COLABORADORA_CONTACTOS_SIN_ACCESO: {
     code: "ERR-PER-411",
-    message:
-      "Solo la dueña del perfil o un colectivo con el que colabora pueden ver sus contactos",
+    message: "Solo la dueña del perfil o un colectivo con el que colabora pueden ver sus contactos",
   },
 
   COLABORADORA_YA_DADA_DE_BAJA: {
@@ -647,10 +646,6 @@ const ErrorCatalog = {
   VALORACION_COLABORACION_ID_INVALIDO: {
     code: "ERR-VAL-1301",
     message: "El id de la colaboración es requerido",
-  },
-  VALORACION_EVALUADOR_TIPO_FORMATO: {
-    code: "ERR-VAL-1302",
-    message: "El tipo de evaluador no es válido",
   },
   VALORACION_PUNTAJE_REQUERIDO: {
     code: "ERR-VAL-1304",

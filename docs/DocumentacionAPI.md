@@ -745,6 +745,8 @@ Modificación parcial: se manda solo lo que cambia, pero al menos un campo. Si v
 
 Los logros dan trazabilidad al avance del proyecto. Cada uno aporta un porcentaje de concreción, y la suma de los logros de un proyecto no puede superar 100%. El enlace al sistema en funcionamiento es el `urlSistema` del proyecto.
 
+Los `GET` son públicos. Cargar, modificar y eliminar logros pide el token del **colectivo dueño** del proyecto: sin token responde 401, y con el token de otra cuenta responde 403.
+
 | Método | Path                                     | Descripción                   |
 | ------ | ---------------------------------------- | ----------------------------- |
 | GET    | `/proyectos/:proyectoId/logros`          | Lista los logros del proyecto |
@@ -795,6 +797,8 @@ Los logros dan trazabilidad al avance del proyecto. Cada uno aporta un porcentaj
 | 400    | `ERR-VAL-903` | Falta `urlCodigoFuente` o no es una URL válida            |
 | 400    | `ERR-EST-109` | El proyecto está finalizado                               |
 | 400    | `ERR-EST-113` | Con este logro, el total del proyecto superaría 100%      |
+| 401    | —             | Falta el token o es inválido                              |
+| 403    | —             | El proyecto es de otro colectivo, o no es un colectivo    |
 | 404    | `ERR-NOT-108` | No existe un proyecto con ese id                          |
 
 ### GET `/proyectos/:proyectoId/logros/:logroId`
@@ -829,6 +833,8 @@ Para el tope de 100% se cuenta el porcentaje **nuevo** del logro en lugar del an
 | 400    | `ERR-VAL-903` | `urlCodigoFuente` no es una URL válida              |
 | 400    | `ERR-EST-109` | El proyecto está finalizado                         |
 | 400    | `ERR-EST-113` | Con el cambio, el total del proyecto superaría 100% |
+| 401    | —             | Falta el token o es inválido                        |
+| 403    | —             | El proyecto es de otro colectivo                    |
 | 404    | `ERR-NOT-108` | No existe un proyecto con ese id                    |
 | 404    | `ERR-NOT-114` | El proyecto no tiene un logro con ese id            |
 
@@ -841,6 +847,8 @@ Para el tope de 100% se cuenta el porcentaje **nuevo** del logro en lugar del an
 | Status | code          | Cuándo                                   |
 | ------ | ------------- | ---------------------------------------- |
 | 400    | `ERR-EST-109` | El proyecto está finalizado              |
+| 401    | —             | Falta el token o es inválido             |
+| 403    | —             | El proyecto es de otro colectivo         |
 | 404    | `ERR-NOT-108` | No existe un proyecto con ese id         |
 | 404    | `ERR-NOT-114` | El proyecto no tiene un logro con ese id |
 
@@ -1311,7 +1319,7 @@ No se repite la notificación para el mismo proyecto, persona y destinatario. Se
 
 Permite que una persona que haya participado en un proyecto con una organización denuncie a la misma por mal comportamiento. Queda a criterio del equipo administrativo evaluar la denuncia.
 
-> **Aviso de seguridad y autenticación:** Actualmente el backend no cuenta con un sistema de autenticación ni control de acceso por roles (RBAC). Las rutas administrativas bajo `/admin/` están formalmente separadas de las rutas operativas, pero **no se encuentran protegidas técnicamente frente a terceros no autorizados** hasta tanto se implemente una capa transversal de autenticación.
+> **Autenticación:** denunciar pide el token de la **persona colaboradora** de esa colaboración. Las rutas bajo `/admin/` piden el rol `admin` de Keycloak.
 
 | Método | Path                           | Descripción                                                           |
 | ------ | ------------------------------ | --------------------------------------------------------------------- |
@@ -1333,6 +1341,7 @@ Registra una denuncia contra el colectivo responsable del proyecto en el cual se
 **Reglas de negocio:**
 
 - La colaboración debe existir.
+- Solo la persona colaboradora de esa colaboración puede denunciar (se toma del token).
 - La colaboración debe acreditar participación real en el proyecto (tanto colaboraciones activas como finalizadas / dadas de baja son válidas).
 - El proyecto debe tener un colectivo asociado.
 - Solo se permite una denuncia por colaboración (duplicados son rechazados).
@@ -1359,6 +1368,8 @@ Registra una denuncia contra el colectivo responsable del proyecto en el cual se
 | 400    | `ERR-VAL-1201` | Falta la descripción o está vacía                        |
 | 400    | `ERR-EST-1202` | La colaboración no acredita participación real           |
 | 400    | `ERR-EST-1204` | El proyecto no tiene un colectivo asociado               |
+| 401    | —              | Falta el token o es inválido                             |
+| 403    | —              | Quien denuncia no es la persona de esa colaboración      |
 | 404    | `ERR-NOT-506`  | No existe la colaboración                                |
 | 404    | `ERR-NOT-305`  | No existe el colectivo responsable                       |
 | 409    | `ERR-EST-1203` | Ya existe una denuncia registrada para esta colaboración |
@@ -1450,7 +1461,7 @@ Sistema de valoraciones mutuas entre colectivos y personas colaboradoras al fina
 - **Regla de finalización:** Una valoración solo puede realizarse cuando la colaboración ha finalizado (el proyecto al que pertenece fue marcado como finalizado o la colaboración fue dada de baja/desactivada).
 - **Mutuas y únicas:** Cada parte (colectivo y colaboradora) puede realizar como máximo **una** valoración por colaboración.
 - **Puntaje y comentario:** El puntaje debe ser un entero entre 1 y 5. El comentario es opcional (hasta 500 caracteres).
-- **Derivación de partes y alcance de autenticación:** El autor y destinatario se calculan estrictamente a nivel interno en base a la colaboración y al tipo de evaluador (`colectivo` -> autor Colectivo, destinatario Persona; `persona` -> autor Persona, destinatario Colectivo). Nunca deben recibirse desde el request. La verificación de la identidad del solicitante no forma parte del alcance de esta funcionalidad (se implementa en otra rama), por lo que no se requiere ni acepta `evaluadorId` en el payload.
+- **Quién valora sale del token:** pide el token de una de las dos partes de la colaboración. Si es la persona colaboradora, valora al colectivo (`evaluador: "persona"`); si es el colectivo, valora a la persona (`evaluador: "colectivo"`). El autor y el destinatario se calculan a partir de la colaboración y nunca se reciben en el request.
 
 | Método | Path                                                       | Descripción                                                                |
 | ------ | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -1465,14 +1476,12 @@ Sistema de valoraciones mutuas entre colectivos y personas colaboradoras al fina
 ```json
 {
   "colaboracionId": "6acfd66a64d02459ba8dc6a8",
-  "evaluador": "colectivo",
   "puntaje": 5,
   "comentario": "Excelente desempeño técnico y gran compromiso con la causa."
 }
 ```
 
 - `colaboracionId` (string ObjectId, requerido).
-- `evaluador` (`"colectivo"` | `"persona"`, requerido).
 - `puntaje` (entero entre 1 y 5, requerido).
 - `comentario` (string hasta 500 caracteres, opcional).
 
@@ -1495,12 +1504,13 @@ Sistema de valoraciones mutuas entre colectivos y personas colaboradoras al fina
 | Status | code           | Cuándo                                                                   |
 | ------ | -------------- | ------------------------------------------------------------------------ |
 | 400    | `ERR-VAL-1301` | Falta el id de la colaboración                                           |
-| 400    | `ERR-VAL-1302` | Tipo de evaluador inválido (debe ser `colectivo` o `persona`)            |
 | 400    | `ERR-VAL-1306` | El puntaje no es un número entero                                        |
 | 400    | `ERR-VAL-1307` | El puntaje está fuera del rango 1 a 5                                    |
 | 400    | `ERR-VAL-1309` | El comentario supera los 500 caracteres                                  |
 | 400    | `ERR-EST-1310` | La parte evaluadora ya calificó esta colaboración                        |
 | 400    | `ERR-EST-1311` | La colaboración no ha finalizado (está activa y el proyecto no finalizó) |
+| 401    | —              | Falta el token o es inválido                                             |
+| 403    | —              | La cuenta no es la persona ni el colectivo de esa colaboración           |
 | 404    | `ERR-NOT-506`  | No existe una colaboración con ese id                                    |
 
 ### GET `/personaColaboradora/:personaColaboradoraId/valoraciones`

@@ -2,7 +2,12 @@ import { Router } from "express";
 import { valoracionController } from "../container.js";
 import valoracionValidation from "../middlewares/validations/valoracionValidation.js";
 import { exigirIdsValidos } from "../middlewares/validations/idValidation.js";
+import { verifyToken, exigirRol } from "../middlewares/auth.js";
+import { cargarCuenta } from "../container.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
+
+// Valoran las dos partes de la colaboración: la persona o el colectivo (el service chequea cuál)
+const soloPartes = [verifyToken, cargarCuenta, exigirRol("col", "org")];
 
 const router = Router();
 
@@ -13,18 +18,16 @@ exigirIdsValidos(router, {
 
 router.get(
   "/personaColaboradora/:personaColaboradoraId/valoraciones",
-  valoracionController.obtenerValoraciones
+  valoracionController.obtenerValoraciones,
 );
 
-router.get(
-  "/colectivo/:colectivoId/valoraciones",
-  valoracionController.obtenerValoraciones
-);
+router.get("/colectivo/:colectivoId/valoraciones", valoracionController.obtenerValoraciones);
 
 router.post(
   "/valoraciones",
+  ...soloPartes,
   valoracionValidation,
-  valoracionController.crearValoracion
+  valoracionController.crearValoracion,
 );
 
 /**
