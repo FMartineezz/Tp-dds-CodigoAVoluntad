@@ -19,7 +19,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Heading, Icon, Text } from '../../atomos';
 import { Alert, RowsSkeleton, Tabs } from '../../moleculas';
-import { AjustesVisuales } from '../../organismos';
+import { ListaDeAccesibilidad } from '../../organismos';
 import { usePedido } from '../../hooks';
 import { obtenerEstadisticas } from '../../api/estadisticas.js';
 import { mensajeDeError } from '../../api/errores.js';
@@ -247,14 +247,14 @@ export default function Info({ tema }) {
             respeto por la preferencia de movimiento reducido.
           </Text>
           <Text variant="prose">
-            El refuerzo «Patrones y etiquetas» —texturas y cantidades en gráficos,
-            bordes e íconos diferenciadores en formularios, estados e insignias— viene
-            activado por defecto para no depender solo del color. Desde «Ajustes
-            visuales» podés activarlo o desactivarlo de forma independiente y probar la
-            simulación visual de protanopía sobre toda la interfaz.
+            Además, el botón de accesibilidad de la barra superior (y el menú «Mi cuenta», si ingresaste)
+            suma mejoras para no depender solo del color: texturas y cantidades en los
+            gráficos, íconos en los errores de los formularios y en los estados, y bordes
+            distintivos en cada estado. También podés reducir las animaciones o agrandar el
+            texto. Podés prenderlas todas juntas o una por una.
           </Text>
           <div>
-            <AjustesVisuales alinear="izq" />
+            <ListaDeAccesibilidad />
           </div>
         </>
       )}

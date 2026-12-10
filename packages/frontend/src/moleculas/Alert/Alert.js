@@ -12,6 +12,7 @@
 import { useEffect, useRef } from 'react';
 import s from './Alert.module.css';
 import { cx } from '../../utilidades/cx.js';
+import { sinAnimaciones } from '../../utilidades/sinAnimaciones.js';
 
 const ICONOS = { info: 'ℹ', success: '✓', error: '✕', warning: '!' };
 
@@ -28,8 +29,7 @@ export default function Alert({ kind = 'info', title, onClose, children }) {
   // los avisos van al principio), la página sube hasta él.
   useEffect(() => {
     if (kind !== 'error' || !aviso.current || seVe(aviso.current)) return;
-    const sinAnimacion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    aviso.current.scrollIntoView({ behavior: sinAnimacion ? 'auto' : 'smooth', block: 'start' });
+    aviso.current.scrollIntoView({ behavior: sinAnimaciones() ? 'auto' : 'smooth', block: 'start' });
   }, [kind]);
 
   return (

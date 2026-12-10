@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Button, Logo, NavItem } from "../atomos";
-import { AjustesVisuales, BottomNav, Campana, Footer, MenuUsuario, Navbar } from "../organismos";
+import { BottomNav, Campana, Footer, MenuUsuario, Navbar, ToggleAccesibilidad } from "../organismos";
 import { useAuth } from "../contexto";
 import { obtenerCantidadNoLeidos } from "../api/mensajes.js";
 import { ENLACES_PIE, MENUS, destinosMovil } from "./menus.js";
@@ -52,7 +52,7 @@ export function LayoutPrincipal() {
         logo={<Logo as={Link} to="/" />}
         actions={
           <>
-            <AjustesVisuales />
+            <ToggleAccesibilidad />
             {rol ? (
               <>
                 {/* El admin no tiene notificaciones: sin campana */}

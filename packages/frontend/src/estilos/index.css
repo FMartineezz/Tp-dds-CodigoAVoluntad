@@ -1,5 +1,5 @@
 /* Punto de entrada de los estilos universales. EL ORDEN IMPORTA:
-   la paleta primero, después lo que la usa, accesibilidad base y perfiles de visión al final. */
+   la paleta primero, después lo que la usa y las mejoras de accesibilidad al final. */
 @import './paleta.css';
 @import './colores-semanticos.css';
 @import './tipografia.css';
@@ -7,4 +7,3 @@
 @import './espaciado-y-forma.css';
 @import './base.css';
 @import './accesibilidad.css';
-@import './temas/vision.css';

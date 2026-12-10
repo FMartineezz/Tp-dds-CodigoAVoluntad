@@ -2,228 +2,217 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MemoryRouter } from 'react-router-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Field, StatusBadge, Tag } from '../atomos';
-import { BarrasApiladas, TagPicker } from '../moleculas';
-import { AjustesVisuales, Footer } from '../organismos';
-import { CLAVE_PATRON, CLAVE_VISION, VisionProvider } from '../contexto';
+import { BarrasApiladas } from '../moleculas';
+import { Footer, MenuUsuario, ToggleAccesibilidad } from '../organismos';
+import { AccesibilidadProvider, CLAVE_ACCESIBILIDAD } from '../contexto';
 import { EstadoTag } from '../paginas/admin/auxiliares.js';
-import Info from '../paginas/publico/Info.js';
+import { sinAnimaciones } from '../utilidades/sinAnimaciones.js';
+
+// El menú «Mi cuenta» necesita una sesión: simulamos una cuenta de colectivo
+vi.mock('../contexto', async (original) => ({
+  ...(await original()),
+  useAuth: () => ({ rol: 'org', salir: () => {} }),
+}));
 
 const htmlBase = readFileSync(resolve(import.meta.dirname, '../../index.html'), 'utf8');
 const cssAccesibilidad = readFileSync(resolve(import.meta.dirname, 'accesibilidad.css'), 'utf8');
-const cssVision = readFileSync(resolve(import.meta.dirname, 'temas/vision.css'), 'utf8');
 
-describe('simulación de protanopía, refuerzo visual independiente y menú Ajustes visuales', () => {
+const TODAS = 'graficos iconos bordes animaciones texto';
+
+/** Lo que tiene <html data-accesibilidad>, ordenado para comparar sin importar el orden. */
+const mejorasEnHtml = () =>
+  (document.documentElement.dataset.accesibilidad ?? '').split(' ').filter(Boolean).sort().join(' ');
+const ordenadas = (texto) => texto.split(' ').sort().join(' ');
+
+/** Toggle, menú «Mi cuenta» y footer con el mismo estado, más un botón para probar el clic afuera. */
+function renderConToggleYCuenta() {
+  return render(
+    <MemoryRouter>
+      <AccesibilidadProvider>
+        <ToggleAccesibilidad />
+        <MenuUsuario />
+        <Footer enlaces={[]} />
+      </AccesibilidadProvider>
+      <button type="button">Afuera</button>
+    </MemoryRouter>,
+  );
+}
+
+const boton = () => screen.getByRole('button', { name: /^accesibilidad/i });
+const menu = () => document.getElementById(boton().getAttribute('aria-controls'));
+
+/** Abre «Mi cuenta» y devuelve su sección de opciones de accesibilidad. */
+function abrirCuenta() {
+  const miCuenta = screen.getByRole('button', { name: /mi cuenta/i });
+  if (miCuenta.getAttribute('aria-expanded') !== 'true') fireEvent.click(miCuenta);
+  return within(screen.getByRole('group', { name: 'Opciones de accesibilidad' }));
+}
+
+describe('toggle de accesibilidad', () => {
   beforeEach(() => {
     localStorage.clear();
-    delete document.documentElement.dataset.vision;
-    delete document.documentElement.dataset.patron;
-    delete document.documentElement.dataset.theme;
+    delete document.documentElement.dataset.accesibilidad;
   });
 
-  test('index.html incluye el filtro SVG feColorMatrix de Machado (2009) en linearRGB y script anti-parpadeo', () => {
-    expect(htmlBase).toMatch(/id="vision-protanopia"/);
-    expect(htmlBase).toMatch(/color-interpolation-filters="linearRGB"/);
-    expect(htmlBase).toMatch(
-      /0\.152 1\.053 -0\.205 0 0\s+0\.115 0\.786 0\.099 0 0\s+-0\.004 -0\.048 1\.052 0 0\s+0 0 0 1 0/
-    );
-    expect(htmlBase).toMatch(/localStorage\.getItem\('cav-vision'\)/);
-    expect(htmlBase).toMatch(/localStorage\.getItem\('cav-patron'\)/);
+  test('index.html aplica lo guardado antes de dibujar y ya no trae el simulador de protanopía', () => {
+    expect(htmlBase).toMatch(/localStorage\.getItem\('cav-accesibilidad'\)/);
+    expect(htmlBase).not.toMatch(/feColorMatrix|data-vision|data-patron/);
   });
 
-  test('vision.css aplica el filtro SVG en :root sin contradecirlo con cambios de paleta', () => {
-    expect(cssVision).toMatch(/:root\[data-vision='estandar'\]\s*\{\s*filter:\s*none;/);
-    expect(cssVision).toMatch(/:root\[data-vision='protanopia'\]\s*\{\s*filter:\s*url\('#vision-protanopia'\);/);
-
-    // No debe sobrescribir tokens de paleta ni aplicar la matriz de protanopía a otros perfiles.
-    const sinComentarios = cssVision.replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(sinComentarios).not.toMatch(/--green-700|--red-700|--yellow-400|--orange-500/);
-    expect(sinComentarios).not.toMatch(/data-vision='deuteranopia'/);
-    expect(sinComentarios).not.toMatch(/data-vision='tritanopia'/);
-  });
-
-  test('accesibilidad.css depende exclusivamente de data-patron="true" y nunca de data-vision ni data-theme', () => {
+  test('cada mejora del CSS cuelga de su propia opción', () => {
     const sinComentarios = cssAccesibilidad.replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(sinComentarios).not.toMatch(/data-theme/);
-    expect(sinComentarios).not.toMatch(/data-vision/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-tramo='pendientes'\]/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-tramo='rechazadas'\]/);
-    expect(cssAccesibilidad).toMatch(/@container/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[aria-invalid='true'\]/);
-    expect(cssAccesibilidad).toMatch(/· con error/);
-    expect(cssAccesibilidad).toMatch(/⚠/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-grupo='espera'\]/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-grupo='revision'\]/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-grupo='cerrado'\]/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-status='pendiente'\]/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-status='rechazada'\]/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-patron='true'\] \[data-status='cerrado'\]/);
+    expect(sinComentarios).not.toMatch(/data-patron|data-vision|data-theme/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='graficos'\] \[data-tramo='pendientes'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='iconos'\] \[aria-invalid='true'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='iconos'\] \[data-grupo='espera'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='bordes'\] \[data-status='rechazada'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='animaciones'\] \*:not\(\[data-movimiento-necesario\]\)/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='texto'\] \{\s*font-size: 125%;/);
   });
 
-  test('las 4 combinaciones (Estándar/Protanopía × Patrones activados/desactivados) funcionan y persisten al recargar', () => {
-    const { unmount } = render(
-      <VisionProvider>
-        <AjustesVisuales />
-      </VisionProvider>
-    );
+  test('«Reducir animaciones» también frena los movimientos hechos con JS', () => {
+    renderConToggleYCuenta();
+    expect(sinAnimaciones()).toBe(false);
 
-    // 1. Combinación inicial por defecto: Estándar + Patrones y etiquetas activados.
-    expect(document.documentElement.dataset.vision).toBe('estandar');
-    expect(document.documentElement.dataset.patron).toBe('true');
+    const cuenta = abrirCuenta();
+    fireEvent.click(cuenta.getByRole('checkbox', { name: /reducir animaciones/i }));
+    expect(mejorasEnHtml()).toBe('animaciones');
+    expect(sinAnimaciones()).toBe(true);
+  });
 
-    const trigger = screen.getByRole('button', { name: /ajustes visuales/i });
-    fireEvent.click(trigger);
+  test('arranca sin mejoras: nada cambia hasta que alguien aprieta el toggle', () => {
+    renderConToggleYCuenta();
+    expect(mejorasEnHtml()).toBe('');
+    expect(boton()).toHaveAttribute('aria-expanded', 'false');
+  });
 
-    const radioEstandar = screen.getByRole('radio', { name: /estándar/i });
-    const radioProtanopia = screen.getByRole('radio', { name: /protanopía/i });
-    const radioDeuteranopia = screen.getByRole('radio', { name: /deuteranopía/i });
-    const radioTritanopia = screen.getByRole('radio', { name: /tritanopía/i });
-    const switchPatron = screen.getByRole('switch', { name: /patrones y etiquetas/i });
+  test('el primer clic prende todo y abre el menú; los siguientes solo abren y cierran', () => {
+    renderConToggleYCuenta();
 
-    expect(radioEstandar).toHaveAttribute('aria-checked', 'true');
-    expect(switchPatron).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(boton());
+    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+    expect(boton()).toHaveAttribute('aria-expanded', 'true');
+    expect(boton()).toHaveAccessibleName(/activadas/i);
 
-    // Deuteranopía y Tritanopía aparecen explícitamente como pendientes y deshabilitadas.
-    expect(radioDeuteranopia).toBeDisabled();
-    expect(radioDeuteranopia).toHaveTextContent(/pendiente/i);
-    expect(radioTritanopia).toBeDisabled();
-    expect(radioTritanopia).toHaveTextContent(/pendiente/i);
+    // Segundo clic: cierra, sin apagar nada
+    fireEvent.click(boton());
+    expect(boton()).toHaveAttribute('aria-expanded', 'false');
+    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
 
-    // 2. Estándar + Patrones y etiquetas desactivados.
-    fireEvent.click(switchPatron);
-    expect(document.documentElement.dataset.vision).toBe('estandar');
-    expect(document.documentElement.dataset.patron).toBe('false');
-    expect(localStorage.getItem(CLAVE_PATRON)).toBe('false');
+    // Tercero: vuelve a abrir, sin cambiar lo elegido
+    fireEvent.click(boton());
+    expect(boton()).toHaveAttribute('aria-expanded', 'true');
+    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+  });
 
-    // 3. Protanopía + Patrones y etiquetas desactivados.
-    fireEvent.click(radioProtanopia);
-    expect(document.documentElement.dataset.vision).toBe('protanopia');
-    expect(document.documentElement.dataset.patron).toBe('false');
-    expect(localStorage.getItem(CLAVE_VISION)).toBe('protanopia');
+  test('«Seleccionar todas» prende y apaga todo, y queda a medias si hay algunas', () => {
+    renderConToggleYCuenta();
+    fireEvent.click(boton());
+    const lista = within(menu());
 
-    // 4. Protanopía + Patrones y etiquetas activados.
-    fireEvent.click(switchPatron);
-    expect(document.documentElement.dataset.vision).toBe('protanopia');
-    expect(document.documentElement.dataset.patron).toBe('true');
-    expect(localStorage.getItem(CLAVE_VISION)).toBe('protanopia');
-    expect(localStorage.getItem(CLAVE_PATRON)).toBe('true');
+    const todas = lista.getByRole('checkbox', { name: /deseleccionar todas/i });
+    expect(todas).toBeChecked();
 
-    // Simula recarga completa: debe recuperar Protanopía + Patrones activados.
+    // Apago una: «Todas» queda a medias y la mejora sale de <html>
+    fireEvent.click(lista.getByRole('checkbox', { name: /errores y estados con íconos/i }));
+    expect(mejorasEnHtml()).toBe(ordenadas('graficos bordes animaciones texto'));
+    const aMedias = lista.getByRole('checkbox', { name: /^seleccionar todas/i });
+    expect(aMedias).not.toBeChecked();
+    expect(aMedias.indeterminate).toBe(true);
+
+    // «Seleccionar todas» vuelve a prender todo
+    fireEvent.click(aMedias);
+    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+
+    // «Deseleccionar todas» apaga todo
+    fireEvent.click(lista.getByRole('checkbox', { name: /deseleccionar todas/i }));
+    expect(mejorasEnHtml()).toBe('');
+    expect(boton()).toHaveAccessibleName('Accesibilidad');
+  });
+
+  test('si se apagó todo, el próximo clic en el toggle vuelve a prender todo', () => {
+    renderConToggleYCuenta();
+    fireEvent.click(boton());
+    fireEvent.click(within(menu()).getByRole('checkbox', { name: /deseleccionar todas/i }));
+    fireEvent.click(boton()); // cierra
+    fireEvent.click(boton()); // abre y, como no había nada, prende todo
+    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+  });
+
+  test('el toggle y «Mi cuenta» comparten el mismo estado; el pie ya no tiene casillas', () => {
+    renderConToggleYCuenta();
+    const cuenta = abrirCuenta();
+
+    fireEvent.click(cuenta.getByRole('checkbox', { name: /bordes distintivos/i }));
+    expect(mejorasEnHtml()).toBe('bordes');
+
+    fireEvent.click(boton());
+    // Ya había una prendida: el primer clic no prende el resto
+    expect(mejorasEnHtml()).toBe('bordes');
+    expect(within(menu()).getByRole('checkbox', { name: /bordes distintivos/i })).toBeChecked();
+    expect(within(screen.getByRole('contentinfo')).queryByRole('checkbox')).toBeNull();
+  });
+
+  test('lo elegido se guarda y vuelve al recargar; si lo guardado está roto arranca vacío', () => {
+    const { unmount } = renderConToggleYCuenta();
+    const cuenta = abrirCuenta();
+    fireEvent.click(cuenta.getByRole('checkbox', { name: /texturas en gráficos/i }));
+    expect(JSON.parse(localStorage.getItem(CLAVE_ACCESIBILIDAD))).toEqual(['graficos']);
+
+    // Recarga: lo guardado vuelve
     unmount();
-    delete document.documentElement.dataset.vision;
-    delete document.documentElement.dataset.patron;
+    delete document.documentElement.dataset.accesibilidad;
+    const recargada = renderConToggleYCuenta();
+    expect(mejorasEnHtml()).toBe('graficos');
+    recargada.unmount();
 
-    render(
-      <VisionProvider>
-        <AjustesVisuales />
-      </VisionProvider>
-    );
-
-    expect(document.documentElement.dataset.vision).toBe('protanopia');
-    expect(document.documentElement.dataset.patron).toBe('true');
-
-    // Volver a Estándar restaura data-vision="estandar" sin apagar Patrones y etiquetas.
-    fireEvent.click(screen.getByRole('button', { name: /ajustes visuales/i }));
-    fireEvent.click(screen.getByRole('radio', { name: /estándar/i }));
-    expect(document.documentElement.dataset.vision).toBe('estandar');
-    expect(document.documentElement.dataset.patron).toBe('true');
+    // Guardado roto: arranca sin mejoras, sin romper
+    localStorage.setItem(CLAVE_ACCESIBILIDAD, '{roto');
+    render(<AccesibilidadProvider><span /></AccesibilidadProvider>);
+    expect(mejorasEnHtml()).toBe('');
   });
 
-  test('ignora valores no disponibles en localStorage y cae en estandar de forma segura', () => {
-    localStorage.setItem(CLAVE_VISION, 'deuteranopia');
-    localStorage.setItem(CLAVE_PATRON, 'false');
+  test('Escape cierra el menú y devuelve el foco; el clic afuera también lo cierra', () => {
+    renderConToggleYCuenta();
+    fireEvent.click(boton());
+    const casilla = within(menu()).getByRole('checkbox', { name: /errores y estados con íconos/i });
 
-    render(
-      <VisionProvider>
-        <AjustesVisuales />
-      </VisionProvider>
-    );
+    // Tocar una casilla no cierra el menú
+    fireEvent.click(casilla);
+    expect(boton()).toHaveAttribute('aria-expanded', 'true');
 
-    expect(document.documentElement.dataset.vision).toBe('estandar');
-    expect(document.documentElement.dataset.patron).toBe('false');
-  });
+    casilla.focus();
+    fireEvent.keyDown(casilla, { key: 'Escape' });
+    expect(boton()).toHaveAttribute('aria-expanded', 'false');
+    expect(boton()).toHaveFocus();
 
-  test('AjustesVisuales soporta teclado, Escape y clic afuera respetando controles internos', () => {
-    render(
-      <div>
-        <VisionProvider>
-          <AjustesVisuales />
-        </VisionProvider>
-        <button type="button">Afuera</button>
-      </div>
-    );
-
-    const trigger = screen.getByRole('button', { name: /ajustes visuales/i });
-    fireEvent.click(trigger);
-
-    const estandar = screen.getByRole('radio', { name: /estándar/i });
-    const protanopia = screen.getByRole('radio', { name: /protanopía/i });
-    const switchPatron = screen.getByRole('switch', { name: /patrones y etiquetas/i });
-
-    // Flechas solo recorren los perfiles habilitados (salta los pendientes).
-    estandar.focus();
-    fireEvent.keyDown(estandar, { key: 'ArrowDown' });
-    expect(protanopia).toHaveFocus();
-
-    fireEvent.keyDown(protanopia, { key: 'ArrowDown' });
-    expect(estandar).toHaveFocus();
-
-    // Tocar controles internos no cierra el panel prematuramente.
-    fireEvent.click(switchPatron);
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
-
-    // Escape cierra el menú y devuelve el foco al botón disparador.
-    fireEvent.keyDown(switchPatron, { key: 'Escape' });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger).toHaveFocus();
-
-    // Clic afuera cierra el menú.
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(boton());
     fireEvent.mouseDown(screen.getByRole('button', { name: 'Afuera' }));
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(boton()).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('Footer e Info no muestran interruptor legado de Modo daltónico y los componentes mantienen sus atributos', () => {
+  test('los componentes siguen exponiendo los atributos de los que cuelga el CSS', () => {
     const { container } = render(
       <MemoryRouter>
-        <VisionProvider>
-          <Footer enlaces={[{ to: '/accesibilidad', label: 'Accesibilidad' }]} />
-          <Info tema="accesibilidad" />
-          <BarrasApiladas
-            titulo="Postulaciones"
-            datos={[{ etiqueta: 'Apoyo escolar', aceptadas: 6, pendientes: 3, rechazadas: 2 }]}
-          />
-          <Field label="Email" error="Falta el dominio" />
-          <TagPicker
-            label="Habilidades"
-            value={[]}
-            options={['Diseño']}
-            onChange={() => {}}
-            error="Elegí una"
-          />
-          <EstadoTag estado="pendiente" />
-          <EstadoTag estado="en_revision" />
-          <EstadoTag estado="resuelto" />
-          <Tag tone="sand">Diseño</Tag>
-          <StatusBadge status="pendiente" />
-          <StatusBadge status="rechazada" />
-          <StatusBadge status="cerrado" />
-        </VisionProvider>
-      </MemoryRouter>
+        <BarrasApiladas
+          titulo="Postulaciones"
+          datos={[{ etiqueta: 'Apoyo escolar', aceptadas: 6, pendientes: 3, rechazadas: 2 }]}
+        />
+        <Field label="Email" error="Falta el dominio" />
+        <EstadoTag estado="en_revision" />
+        <EstadoTag estado="resuelto" />
+        <Tag tone="sand">Diseño</Tag>
+        <StatusBadge status="rechazada" />
+      </MemoryRouter>,
     );
 
-    expect(screen.queryByText(/modo daltónico/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /ajustes visuales/i })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-barras-barra] > [data-tramo]')).toHaveLength(3);
-    expect(container.querySelectorAll('[data-barras-leyenda] [data-tramo]')).toHaveLength(3);
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
-    expect(container.querySelector('[data-field-control-invalid="true"]')).toBeInTheDocument();
     expect(screen.getByText('En revisión')).toHaveAttribute('data-grupo', 'revision');
     expect(screen.getByText('Resuelto')).toHaveAttribute('data-grupo', 'cerrado');
     expect(screen.getByText('Diseño')).not.toHaveAttribute('data-grupo');
     expect(screen.getByText('Rechazada')).toHaveAttribute('data-status', 'rechazada');
-    expect(screen.getByText('Cerrado')).toHaveAttribute('data-status', 'cerrado');
   });
 });

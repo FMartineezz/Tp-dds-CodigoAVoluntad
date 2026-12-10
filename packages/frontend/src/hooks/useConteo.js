@@ -3,16 +3,16 @@
  *
  * USO: const mostrado = useConteo(22);   → 0, 3, 9, … 22
  * Si `final` no es un número (ej. «…» mientras carga) lo devuelve tal cual.
- * Con «reducir movimiento» activado en el sistema, muestra el número final de una.
+ * Con «reducir movimiento» del sistema o «Reducir animaciones» del toggle, muestra el número final de una.
  */
 import { useEffect, useState } from 'react';
+import { sinAnimaciones } from '../utilidades/sinAnimaciones.js';
 
 const DURACION_MS = 1000;
 
 export function useConteo(final) {
   const esNumero = typeof final === 'number';
-  const sinAnimacion =
-    typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const sinAnimacion = sinAnimaciones();
   const [actual, setActual] = useState(esNumero && !sinAnimacion ? 0 : final);
 
   useEffect(() => {

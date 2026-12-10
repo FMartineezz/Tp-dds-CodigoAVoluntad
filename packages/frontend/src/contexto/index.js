@@ -1,10 +1,7 @@
 export { AuthProvider, useAuth, Privada } from './Auth.js';
 export {
-  VisionProvider,
-  useVision,
-  PERFILES_VISION,
-  PERFIL_VISION_INICIAL,
-  PATRON_INICIAL,
-  CLAVE_VISION,
-  CLAVE_PATRON,
-} from './Vision.js';
+  AccesibilidadProvider,
+  useAccesibilidad,
+  OPCIONES_DE_ACCESIBILIDAD,
+  CLAVE_ACCESIBILIDAD,
+} from './Accesibilidad.js';

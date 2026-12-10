@@ -8,7 +8,7 @@
 -   • Si la agregás al menú, sumala también en plantillas/menus.js.
  */
 import { Route, Routes } from "react-router-dom";
-import { AuthProvider, Privada, VisionProvider } from "./contexto";
+import { AccesibilidadProvider, AuthProvider, Privada } from "./contexto";
 import { LayoutPrincipal } from "./plantillas/LayoutPrincipal.js";
 
 // Públicas
@@ -57,7 +57,7 @@ import PerfilColaboradoraAdm from "./paginas/admin/PerfilColaboradoraAdm.js";
 
 export default function App() {
   return (
-    <VisionProvider>
+    <AccesibilidadProvider>
       <AuthProvider>
       <Routes>
         <Route element={<LayoutPrincipal />}>
@@ -281,6 +281,6 @@ export default function App() {
         </Route>
       </Routes>
       </AuthProvider>
-    </VisionProvider>
+    </AccesibilidadProvider>
   );
 }
