@@ -10,7 +10,7 @@ Todo el aspecto del sitio sale de acá. Los componentes **no** escriben colores 
 | `titulos.css` | h1–h6 y display (tamaño, interlineado, ancho) | Cambia los títulos de ese nivel en todo el sitio |
 | `espaciado-y-forma.css` | Espacios, esquinas, bordes, sombra | Cambia el «aire» y la forma de todo |
 | `base.css` | Reset, foco, utilidades, reglas por área | Rara vez hace falta tocarlo |
-| `accesibilidad.css` | Texturas, cantidades, bordes, íconos, menos animaciones y texto más grande (una mejora por bloque) | Cada una se prende con `data-accesibilidad~="…"` desde el toggle o la pantalla /accesibilidad |
+| `accesibilidad.css` | Texturas, cantidades, bordes, íconos y menos animaciones (una mejora por bloque) | Cada una se prende con `data-accesibilidad~="…"` desde el toggle o la pantalla /accesibilidad |
 | `index.css` | Orden en que se cargan | Agregá acá archivos nuevos |
 
 Regla de oro: **un color nuevo se declara en `paleta.css` y recién después se usa**.

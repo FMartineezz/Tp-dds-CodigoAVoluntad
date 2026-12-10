@@ -12,7 +12,8 @@
   letter-spacing: 0.06em;
 }
 .abierto { background: var(--green-700); border-color: var(--green-700); color: var(--paper-100); }
-.cerrado { background: var(--ink-900); color: var(--paper-200); }
+.cerrado,
+.finalizado { background: var(--ink-900); color: var(--paper-200); }
 .pendiente { background: var(--yellow-400); color: var(--ink-900); }
 .aceptada { background: var(--green-700); border-color: var(--green-700); color: var(--paper-100); }
 .rechazada { background: var(--red-700); border-color: var(--red-700); color: var(--paper-100); }

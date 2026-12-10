@@ -28,5 +28,7 @@
 .campo { font-weight: 600; overflow-wrap: anywhere; }
 .codigo { margin: 0; padding: var(--space-5); background: var(--color-inverse-bg); color: var(--color-inverse-text); border-radius: var(--radius); overflow: auto; font-size: var(--text-small); line-height: 1.6; }
 
-/* ---------- Accesibilidad: casillas a lo ancho y «Guardar preferencias» ---------- */
+/* ---------- Accesibilidad: pautas, casillas a lo ancho y «Guardar preferencias» ---------- */
+.pautas { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); max-width: 62ch; font-family: var(--font-lectura); font-size: 1.0625rem; line-height: 1.7; }
+.pautas code { font-family: var(--font-mono); font-size: 0.92em; }
 .accesibilidad { display: grid; gap: var(--space-5); width: 100%; }

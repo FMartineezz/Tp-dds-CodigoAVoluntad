@@ -220,7 +220,11 @@ export default function RegistroOrganizacion() {
           <Captcha ref={captchaRef} onChange={alCambiarCaptcha} error={errores.captcha} />
         </div>
         <div className={sh.fullWidth}>
-          <Checkbox checked={datos.terminos} onChange={alCambiarCampo("terminos")}>
+          <Checkbox
+            checked={datos.terminos}
+            onChange={alCambiarCampo("terminos")}
+            aria-invalid={errores.terminos ? true : undefined}
+          >
             Acepto los <Link to="/terminos">términos y condiciones</Link>
           </Checkbox>
           {/* Aparece solo si hay error en términos (no se tildó y ya se tocó o se intentó enviar) */}

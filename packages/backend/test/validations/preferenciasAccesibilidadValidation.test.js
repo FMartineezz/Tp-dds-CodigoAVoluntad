@@ -15,9 +15,9 @@ function validar(body) {
 
 describe("Validaciones de entrada - Preferencias de accesibilidad", () => {
   test("acepta una lista de opciones conocidas y descarta campos de más", () => {
-    const { error, body } = validar({ opciones: ["graficos", "texto"], keycloakId: "otra" });
+    const { error, body } = validar({ opciones: ["graficos", "bordes"], keycloakId: "otra" });
     expect(error).toBeNull();
-    expect(body).toEqual({ opciones: ["graficos", "texto"] });
+    expect(body).toEqual({ opciones: ["graficos", "bordes"] });
   });
 
   test("acepta la lista vacía (apaga todo)", () => {

@@ -12,8 +12,21 @@ const DURACION_MS = 1000;
 
 export function useConteo(final) {
   const esNumero = typeof final === 'number';
-  const sinAnimacion = sinAnimaciones();
+  const [sinAnimacion, setSinAnimacion] = useState(sinAnimaciones);
   const [actual, setActual] = useState(esNumero && !sinAnimacion ? 0 : final);
+
+  // Reacciona si la persona activa/desactiva «Reducir animaciones» o cambia la preferencia del sistema
+  useEffect(() => {
+    const actualizar = () => setSinAnimacion(sinAnimaciones());
+    const observador = new MutationObserver(actualizar);
+    observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-accesibilidad'] });
+    const consulta = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    consulta?.addEventListener?.('change', actualizar);
+    return () => {
+      observador.disconnect();
+      consulta?.removeEventListener?.('change', actualizar);
+    };
+  }, []);
 
   useEffect(() => {
     if (!esNumero || sinAnimacion) {

@@ -303,11 +303,24 @@ export default function Info({ tema }) {
       {tema === 'accesibilidad' && (
         <>
           <Heading level={1}>Accesibilidad</Heading>
-          <Text variant="prose">
-            La plataforma busca cumplir WCAG AA: contraste de texto de al menos 4,5:1,
-            navegación completa por teclado, etiquetas ARIA, textos y botones grandes y
-            respeto por la preferencia de movimiento reducido.
-          </Text>
+          <div className={s.intro}>
+            <Text variant="prose">
+              La plataforma incorpora mejoras de accesibilidad tomando como referencia las pautas{' '}
+              <strong>WCAG 2.2 nivel AA</strong>, contemplando:
+            </Text>
+            <ul className={s.pautas}>
+              <li>Contraste adecuado entre texto y fondo.</li>
+              <li>Navegación mediante teclado e indicadores de foco visibles.</li>
+              <li>Etiquetas y atributos semánticos para facilitar el uso de lectores de pantalla.</li>
+              <li>Textos, botones y controles legibles y fáciles de utilizar.</li>
+              <li>
+                Respeto por la preferencia de movimiento reducido (<code>prefers-reduced-motion</code>).
+              </li>
+              <li>
+                Alternativas visuales que permiten identificar información sin depender exclusivamente del color.
+              </li>
+            </ul>
+          </div>
           <OpcionesDeAccesibilidad />
         </>
       )}

@@ -19,15 +19,15 @@ describe("PreferenciasAccesibilidadService", () => {
   test("guarda las opciones sin repetidas y en orden fijo, y las devuelve al pedirlas", async () => {
     // Ejecución
     const guardadas = await preferenciasAccesibilidadService.guardarPreferencias(CUENTA, [
-      "texto",
+      "animaciones",
       "graficos",
-      "texto",
+      "animaciones",
     ]);
 
     // Validación
-    expect(guardadas).toEqual({ opciones: ["graficos", "texto"] });
+    expect(guardadas).toEqual({ opciones: ["graficos", "animaciones"] });
     expect(await preferenciasAccesibilidadService.obtenerPreferencias(CUENTA)).toEqual({
-      opciones: ["graficos", "texto"],
+      opciones: ["graficos", "animaciones"],
     });
   });
 
