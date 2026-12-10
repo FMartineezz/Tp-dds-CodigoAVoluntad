@@ -69,7 +69,7 @@ export default function ProyectosAdm() {
       <>
         <table className={sh.table}>
           <thead>
-            <tr><th>Proyecto</th><th>Colectivo</th><th>Estado</th><th>Avance</th></tr>
+            <tr><th>Proyecto</th><th>Colectivo</th><th className={sh.estado}>Estado</th><th>Avance</th></tr>
           </thead>
           <tbody>
             {datos.resultados.map((proyecto) => (
@@ -80,7 +80,7 @@ export default function ProyectosAdm() {
                 <td data-l="Colectivo">
                   <Link to={`/colectivos/${proyecto.colectivoId}`}>{proyecto.colectivo || 'Ver colectivo'}</Link>
                 </td>
-                <td data-l="Estado">
+                <td data-l="Estado" className={sh.estado}>
                   {proyecto.finalizado ? 'Finalizado' : <StatusBadge status={proyecto.estado} />}
                 </td>
                 <td data-l="Avance">{proyecto.avance}%</td>

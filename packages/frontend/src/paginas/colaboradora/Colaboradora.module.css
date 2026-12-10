@@ -4,20 +4,26 @@
 /* Foto: los botones para subirla y, abajo, el campo para pegar un enlace */
 .foto { display: grid; gap: var(--space-4); }
 .etiqueta { display: block; margin-bottom: var(--space-3); font-size: var(--text-small); font-weight: 600; }
-.filas { display: grid; gap: var(--space-3); }
-.fila { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: var(--space-4); align-items: center; }
-.celdas { display: grid; grid-template-columns: 2fr 1.2fr 1fr; align-items: stretch; background: var(--color-surface); border: var(--border-thin); border-radius: var(--radius); overflow: hidden; }
+/* Las columnas las define .filas y cada fila las hereda (subgrid): así la de estado mide
+   lo que su insignia más larga en todas las filas a la vez */
+.filas { display: grid; grid-template-columns: 2fr 1.2fr max-content 11rem; row-gap: var(--space-3); }
+.fila { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.celdas { grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; align-items: stretch; background: var(--color-surface); border: var(--border-thin); border-radius: var(--radius); overflow: hidden; }
 .celdas > div { display: flex; align-items: center; padding: var(--space-3) var(--space-4); min-height: 3.5rem; }
 .celdas > div + div { border-left: var(--border); }
 .encabezado .celdas { background: var(--color-inverse-bg); color: var(--color-inverse-text); font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; }
 .encabezado .celdas > div { min-height: 2.75rem; }
 .destacada { background: var(--color-fill); font-weight: 600; }
-.acciones { display: flex; align-items: center; justify-content: stretch; }
+.celdas > .estado { justify-content: center; }
+.acciones { display: flex; align-items: center; justify-content: stretch; padding-left: var(--space-4); }
 .acciones > * { width: 100%; }
 @media (max-width: 800px) {
+  .filas { grid-template-columns: 1fr; }
   .fila { grid-template-columns: 1fr; gap: var(--space-2); }
   .encabezado { display: none; }
-  .celdas { grid-template-columns: 1fr; }
+  .celdas { grid-column: auto; grid-template-columns: 1fr; }
+  .celdas > .estado { justify-content: flex-start; }
+  .acciones { padding-left: 0; }
   .celdas > div + div { border-left: 0; border-top: 1px dashed var(--color-border); }
   .celdas > div[data-l]::before { content: attr(data-l); margin-right: var(--space-3); font-size: var(--text-label); text-transform: uppercase; color: var(--color-text-muted); }
 }
