@@ -1936,7 +1936,10 @@
       }
     ]
   },
-  "internationalizationEnabled": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es"],
+  "defaultLocale": "es",
+  "loginTheme": "cav",
   "authenticationFlows": [
     {
       "id": "bc4d444b-eea0-47b1-9c6b-0a9716a66e8d",

@@ -1,0 +1,170 @@
+/* =====================================================================
+   TEMA «cav»  ·  el login de Keycloak con la marca de Código a Voluntad
+   =====================================================================
+   Se carga después de los estilos de keycloak.v2 (PatternFly 5) y los pisa.
+   Los colores son los de packages/frontend/src/estilos/paleta.css: si cambia
+   la paleta del front, hay que copiarla acá a mano (Keycloak no ve el front). */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  /* Paleta (copiada del front) */
+  --cav-papel: #efe6d2;
+  --cav-papel-claro: #f8f2e4;
+  --cav-tinta: #14110f;
+  --cav-tinta-suave: #5b5348;
+  --cav-rojo: #e0583f;
+  --cav-rojo-accesible: #a63b2b;
+  --cav-azul: #3a54b4;
+  --cav-arena: #e4d6b8;
+  --cav-borde: 2px solid var(--cav-tinta);
+  --cav-sombra: 4px 5px 0 color-mix(in srgb, var(--cav-tinta) 14%, transparent);
+
+  /* PatternFly toma de acá la letra y los colores de todos sus componentes */
+  --pf-v5-global--FontFamily--text: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --pf-v5-global--FontFamily--heading: 'Archivo', Impact, sans-serif;
+  --pf-v5-global--Color--100: var(--cav-tinta);
+  --pf-v5-global--Color--200: var(--cav-tinta-suave);
+  --pf-v5-global--link--Color: var(--cav-azul);
+  --pf-v5-global--link--Color--hover: var(--cav-tinta);
+  --pf-v5-global--primary-color--100: var(--cav-tinta);
+  --pf-v5-global--BackgroundColor--100: var(--cav-papel-claro);
+  --pf-v5-global--danger-color--100: var(--cav-rojo-accesible);
+  --pf-v5-global--BorderRadius--sm: 5px;
+  --keycloak-card-top-color: var(--cav-rojo);
+}
+
+/* Fondo de papel liso, en lugar de la ilustración de Keycloak */
+.login-pf body,
+body#keycloak-bg {
+  background: var(--cav-papel);
+  color: var(--cav-tinta);
+}
+
+/* ---------- Encabezado: el sol y el nombre, como el logo del front ---------- */
+#kc-header-wrapper {
+  /* keycloak.v2 pinta el nombre con esta variable y !important: le cambiamos el valor */
+  --pf-v5-global--Color--light-100: var(--cav-tinta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-family: 'Archivo', Impact, sans-serif;
+  font-weight: 900;
+  font-stretch: 70%;
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+#kc-header-wrapper::before {
+  content: '';
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  background: url('../img/sol.svg') center / contain no-repeat;
+}
+
+/* ---------- Tarjeta: papel claro con borde de tinta y sombra de impresión ---------- */
+.pf-v5-c-login__main {
+  background: var(--cav-papel-claro);
+  border: var(--cav-borde);
+  border-radius: 8px;
+  box-shadow: var(--cav-sombra);
+  overflow: hidden;
+}
+.pf-v5-c-login__main-header { border-top-width: 6px; }
+#kc-page-title {
+  font-family: 'Archivo', Impact, sans-serif;
+  font-weight: 800;
+  font-stretch: 85%;
+  text-transform: uppercase;
+}
+
+/* ---------- Campos ---------- */
+.pf-v5-c-form__label-text { font-weight: 600; }
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderRadius: 5px;
+  background: #fff;
+}
+/* PatternFly dibuja el borde con ::before (contorno) y ::after (raya de abajo) */
+.pf-v5-c-form-control::before {
+  border: 2px solid var(--cav-tinta);
+  border-radius: 5px;
+}
+.pf-v5-c-form-control::after { border-bottom-color: transparent; }
+/* La contraseña se pega al botón del ojito: sin borde ni redondeo de ese lado */
+.pf-v5-c-input-group .pf-v5-c-form-control::before {
+  border-right-width: 0;
+  border-radius: 5px 0 0 5px;
+}
+.pf-v5-c-form-control:focus-within {
+  outline: 3px solid var(--cav-azul);
+  outline-offset: 2px;
+}
+
+/* ---------- Botones: tinta sobre papel, como el botón principal del front ---------- */
+.pf-v5-c-button {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 8px;
+}
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--cav-tinta);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--cav-azul);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--cav-azul);
+  --pf-v5-c-button--m-primary--Color: var(--cav-papel);
+  border: var(--cav-borde);
+  box-shadow: var(--cav-sombra);
+}
+.pf-v5-c-button.pf-m-secondary,
+.pf-v5-c-button.pf-m-tertiary {
+  --pf-v5-c-button--after--BorderColor: var(--cav-tinta);
+  --pf-v5-c-button--m-secondary--Color: var(--cav-tinta);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--cav-arena);
+}
+.pf-v5-c-button:focus-visible {
+  outline: 3px solid var(--cav-azul);
+  outline-offset: 2px;
+}
+/* El ojito de la contraseña: mismo borde de tinta que el campo al que se pega */
+.pf-v5-c-button.pf-m-control {
+  border-radius: 0 5px 5px 0;
+  text-transform: none;
+}
+.pf-v5-c-button.pf-m-control::after {
+  border: 2px solid var(--cav-tinta);
+  border-radius: 0 5px 5px 0;
+}
+
+/* ---------- Enlaces y avisos ---------- */
+.pf-v5-c-login__main a:not(.pf-v5-c-button) {
+  color: var(--cav-azul);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-v5-c-alert {
+  border: var(--cav-borde);
+  border-radius: 5px;
+  box-shadow: none;
+}
