@@ -9,7 +9,7 @@
 .panel li { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font: 400 0.9375rem / 1.4 var(--font-lectura); }
 .panel li + li { border-top: 1px dashed var(--color-border); }
 .panel li small { color: var(--color-text-muted); font-family: var(--font-mono); }
-.menu { width: 15rem; padding: var(--space-2); }
+.menu { width: max-content; min-width: 15rem; padding: var(--space-2); white-space: nowrap; } /* cada opción en una sola línea */
 .menu li { padding: 0; }
 .menu li + li { border-top: 0; }
 .menu a, .menu button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 2.75rem; padding: 0 var(--space-3); background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-text); font: 500 var(--text-small) / 1 var(--font-mono); text-decoration: none; cursor: pointer; text-align: left; }
@@ -28,5 +28,3 @@
 }
 
 /* Menú de cuenta con las opciones de accesibilidad antes de «Salir»: más ancho para que entren las descripciones */
-.menuConAccesibilidad { width: min(21rem, calc(100vw - 2rem)); }
-.menu li.seccionAccesibilidad { margin-block: var(--space-2); padding: var(--space-3); border-block: 1px dashed var(--color-border); font: inherit; }

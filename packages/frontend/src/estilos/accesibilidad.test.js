@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Field, StatusBadge, Tag } from '../atomos';
 import { BarrasApiladas } from '../moleculas';
-import { Footer, MenuUsuario, ToggleAccesibilidad } from '../organismos';
+import { Footer, ListaDeAccesibilidad, MenuUsuario, ToggleAccesibilidad } from '../organismos';
 import { AccesibilidadProvider, CLAVE_ACCESIBILIDAD } from '../contexto';
 import { EstadoTag } from '../paginas/admin/auxiliares.js';
 import { sinAnimaciones } from '../utilidades/sinAnimaciones.js';
@@ -26,13 +26,13 @@ const mejorasEnHtml = () =>
   (document.documentElement.dataset.accesibilidad ?? '').split(' ').filter(Boolean).sort().join(' ');
 const ordenadas = (texto) => texto.split(' ').sort().join(' ');
 
-/** Toggle, menú «Mi cuenta» y footer con el mismo estado, más un botón para probar el clic afuera. */
-function renderConToggleYCuenta() {
+/** Toggle, la lista de la pantalla /accesibilidad y el footer con el mismo estado, más un botón para probar el clic afuera. */
+function renderConToggleYPantalla() {
   return render(
     <MemoryRouter>
       <AccesibilidadProvider>
         <ToggleAccesibilidad />
-        <MenuUsuario />
+        <main><ListaDeAccesibilidad /></main>
         <Footer enlaces={[]} />
       </AccesibilidadProvider>
       <button type="button">Afuera</button>
@@ -43,12 +43,8 @@ function renderConToggleYCuenta() {
 const boton = () => screen.getByRole('button', { name: /^accesibilidad/i });
 const menu = () => document.getElementById(boton().getAttribute('aria-controls'));
 
-/** Abre «Mi cuenta» y devuelve su sección de opciones de accesibilidad. */
-function abrirCuenta() {
-  const miCuenta = screen.getByRole('button', { name: /mi cuenta/i });
-  if (miCuenta.getAttribute('aria-expanded') !== 'true') fireEvent.click(miCuenta);
-  return within(screen.getByRole('group', { name: 'Opciones de accesibilidad' }));
-}
+/** Las casillas de la pantalla /accesibilidad (no las del menú del toggle). */
+const pantalla = () => within(screen.getByRole('main'));
 
 describe('toggle de accesibilidad', () => {
   beforeEach(() => {
@@ -73,23 +69,22 @@ describe('toggle de accesibilidad', () => {
   });
 
   test('«Reducir animaciones» también frena los movimientos hechos con JS', () => {
-    renderConToggleYCuenta();
+    renderConToggleYPantalla();
     expect(sinAnimaciones()).toBe(false);
 
-    const cuenta = abrirCuenta();
-    fireEvent.click(cuenta.getByRole('checkbox', { name: /reducir animaciones/i }));
+    fireEvent.click(pantalla().getByRole('checkbox', { name: /reducir animaciones/i }));
     expect(mejorasEnHtml()).toBe('animaciones');
     expect(sinAnimaciones()).toBe(true);
   });
 
   test('arranca sin mejoras: nada cambia hasta que alguien aprieta el toggle', () => {
-    renderConToggleYCuenta();
+    renderConToggleYPantalla();
     expect(mejorasEnHtml()).toBe('');
     expect(boton()).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('el primer clic prende todo y abre el menú; los siguientes solo abren y cierran', () => {
-    renderConToggleYCuenta();
+    renderConToggleYPantalla();
 
     fireEvent.click(boton());
     expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
@@ -108,7 +103,7 @@ describe('toggle de accesibilidad', () => {
   });
 
   test('«Seleccionar todas» prende y apaga todo, y queda a medias si hay algunas', () => {
-    renderConToggleYCuenta();
+    renderConToggleYPantalla();
     fireEvent.click(boton());
     const lista = within(menu());
 
@@ -133,7 +128,7 @@ describe('toggle de accesibilidad', () => {
   });
 
   test('si se apagó todo, el próximo clic en el toggle vuelve a prender todo', () => {
-    renderConToggleYCuenta();
+    renderConToggleYPantalla();
     fireEvent.click(boton());
     fireEvent.click(within(menu()).getByRole('checkbox', { name: /deseleccionar todas/i }));
     fireEvent.click(boton()); // cierra
@@ -141,11 +136,9 @@ describe('toggle de accesibilidad', () => {
     expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
   });
 
-  test('el toggle y «Mi cuenta» comparten el mismo estado; el pie ya no tiene casillas', () => {
-    renderConToggleYCuenta();
-    const cuenta = abrirCuenta();
-
-    fireEvent.click(cuenta.getByRole('checkbox', { name: /bordes distintivos/i }));
+  test('el toggle y la pantalla comparten el mismo estado; el pie no tiene casillas', () => {
+    renderConToggleYPantalla();
+    fireEvent.click(pantalla().getByRole('checkbox', { name: /bordes distintivos/i }));
     expect(mejorasEnHtml()).toBe('bordes');
 
     fireEvent.click(boton());
@@ -156,15 +149,14 @@ describe('toggle de accesibilidad', () => {
   });
 
   test('lo elegido se guarda y vuelve al recargar; si lo guardado está roto arranca vacío', () => {
-    const { unmount } = renderConToggleYCuenta();
-    const cuenta = abrirCuenta();
-    fireEvent.click(cuenta.getByRole('checkbox', { name: /texturas en gráficos/i }));
+    const { unmount } = renderConToggleYPantalla();
+    fireEvent.click(pantalla().getByRole('checkbox', { name: /texturas en gráficos/i }));
     expect(JSON.parse(localStorage.getItem(CLAVE_ACCESIBILIDAD))).toEqual(['graficos']);
 
     // Recarga: lo guardado vuelve
     unmount();
     delete document.documentElement.dataset.accesibilidad;
-    const recargada = renderConToggleYCuenta();
+    const recargada = renderConToggleYPantalla();
     expect(mejorasEnHtml()).toBe('graficos');
     recargada.unmount();
 
@@ -174,8 +166,15 @@ describe('toggle de accesibilidad', () => {
     expect(mejorasEnHtml()).toBe('');
   });
 
+  test('«Mi cuenta» es un menú de enlaces: lleva a la pantalla de accesibilidad, sin casillas', () => {
+    render(<MemoryRouter><MenuUsuario /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /mi cuenta/i }));
+    expect(screen.getByRole('link', { name: 'Opciones de accesibilidad' })).toHaveAttribute('href', '/accesibilidad');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
   test('Escape cierra el menú y devuelve el foco; el clic afuera también lo cierra', () => {
-    renderConToggleYCuenta();
+    renderConToggleYPantalla();
     fireEvent.click(boton());
     const casilla = within(menu()).getByRole('checkbox', { name: /errores y estados con íconos/i });
 

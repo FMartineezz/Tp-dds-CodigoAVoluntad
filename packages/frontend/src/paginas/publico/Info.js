@@ -247,8 +247,8 @@ export default function Info({ tema }) {
             respeto por la preferencia de movimiento reducido.
           </Text>
           <Text variant="prose">
-            Además, el botón de accesibilidad de la barra superior (y el menú «Mi cuenta», si ingresaste)
-            suma mejoras para no depender solo del color: texturas y cantidades en los
+            Además, estas opciones (también en el botón de accesibilidad de la barra superior, o
+            en «Mi cuenta» si ingresaste) suman mejoras para no depender solo del color: texturas y cantidades en los
             gráficos, íconos en los errores de los formularios y en los estados, y bordes
             distintivos en cada estado. También podés reducir las animaciones o agrandar el
             texto. Podés prenderlas todas juntas o una por una.

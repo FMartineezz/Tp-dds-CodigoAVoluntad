@@ -1,13 +1,14 @@
 /* eslint-disable react/react-in-jsx-scope */
 /**
- * Botón de accesibilidad del Navbar con su menú de mejoras.
+ * Botón de accesibilidad del Navbar con su menú de mejoras. Solo sin sesión: con sesión
+ * se llega a las mismas opciones desde «Mi cuenta» → /accesibilidad.
  *
  * USO: <ToggleAccesibilidad />
  * Cómo se comporta:
  *   · Primer clic (nada activado): prende todas las mejoras y abre el menú.
  *   · Clics siguientes: abren y cierran el menú, sin tocar lo elegido.
  *   · Escape o clic afuera cierran el menú; Escape devuelve el foco al botón.
- * Para apagar todo: «Deseleccionar todas» dentro del menú (o en el menú «Mi cuenta»).
+ * Para apagar todo: «Deseleccionar todas» dentro del menú (o en la pantalla /accesibilidad).
  */
 import { useId, useRef } from 'react';
 import { useAccesibilidad } from '../../contexto';

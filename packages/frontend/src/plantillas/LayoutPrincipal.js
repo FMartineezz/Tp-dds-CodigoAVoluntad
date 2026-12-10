@@ -13,7 +13,6 @@ export function LayoutPrincipal() {
   const { pathname } = useLocation();
   const [noLeidos, setNoLeidos] = useState(0);
   const menu = MENUS[rol];
-  console.log(menu)
 
   // Cada pantalla nueva arranca arriba de todo. Si no, al tocar un enlace del pie la
   // pantalla siguiente aparece scrolleada hasta abajo y parece vacía.
@@ -52,7 +51,8 @@ export function LayoutPrincipal() {
         logo={<Logo as={Link} to="/" />}
         actions={
           <>
-            <ToggleAccesibilidad />
+            {/* Con sesión, las opciones de accesibilidad están en «Mi cuenta» */}
+            {!rol && <ToggleAccesibilidad />}
             {rol ? (
               <>
                 {/* El admin no tiene notificaciones: sin campana */}
