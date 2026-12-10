@@ -4,6 +4,8 @@ import {
   armarEscenario,
   crearColectivo,
   crearProyecto,
+  cuentaDeColaboradora,
+  cuentaDeColectivo,
   idInexistente,
 } from "../utils/escenarios.js";
 import { mensajeService, mailTransporter } from "../../src/container.js";
@@ -13,11 +15,21 @@ import { MensajeModel } from "../../src/schemas/mensajeSchema.js";
 
 usarBaseDeDatos();
 
+// El emisor sale de la cuenta autenticada: el colectivo del escenario o su colaboradora
+const comoColectivo = (e) => cuentaDeColectivo({ id: e.colectivoId });
+const comoPersona = (e) => cuentaDeColaboradora({ id: e.personaId });
+
 const enviarDesdeColectivo = (e, texto = "Hola, ¿te interesa colaborar?") =>
-  mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, Emisor.COLECTIVO, texto);
+  mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, texto, comoColectivo(e));
 
 const enviarDesdePersona = (e, texto = "¡Sí, me interesa!") =>
-  mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, Emisor.PERSONA, texto);
+  mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, texto, comoPersona(e));
+
+const marcarLeidosComoPersona = (e) =>
+  mensajeService.marcarComoLeidos(e.colectivoId, e.personaId, e.proyectoId, true, comoPersona(e));
+
+const marcarLeidosComoColectivo = (e) =>
+  mensajeService.marcarComoLeidos(e.colectivoId, e.personaId, e.proyectoId, true, comoColectivo(e));
 
 describe("MensajeService", () => {
   describe("envío desde el colectivo", () => {
@@ -48,13 +60,7 @@ describe("MensajeService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        mensajeService.enviarMensaje(
-          e.colectivoId,
-          e.personaId,
-          proyectoAjeno.id,
-          Emisor.COLECTIVO,
-          "Hola",
-        ),
+        enviarDesdeColectivo({ ...e, proyectoId: proyectoAjeno.id }, "Hola"),
         ErrorCatalog.MENSAJE_COLECTIVO_NO_COINCIDE_CON_PROYECTO,
         403,
       );
@@ -146,8 +152,14 @@ describe("MensajeService", () => {
       await enviarDesdeColectivo(otro, "De otra conversación");
 
       // Ejecución
-      const deLaColaboradora = await mensajeService.verMensajesColaboradora(e.personaId);
-      const delColectivo = await mensajeService.verMensajesColectivo(e.colectivoId);
+      const deLaColaboradora = await mensajeService.verMensajesColaboradora(
+        e.personaId,
+        comoPersona(e),
+      );
+      const delColectivo = await mensajeService.verMensajesColectivo(
+        e.colectivoId,
+        comoColectivo(e),
+      );
 
       // Validación
       expect(deLaColaboradora.map((m) => m.texto)).toEqual(["Primero", "Segundo"]);
@@ -160,19 +172,28 @@ describe("MensajeService", () => {
       const e = await armarEscenario({ contactos: [{ tipo: "email", valor: "ana@mail.test" }] });
       await enviarDesdeColectivo(e);
 
-      const mensajes = await mensajeService.verMensajesColectivo(e.colectivoId);
+      const mensajes = await mensajeService.verMensajesColectivo(e.colectivoId, comoColectivo(e));
 
       expect(mensajes[0].personaColaboradora.contactos).toBeUndefined();
     });
 
     test("fallan con 404 si la colaboradora o el colectivo no existen", async () => {
+      const personaInexistente = idInexistente();
+      const colectivoInexistente = idInexistente();
+
       await esperarAppError(
-        mensajeService.verMensajesColaboradora(idInexistente()),
+        mensajeService.verMensajesColaboradora(personaInexistente, {
+          tipo: "col",
+          id: personaInexistente,
+        }),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );
       await esperarAppError(
-        mensajeService.verMensajesColectivo(idInexistente()),
+        mensajeService.verMensajesColectivo(colectivoInexistente, {
+          tipo: "org",
+          id: colectivoInexistente,
+        }),
         ErrorCatalog.COLECTIVO_NO_ENCONTRADO,
         404,
       );
@@ -188,13 +209,7 @@ describe("MensajeService", () => {
       await enviarDesdePersona(e, "Respuesta");
 
       // Ejecución
-      const resultado = await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
-        Emisor.PERSONA,
-        true,
-      );
+      const resultado = await marcarLeidosComoPersona(e);
 
       // Validación
       expect(resultado).toEqual({ actualizados: 2 });
@@ -207,13 +222,7 @@ describe("MensajeService", () => {
       await enviarDesdeColectivo(e);
       await enviarDesdePersona(e);
 
-      const resultado = await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
-        Emisor.COLECTIVO,
-        true,
-      );
+      const resultado = await marcarLeidosComoColectivo(e);
 
       expect(resultado).toEqual({ actualizados: 1 });
       expect(await MensajeModel.countDocuments({ emisor: Emisor.PERSONA, leido: true })).toBe(1);
@@ -222,21 +231,9 @@ describe("MensajeService", () => {
     test("volver a marcar no actualiza nada", async () => {
       const e = await armarEscenario();
       await enviarDesdeColectivo(e);
-      await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
-        Emisor.PERSONA,
-        true,
-      );
+      await marcarLeidosComoPersona(e);
 
-      const resultado = await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
-        Emisor.PERSONA,
-        true,
-      );
+      const resultado = await marcarLeidosComoPersona(e);
 
       expect(resultado).toEqual({ actualizados: 0 });
     });
@@ -245,27 +242,52 @@ describe("MensajeService", () => {
       const e = await armarEscenario();
 
       await esperarAppError(
-        mensajeService.marcarComoLeidos(
-          idInexistente(),
-          e.personaId,
-          e.proyectoId,
-          "persona",
-          true,
-        ),
+        marcarLeidosComoPersona({ ...e, colectivoId: idInexistente() }),
         ErrorCatalog.COLECTIVO_NO_ENCONTRADO,
         404,
       );
       await esperarAppError(
-        mensajeService.marcarComoLeidos(
-          e.colectivoId,
-          idInexistente(),
-          e.proyectoId,
-          "persona",
-          true,
-        ),
+        marcarLeidosComoPersona({ ...e, personaId: idInexistente() }),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );
+    });
+  });
+
+  describe("permisos de la cuenta", () => {
+    test("un colectivo no puede escribir en nombre de otro", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const otroColectivo = await crearColectivo();
+
+      // Ejecución y Validación
+      await expect(
+        mensajeService.enviarMensaje(
+          e.colectivoId,
+          e.personaId,
+          e.proyectoId,
+          "Hola",
+          cuentaDeColectivo(otroColectivo),
+        ),
+      ).rejects.toMatchObject({ statusCode: 403 });
+      expect(await MensajeModel.countDocuments()).toBe(0);
+    });
+
+    test("una colaboradora no puede ver los mensajes de otra", async () => {
+      const e = await armarEscenario();
+      const otro = await armarEscenario();
+
+      await expect(
+        mensajeService.verMensajesColaboradora(e.personaId, comoPersona(otro)),
+      ).rejects.toMatchObject({ statusCode: 403 });
+    });
+
+    test("sin cuenta autenticada no se puede enviar", async () => {
+      const e = await armarEscenario();
+
+      await expect(
+        mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, "Hola"),
+      ).rejects.toMatchObject({ statusCode: 403 });
     });
   });
 

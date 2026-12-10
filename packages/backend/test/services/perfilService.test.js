@@ -10,6 +10,7 @@ import {
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { Perfil } from "../../src/models/perfil.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -20,6 +21,8 @@ let frontend;
 let testing;
 let proyecto;
 let perfil;
+// La cuenta del colectivo dueño del proyecto
+let cuenta;
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
@@ -28,7 +31,13 @@ beforeEach(async () => {
   backend = await habilidadService.obtenerHabilidadPorCodigo("backend");
   frontend = await habilidadService.obtenerHabilidadPorCodigo("frontend");
   testing = await habilidadService.obtenerHabilidadPorCodigo("testing");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  const colectivo = await colectivoService.crearColectivo(
+    "Huerta Comunitaria",
+    "Huerta del barrio",
+    "caba",
+    "ong",
+  );
+  cuenta = cuentaDeColectivo(colectivo);
 
   const creado = await proyectoService.crearProyecto(
     "Huerta digital",
@@ -46,6 +55,10 @@ beforeEach(async () => {
     ],
     "Huerta Comunitaria",
     "https://huerta.org",
+    undefined,
+    undefined,
+    undefined,
+    cuenta,
   );
   proyecto = await proyectoService.obtenerProyectoPorId(creado._id);
   perfil = proyecto.perfiles[0];
@@ -135,6 +148,7 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
       "total",
       "contratacion_eventual",
       1,
+      cuenta,
     );
 
     // Validación
@@ -155,18 +169,36 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
   test("agregarPerfil falla si alguna habilidad no existe y no modifica el proyecto", async () => {
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.agregarPerfil(proyecto._id, "X", ["cobol"], [], 5, "total", "gratuita"),
+      proyectoService.agregarPerfil(
+        proyecto._id,
+        "X",
+        ["cobol"],
+        [],
+        5,
+        "total",
+        "gratuita",
+        undefined,
+        cuenta,
+      ),
       ErrorCatalog.HABILIDADES_INEXISTENTES_GENERICO,
       400,
     );
     expect(await proyectoService.obtenerPerfiles(proyecto._id)).toHaveLength(1);
   });
 
-  // BUG: agregarPerfil no verifica que el proyecto exista: el repositorio devuelve null y el
-  // service lo retorna como si hubiera creado el perfil (por HTTP, un 201 con body null).
-  test.failing("agregarPerfil falla con 404 si el proyecto no existe", async () => {
+  test("agregarPerfil falla con 404 si el proyecto no existe", async () => {
     await esperarAppError(
-      proyectoService.agregarPerfil(nuevoId(), "X", ["backend"], [], 5, "total", "gratuita"),
+      proyectoService.agregarPerfil(
+        nuevoId(),
+        "X",
+        ["backend"],
+        [],
+        5,
+        "total",
+        "gratuita",
+        undefined,
+        cuenta,
+      ),
       ErrorCatalog.PROYECTO_NO_ENCONTRADO,
       404,
     );
@@ -203,10 +235,15 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
 
   test("editar un perfil sin tocar habilidades no las borra", async () => {
     // Ejecución
-    const editado = await proyectoService.actualizarPerfil(proyecto._id, perfil._id, {
-      descripcion: "Backend senior",
-      horas: 15,
-    });
+    const editado = await proyectoService.actualizarPerfil(
+      proyecto._id,
+      perfil._id,
+      {
+        descripcion: "Backend senior",
+        horas: 15,
+      },
+      cuenta,
+    );
 
     // Validación
     expect(editado).toMatchObject({ descripcion: "Backend senior", horas: 15 });
@@ -217,9 +254,14 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
 
   test("editar solo las opcionales mantiene las requeridas", async () => {
     // Ejecución
-    await proyectoService.actualizarPerfil(proyecto._id, perfil._id, {
-      habilidadesOpcionales: ["testing"],
-    });
+    await proyectoService.actualizarPerfil(
+      proyecto._id,
+      perfil._id,
+      {
+        habilidadesOpcionales: ["testing"],
+      },
+      cuenta,
+    );
 
     // Validación
     const guardado = await proyectoService.obtenerPerfilPorId(proyecto._id, perfil._id);
@@ -229,9 +271,14 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
 
   test("editar las requeridas las reemplaza", async () => {
     // Ejecución
-    await proyectoService.actualizarPerfil(proyecto._id, perfil._id, {
-      habilidadesRequeridas: ["testing", "frontend"],
-    });
+    await proyectoService.actualizarPerfil(
+      proyecto._id,
+      perfil._id,
+      {
+        habilidadesRequeridas: ["testing", "frontend"],
+      },
+      cuenta,
+    );
 
     // Validación
     const guardado = await proyectoService.obtenerPerfilPorId(proyecto._id, perfil._id);
@@ -244,10 +291,15 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
   test("editar con una habilidad inexistente falla y no cambia el perfil", async () => {
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.actualizarPerfil(proyecto._id, perfil._id, {
-        descripcion: "Otra",
-        habilidadesRequeridas: ["cobol"],
-      }),
+      proyectoService.actualizarPerfil(
+        proyecto._id,
+        perfil._id,
+        {
+          descripcion: "Otra",
+          habilidadesRequeridas: ["cobol"],
+        },
+        cuenta,
+      ),
       ErrorCatalog.HABILIDADES_INEXISTENTES_GENERICO,
       400,
     );
@@ -257,7 +309,7 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
 
   test("editar la cantidadMaxima del perfil la actualiza", async () => {
     // Ejecución
-    await proyectoService.actualizarPerfil(proyecto._id, perfil._id, { cantidadMaxima: 5 });
+    await proyectoService.actualizarPerfil(proyecto._id, perfil._id, { cantidadMaxima: 5 }, cuenta);
 
     // Validación
     const guardado = await proyectoService.obtenerPerfilPorId(proyecto._id, perfil._id);
@@ -266,7 +318,7 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
 
   test("editar falla si el perfil no existe", async () => {
     await esperarAppError(
-      proyectoService.actualizarPerfil(proyecto._id, nuevoId(), { descripcion: "X" }),
+      proyectoService.actualizarPerfil(proyecto._id, nuevoId(), { descripcion: "X" }, cuenta),
       ErrorCatalog.PERFIL_NO_ENCONTRADO,
       404,
     );
@@ -282,10 +334,12 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
       5,
       "total",
       "gratuita",
+      undefined,
+      cuenta,
     );
 
     // Ejecución
-    const eliminado = await proyectoService.eliminarPerfil(proyecto._id, perfil._id);
+    const eliminado = await proyectoService.eliminarPerfil(proyecto._id, perfil._id, cuenta);
 
     // Validación
     expect(String(eliminado._id)).toBe(String(perfil._id));
@@ -300,9 +354,24 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
 
   test("eliminarPerfil falla si el perfil no existe", async () => {
     await esperarAppError(
-      proyectoService.eliminarPerfil(proyecto._id, nuevoId()),
+      proyectoService.eliminarPerfil(proyecto._id, nuevoId(), cuenta),
       ErrorCatalog.PERFIL_NO_ENCONTRADO,
       404,
     );
+  });
+
+  test("otro colectivo no puede editar ni eliminar los perfiles del proyecto", async () => {
+    // Preparación
+    const otroColectivo = await colectivoService.crearColectivo("Otro", "Otro", "caba", "ong");
+    const cuentaAjena = cuentaDeColectivo(otroColectivo);
+
+    // Ejecución y Validación
+    await expect(
+      proyectoService.actualizarPerfil(proyecto._id, perfil._id, { horas: 1 }, cuentaAjena),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    await expect(
+      proyectoService.eliminarPerfil(proyecto._id, perfil._id, cuentaAjena),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    expect(await proyectoService.obtenerPerfiles(proyecto._id)).toHaveLength(1);
   });
 });

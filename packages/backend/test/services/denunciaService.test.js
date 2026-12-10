@@ -3,6 +3,7 @@ import { esperarAppError } from "../utils/esperarAppError.js";
 import {
   armarEscenario,
   crearColaboracion,
+  cuentaDeColaboradora,
   idInexistente,
   sembrarDenuncia,
 } from "../utils/escenarios.js";
@@ -40,7 +41,10 @@ describe("DenunciaService", () => {
     test("una colaboración dada de baja también acredita participación", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
-      await colaboracionService.desactivarColaboracion(colaboracionId);
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(e.persona),
+      );
 
       const denuncia = await denunciaService.crearDenuncia(colaboracionId, { descripcion: "X" });
 

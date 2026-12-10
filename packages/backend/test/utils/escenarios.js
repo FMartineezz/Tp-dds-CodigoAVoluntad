@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
 import {
   habilidadService,
   colectivoService,
@@ -18,12 +19,34 @@ const unico = (prefijo) => `${prefijo} ${++contador}`;
 
 export const idInexistente = () => new mongoose.Types.ObjectId().toString();
 
+/**
+ * La cuenta autenticada de un colectivo, como la arma el middleware cargarCuenta.
+ * @param {{ id: string }} colectivo
+ */
+export const cuentaDeColectivo = (colectivo) => ({ tipo: "org", id: colectivo.id });
+
+/**
+ * La cuenta autenticada de una colaboradora, como la arma el middleware cargarCuenta.
+ * @param {{ id: string }} persona
+ */
+export const cuentaDeColaboradora = (persona) => ({ tipo: "col", id: persona.id });
+
+/** La cuenta del equipo administrativo (no tiene id propio). */
+export const cuentaAdmin = { tipo: "adm", id: null };
+
 export async function crearHabilidad(titulo = unico("Habilidad")) {
   return await habilidadService.crearHabilidad(titulo, `Descripción de ${titulo}`);
 }
 
+// Cada cuenta tiene su keycloackId, así los tests de integración pueden pedir un token a su nombre
 export async function crearColectivo(nombre = unico("Colectivo")) {
-  return await colectivoService.crearColectivo(nombre, "Un colectivo de prueba", "caba", "ong");
+  return await colectivoService.crearColectivo(
+    nombre,
+    "Un colectivo de prueba",
+    "caba",
+    "ong",
+    randomUUID(),
+  );
 }
 
 export async function crearColaboradora({
@@ -43,6 +66,7 @@ export async function crearColaboradora({
     "Hola, quiero colaborar",
     contactos,
     bloquearMensajeInterno,
+    randomUUID(),
   );
 }
 
@@ -72,6 +96,8 @@ export async function crearProyecto({
     "https://sistema.test",
     fechaCierre,
     fechaLimiteBusqueda,
+    undefined,
+    cuentaDeColectivo(colectivo),
   );
 }
 
@@ -119,8 +145,14 @@ export async function crearColaboracion(
     escenario.perfilId,
     persona.id,
     anonima,
+    cuentaDeColaboradora(persona),
   );
-  await postulacionService.actualizarEstado(postulacion.id, EstadoPostulacion.ACEPTADA);
+  await postulacionService.actualizarEstado(
+    postulacion.id,
+    EstadoPostulacion.ACEPTADA,
+    escenario.colectivoId,
+    cuentaDeColectivo({ id: escenario.colectivoId }),
+  );
 
   const colaboracion = await ColaboracionModel.findOne({
     personaColaboradora: persona.id,

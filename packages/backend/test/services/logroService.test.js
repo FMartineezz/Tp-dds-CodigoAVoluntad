@@ -9,6 +9,7 @@ import {
 } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -22,7 +23,12 @@ let proyectoId;
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  const colectivo = await colectivoService.crearColectivo(
+    "Huerta Comunitaria",
+    "Huerta del barrio",
+    "caba",
+    "ong",
+  );
   const proyecto = await proyectoService.crearProyecto(
     "Huerta digital",
     "Sistema para organizar la huerta",
@@ -38,6 +44,10 @@ beforeEach(async () => {
     ],
     "Huerta Comunitaria",
     "https://huerta.org",
+    undefined,
+    undefined,
+    undefined,
+    cuentaDeColectivo(colectivo),
   );
   proyectoId = String(proyecto._id);
 });

@@ -14,6 +14,7 @@ import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { EstadoPostulacion } from "../../src/models/postulacion.js";
 import { PostulacionModel } from "../../src/schemas/postulacionSchema.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { cuentaDeColaboradora, cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -38,6 +39,7 @@ async function esperarEstado(postulacionId, estado) {
 }
 
 let personas;
+let colectivo;
 
 async function crearProyecto(titulo, { fechaCierre, fechaLimiteBusqueda } = {}) {
   const creado = await proyectoService.crearProyecto(
@@ -57,18 +59,41 @@ async function crearProyecto(titulo, { fechaCierre, fechaLimiteBusqueda } = {}) 
     "https://huerta.org",
     fechaCierre,
     fechaLimiteBusqueda,
+    undefined,
+    cuentaDeColectivo(colectivo),
   );
   const proyecto = await proyectoService.obtenerProyectoPorId(creado._id);
   return { proyectoId: String(proyecto._id), perfilId: String(proyecto.perfiles[0]._id) };
 }
 
 function postular({ proyectoId, perfilId }, persona) {
-  return postulacionService.crearPostulacion(proyectoId, perfilId, String(persona.id));
+  return postulacionService.crearPostulacion(
+    proyectoId,
+    perfilId,
+    String(persona.id),
+    false,
+    cuentaDeColaboradora(persona),
+  );
+}
+
+/** Resuelve la postulación como lo haría el colectivo dueño del proyecto. */
+function resolver(postulacionId, estado) {
+  return postulacionService.actualizarEstado(
+    postulacionId,
+    estado,
+    colectivo.id,
+    cuentaDeColectivo(colectivo),
+  );
 }
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  colectivo = await colectivoService.crearColectivo(
+    "Huerta Comunitaria",
+    "Huerta del barrio",
+    "caba",
+    "ong",
+  );
   personas = [];
   for (const nombre of ["Ana", "Beto", "Caro"]) {
     personas.push(
@@ -93,7 +118,7 @@ describe("Cierre manual de proyectos", () => {
     const proyecto = await crearProyecto("Huerta digital");
     const pendiente = await postular(proyecto, personas[0]);
     const aceptada = await postular(proyecto, personas[1]);
-    await postulacionService.actualizarEstado(aceptada.id, EstadoPostulacion.ACEPTADA);
+    await resolver(aceptada.id, EstadoPostulacion.ACEPTADA);
 
     // Ejecución
     await proyectoService.finalizarProyecto(proyecto.proyectoId);
@@ -127,7 +152,11 @@ describe("Cierre manual de proyectos", () => {
     const pendiente = await postular(proyecto, personas[0]);
 
     // Ejecución
-    await proyectoService.actualizarProyecto(proyecto.proyectoId, { finalizado: true });
+    await proyectoService.actualizarProyecto(
+      proyecto.proyectoId,
+      { finalizado: true },
+      cuentaDeColectivo(colectivo),
+    );
 
     // Validación
     await esperarEstado(pendiente.id, EstadoPostulacion.RECHAZADA);
@@ -174,7 +203,7 @@ describe("Cierre manual de proyectos", () => {
 
     // Ejecución + Validación
     await esperarAppError(
-      postulacionService.actualizarEstado(pendiente.id, EstadoPostulacion.ACEPTADA),
+      resolver(pendiente.id, EstadoPostulacion.ACEPTADA),
       ErrorCatalog.POSTULACION_YA_RESUELTA,
       409,
     );
@@ -218,10 +247,14 @@ describe("Cierre automático de proyectos (job de cierre)", () => {
     });
     const pendiente = await postular(proyecto, personas[0]);
     const aceptada = await postular(proyecto, personas[1]);
-    await postulacionService.actualizarEstado(aceptada.id, EstadoPostulacion.ACEPTADA);
-    await proyectoService.actualizarProyecto(proyecto.proyectoId, {
-      fechaCierre: new Date(Date.now() - 1000),
-    });
+    await resolver(aceptada.id, EstadoPostulacion.ACEPTADA);
+    await proyectoService.actualizarProyecto(
+      proyecto.proyectoId,
+      {
+        fechaCierre: new Date(Date.now() - 1000),
+      },
+      cuentaDeColectivo(colectivo),
+    );
 
     // Ejecución
     await ejecutarCierreAutomatico();
@@ -266,7 +299,7 @@ describe("Cierre automático de proyectos (job de cierre)", () => {
       fechaCierre: new Date(Date.now() + UNA_HORA),
     });
     const aceptada = await postular(proyecto, personas[0]);
-    await postulacionService.actualizarEstado(aceptada.id, EstadoPostulacion.ACEPTADA);
+    await resolver(aceptada.id, EstadoPostulacion.ACEPTADA);
     await proyectoService.finalizarProyecto(proyecto.proyectoId);
 
     // Ejecución

@@ -1,6 +1,11 @@
 import { usarBaseDeDatos } from "../utils/db.js";
 import { esperarAppError } from "../utils/esperarAppError.js";
-import { armarEscenario, crearColaboracion, idInexistente } from "../utils/escenarios.js";
+import {
+  armarEscenario,
+  crearColaboracion,
+  cuentaDeColaboradora,
+  idInexistente,
+} from "../utils/escenarios.js";
 import { valoracionService, colaboracionService, proyectoService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { TipoEvaluador } from "../../src/models/valoracion.js";
@@ -12,7 +17,7 @@ usarBaseDeDatos();
 async function colaboracionDadaDeBaja(opciones) {
   const e = await armarEscenario();
   const { colaboracionId } = await crearColaboracion(e, opciones);
-  await colaboracionService.desactivarColaboracion(colaboracionId);
+  await colaboracionService.desactivarColaboracion(colaboracionId, cuentaDeColaboradora(e.persona));
   return { e, colaboracionId };
 }
 

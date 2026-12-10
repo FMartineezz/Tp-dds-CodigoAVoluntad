@@ -147,16 +147,19 @@ export class ColaboracionService {
       const colectivoId = proyecto.colectivo?._id ?? proyecto.colectivo;
       if (String(cuenta.id) === String(colectivoId)) return;
     }
+
+    throw new AppError("Acceso denegado: no participás de esta colaboración", 403);
   }
 
   async desactivarColaboracion(id, cuenta) {
-    const colaboracion = await this.colaboracionRepository.obtenerPorId(id);
-
-    await this.exigirParticipacion(colaboracion, cuenta);
+    // Completa: en las anónimas obtenerPorId oculta a la persona y no se podría validar que sea ella
+    const colaboracion = await this.colaboracionRepository.obtenerPorIdCompleto(id);
 
     if (!colaboracion) {
       throw new AppError(ErrorCatalog.COLABORACION_NO_ENCONTRADA, 404, id);
     }
+
+    await this.exigirParticipacion(colaboracion, cuenta);
 
     if (!colaboracion.activo) {
       throw new AppError(ErrorCatalog.COLABORACION_YA_DADA_DE_BAJA, 409, id);
