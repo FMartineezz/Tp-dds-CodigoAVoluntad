@@ -29,14 +29,14 @@ export function textoDeTiempo(perfil) {
 
 // Estado que entiende StatusBadge: 'abierto' si todavía busca gente, 'cerrado' si no.
 // Busca gente si no terminó, no se cerró la búsqueda a mano y no venció la fecha límite.
-export function estadoDelProyecto(p) {
-  const vencida = p.fechaLimiteBusqueda && new Date(p.fechaLimiteBusqueda) < new Date();
-  return p.finalizado || p.busquedaCerrada || vencida ? 'cerrado' : 'abierto';
+export function estadoDelProyecto(proyecto) {
+  const vencida = proyecto.fechaLimiteBusqueda && new Date(proyecto.fechaLimiteBusqueda) < new Date();
+  return proyecto.finalizado || proyecto.busquedaCerrada || vencida ? 'cerrado' : 'abierto';
 }
 
 // Avance = suma de los porcentajes de los logros (hitos) cumplidos.
-export function avanceDelProyecto(p) {
-  return Math.min(100, (p.logros ?? []).reduce((total, logro) => total + (logro.porcentaje ?? 0), 0));
+export function avanceDelProyecto(proyecto) {
+  return Math.min(100, (proyecto.logros ?? []).reduce((total, logro) => total + (logro.porcentaje ?? 0), 0));
 }
 
 // Lista sin repetidos (para juntar habilidades y modalidades de todos los perfiles).
@@ -45,27 +45,27 @@ const sinRepetidos = (lista) => [...new Set(lista)];
 // ADAPTADOR: proyecto del backend → proyecto como lo esperan los componentes.
 // `nombres` es el Map id → título de habilidades (nombresDeHabilidades()).
 // `colectivo` puede venir como id (texto) o como objeto { _id, nombre } si el backend lo trae.
-export function aProyectoDeLaVista(p, nombres) {
-  const perfiles = p.perfiles ?? [];
-  const colectivo = p.colectivo && typeof p.colectivo === 'object' ? p.colectivo : null;
+export function aProyectoDeLaVista(proyecto, nombres) {
+  const perfiles = proyecto.perfiles ?? [];
+  const colectivo = proyecto.colectivo && typeof proyecto.colectivo === 'object' ? proyecto.colectivo : null;
   return {
-    id: p._id,
-    titulo: p.titulo,
-    descripcion: p.descripcion,
+    id: proyecto._id,
+    titulo: proyecto.titulo,
+    descripcion: proyecto.descripcion,
     colectivo: colectivo?.nombre ?? '',
-    colectivoId: colectivo?._id ?? p.colectivo,
-    estado: estadoDelProyecto(p),
-    finalizado: Boolean(p.finalizado),
-    busquedaCerrada: Boolean(p.busquedaCerrada),
+    colectivoId: colectivo?._id ?? proyecto.colectivo,
+    estado: estadoDelProyecto(proyecto),
+    finalizado: Boolean(proyecto.finalizado),
+    busquedaCerrada: Boolean(proyecto.busquedaCerrada),
     habilidades: sinRepetidos(perfiles.flatMap((perfil) => titulos(perfil.habilidadesRequeridas, nombres))),
     tiempo: perfiles.length ? textoDeTiempo(perfiles[0]) : 'A convenir',
     modalidad: sinRepetidos(perfiles.map((perfil) => MODALIDADES[perfil.modalidadDeColaboracion]).filter(Boolean)),
-    avance: avanceDelProyecto(p),
-    logros: p.logros ?? [],
-    urlSistema: p.urlSistema ?? null,
-    urlDonaciones: p.urlDonaciones ?? null,
-    fechaCierre: p.fechaCierre ?? null,
-    fechaLimiteBusqueda: p.fechaLimiteBusqueda ?? null,
+    avance: avanceDelProyecto(proyecto),
+    logros: proyecto.logros ?? [],
+    urlSistema: proyecto.urlSistema ?? null,
+    urlDonaciones: proyecto.urlDonaciones ?? null,
+    fechaCierre: proyecto.fechaCierre ?? null,
+    fechaLimiteBusqueda: proyecto.fechaLimiteBusqueda ?? null,
     // Los perfiles quedan como vienen del backend, con las habilidades ya traducidas a títulos.
     perfiles: perfiles.map((perfil) => ({
       ...perfil,
@@ -86,7 +86,7 @@ export async function obtenerProyectos({ pagina = 1, limite = 20, ...filtros } =
     api.get('/proyectos', { params: sinVacios({ pagina, limite, ...filtros }) }),
     nombresDeHabilidades(),
   ]);
-  return { ...data, resultados: data.resultados.map((p) => aProyectoDeLaVista(p, nombres)) };
+  return { ...data, resultados: data.resultados.map((proyecto) => aProyectoDeLaVista(proyecto, nombres)) };
 }
 
 // GET /proyectos/:id → un proyecto. Si no existe, Axios lanza un error con status 404.
@@ -106,8 +106,8 @@ export async function obtenerProyectosDeColectivo(colectivoId, { pagina = 1, lim
   ]);
   return {
     ...data,
-    resultados: data.resultados.map((p) => {
-      const proyecto = aProyectoDeLaVista(p, nombres);
+    resultados: data.resultados.map((proyectoDelBackend) => {
+      const proyecto = aProyectoDeLaVista(proyectoDelBackend, nombres);
       return { ...proyecto, colectivo: proyecto.colectivo || nombreColectivo };
     }),
   };
@@ -134,16 +134,16 @@ export async function obtenerOcupantesDelProyecto(proyectoId) {
   const { data } = await api.get(`/proyectos/${proyectoId}/colaboraciones`);
   const porPerfil = {};
   data
-    .filter((c) => c.activo)
-    .forEach((c) => {
-      const perfilId = String(c.perfil?._id ?? c.perfil);
-      const persona = c.personaColaboradora;
+    .filter((colaboracion) => colaboracion.activo)
+    .forEach((colaboracion) => {
+      const perfilId = String(colaboracion.perfil?._id ?? colaboracion.perfil);
+      const persona = colaboracion.personaColaboradora;
       // Si es anónima el backend manda personaColaboradora: null.
       const ocupante = {
-        colaboracionId: c._id,
+        colaboracionId: colaboracion._id,
         personaId: persona?._id ?? null,
-        nombre: c.anonima || !persona ? 'Contribución anónima' : persona.nombreFantasia,
-        anonima: Boolean(c.anonima || !persona),
+        nombre: colaboracion.anonima || !persona ? 'Contribución anónima' : persona.nombreFantasia,
+        anonima: Boolean(colaboracion.anonima || !persona),
       };
       porPerfil[perfilId] = [...(porPerfil[perfilId] ?? []), ocupante];
     });

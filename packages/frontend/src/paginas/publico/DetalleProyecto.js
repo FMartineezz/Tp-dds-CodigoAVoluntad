@@ -43,7 +43,7 @@ import { denunciarColaboracion, obtenerColaboracionesDePersona } from '../../api
 import { mensajeDeError } from '../../api/errores.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import { fotoDe } from '../../datos/fotos.js';
-import s from './Detalle.module.css';
+import estilos from './Detalle.module.css';
 
 // Código del backend cuando la persona no tiene ninguna habilidad que pide el perfil
 // (POSTULACION_HABILIDAD_REQUERIDA en el catálogo de errores).
@@ -132,8 +132,8 @@ export default function DetalleProyecto() {
   // Caso 1: todavía no llegó la respuesta → filas grises de relleno.
   if (cargando) {
     return (
-      <div className={`container ${s.page}`}>
-        <RowsSkeleton n={4} />
+      <div className={`container ${estilos.page}`}>
+        <RowsSkeleton cantidad={4} />
       </div>
     );
   }
@@ -148,7 +148,7 @@ export default function DetalleProyecto() {
   // Caso 3: cualquier otro error (backend apagado, error 500, sin internet…) → aviso.
   if (error) {
     return (
-      <div className={`container ${s.page}`}>
+      <div className={`container ${estilos.page}`}>
         <Alert kind="error" title="No pudimos cargar el proyecto">
           {mensajeDeError(error)}
         </Alert>
@@ -316,16 +316,16 @@ export default function DetalleProyecto() {
     const cerrado = perfilCompleto || !busquedaAbierta;
 
     const detalle = (
-      <dl className={s.datos}>
+      <dl className={estilos.datos}>
         <dt>Habilidades</dt>
         <dd>
-          <span className={s.tags}>
+          <span className={estilos.tags}>
             {perfil.requeridas.map((habilidad) => (
               <Tag key={habilidad} tone="sand">{habilidad}</Tag>
             ))}
           </span>
           {perfil.opcionales.length > 0 && (
-            <span className={s.nota}>Suman: {perfil.opcionales.join(', ')}</span>
+            <span className={estilos.nota}>Suman: {perfil.opcionales.join(', ')}</span>
           )}
         </dd>
         <dt>Tiempo</dt>
@@ -340,11 +340,11 @@ export default function DetalleProyecto() {
     // Cerrado: un <details> nativo (se abre y cierra solo, con teclado incluido).
     if (cerrado) {
       return (
-        <details key={perfil.id} className={s.perfil}>
-          <summary className={s.perfilCabecera}>
+        <details key={perfil.id} className={estilos.perfil}>
+          <summary className={estilos.perfilCabecera}>
             <Heading level={3} size="h3">{perfil.descripcion}</Heading>
-            <span className={s.perfilAccion}>{accion}</span>
-            <span className={s.flechita} aria-hidden="true">
+            <span className={estilos.perfilAccion}>{accion}</span>
+            <span className={estilos.flechita} aria-hidden="true">
               <Icon name="chevron-abajo" size={22} />
             </span>
           </summary>
@@ -354,11 +354,11 @@ export default function DetalleProyecto() {
     }
 
     return (
-      <article key={perfil.id} className={s.perfil}>
+      <article key={perfil.id} className={estilos.perfil}>
         {/* Arriba: el nombre del perfil (el backend usa la descripción) y su botón */}
-        <div className={s.perfilCabecera}>
+        <div className={estilos.perfilCabecera}>
           <Heading level={3} size="h3">{perfil.descripcion}</Heading>
-          <span className={s.perfilAccion}>{accion}</span>
+          <span className={estilos.perfilAccion}>{accion}</span>
         </div>
         {detalle}
       </article>
@@ -370,7 +370,7 @@ export default function DetalleProyecto() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${s.page}`}>
+    <div className={`container ${estilos.page}`}>
       <Crumbs items={[{ label: 'Proyectos', to: '/proyectos' }, { label: proyecto.titulo }]} />
 
       {/* BLOQUE: Avisos — verde si salió bien, rojo con el motivo del backend si no */}
@@ -390,17 +390,17 @@ export default function DetalleProyecto() {
 
       {/* BLOQUE: Cuerpo — dos columnas: a la izquierda qué es y dónde sumarse; a la
           derecha la ficha (fechas, enlaces, equipo y logros) */}
-      <div className={s.cuerpo}>
-        <div className={s.principal}>
+      <div className={estilos.cuerpo}>
+        <div className={estilos.principal}>
           {/* Cabecera: título con su estado, descripción, colectivo y avance */}
-          <header className={s.cabecera}>
-            <div className={s.row}>
+          <header className={estilos.cabecera}>
+            <div className={estilos.row}>
               <Heading level={1} size="h2">{proyecto.titulo}</Heading>
               <StatusBadge status={proyecto.estado} />
             </div>
             <Text variant="prose">{proyecto.descripcion}</Text>
-            <div className={s.row}>
-              <Link to={`/colectivos/${proyecto.colectivoId}`} className={s.colectivo}>
+            <div className={estilos.row}>
+              <Link to={`/colectivos/${proyecto.colectivoId}`} className={estilos.colectivo}>
                 <Avatar nombre={proyecto.colectivo} size={32} square foto={proyecto.colectivoFoto || fotoDe(proyecto.colectivoId)} />
                 {proyecto.colectivo}
               </Link>
@@ -416,33 +416,33 @@ export default function DetalleProyecto() {
               )}
             </div>
             {/* Avance: suma de los logros cumplidos */}
-            <div className={s.avance}>
+            <div className={estilos.avance}>
               <span>Avance</span>
               <Progress value={proyecto.avance} />
               <b>{proyecto.avance} %</b>
             </div>
           </header>
 
-          <section className={s.perfiles} aria-labelledby="h-perfiles">
+          <section className={estilos.perfiles} aria-labelledby="h-perfiles">
             <Heading level={2} size="h3" id="h-perfiles">Perfiles buscados</Heading>
             {proyecto.perfiles.map(tarjetaDePerfil)}
           </section>
         </div>
 
-        <aside ref={fichaRef} className={s.ficha} aria-label="Ficha del proyecto">
+        <aside ref={fichaRef} className={estilos.ficha} aria-label="Ficha del proyecto">
           {/* Creado: fecha grande y, abajo, en qué anda la búsqueda */}
           <section aria-labelledby="h-creado">
-            <div className={s.fichaFila}>
+            <div className={estilos.fichaFila}>
               <Heading level={2} size="h4" id="h-creado">Creado</Heading>
-              <b className={s.fechaGrande}>{fechaCorta(fechaDeCreacion(proyecto.id))}</b>
+              <b className={estilos.fechaGrande}>{fechaCorta(fechaDeCreacion(proyecto.id))}</b>
             </div>
-            <div className={s.fichaFila}>
+            <div className={estilos.fichaFila}>
               <span>{estadoDeLaFicha.texto}</span>
               {estadoDeLaFicha.fecha && <span>{fechaCorta(estadoDeLaFicha.fecha)}</span>}
             </div>
             {/* Cierre automático: solo si el colectivo lo cargó y todavía no terminó */}
             {proyecto.fechaCierre && !proyecto.finalizado && (
-              <div className={s.fichaFila}>
+              <div className={estilos.fichaFila}>
                 <span>Cierra solo el</span>
                 <span>{fechaCorta(proyecto.fechaCierre)}</span>
               </div>
@@ -473,7 +473,7 @@ export default function DetalleProyecto() {
               <Text variant="small">Todavía nadie se sumó.</Text>
             )}
             {equipo.length > 0 && (
-              <ul className={s.integrantes}>
+              <ul className={estilos.integrantes}>
                 {equipo.map((integrante) => (
                   <li key={integrante.colaboracionId}>{integrante.nombre}</li>
                 ))}
@@ -488,10 +488,10 @@ export default function DetalleProyecto() {
             {proyecto.logros.length === 0 ? (
               <Text variant="small">Todavía no se cargó ningún logro.</Text>
             ) : (
-              <ul className={s.hitos}>
+              <ul className={estilos.hitos}>
                 {proyecto.logros.map((logro) => (
                   <li key={logro._id}>
-                    <span className={s.check}>
+                    <span className={estilos.check}>
                       <Icon name="check" size={10} />
                     </span>
                     <span>
@@ -525,7 +525,7 @@ export default function DetalleProyecto() {
       />
       <DenunciaDialog
         open={denunciaAbierta}
-        a={proyecto.colectivo}
+        nombre={proyecto.colectivo}
         onCancel={alCancelarDenuncia}
         onConfirm={alConfirmarDenuncia}
       />

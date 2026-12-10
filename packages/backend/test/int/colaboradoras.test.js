@@ -49,7 +49,10 @@ describe("Colaboradoras (HTTP)", () => {
         bloquearMensajeInterno: false,
         redesSociales: [{ tipo: "github", url: "https://github.com/ada" }],
       });
-      expect(respuesta.body.habilidades.map((h) => h.codigo)).toEqual(["node", "react"]);
+      expect(respuesta.body.habilidades.map((habilidad) => habilidad.codigo)).toEqual([
+        "node",
+        "react",
+      ]);
     });
 
     test.each([
@@ -153,10 +156,9 @@ describe("Colaboradoras (HTTP)", () => {
 
       // Validación
       expect(respuesta.status).toBe(200);
-      expect(respuesta.body.resultados.map((c) => c.nombreFantasia).sort()).toEqual([
-        "ada",
-        "grace",
-      ]);
+      expect(
+        respuesta.body.resultados.map((colaboradora) => colaboradora.nombreFantasia).sort(),
+      ).toEqual(["ada", "grace"]);
       respuesta.body.resultados.forEach((colaboradora) => {
         expect(colaboradora).not.toHaveProperty("contactos");
         expect(colaboradora).not.toHaveProperty("activo");
@@ -201,7 +203,9 @@ describe("Colaboradoras (HTTP)", () => {
     test("edita los campos enviados y resuelve habilidades por código", async () => {
       // Preparación
       const creada = await crearColaboradora();
-      const react = (await request(app).get("/habilidades")).body.find((h) => h.codigo === "react");
+      const react = (await request(app).get("/habilidades")).body.find(
+        (habilidad) => habilidad.codigo === "react",
+      );
 
       // Ejecución
       const respuesta = await request(app)

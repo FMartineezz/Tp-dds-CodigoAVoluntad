@@ -33,7 +33,7 @@ import { useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
 import { obtenerPostulaciones } from '../../api/colaboradora.js';
 import { mensajeDeError } from '../../api/errores.js';
-import s from './Colaboradora.module.css';
+import estilos from './Colaboradora.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Pestañas que dibuja <Tabs>: `id` es el valor que se guarda en pestanaActiva
@@ -99,22 +99,22 @@ export default function PostulacionesCol() {
     );
   } else {
     contenidoDeLaPestana = (
-      <div className={s.filas} role="table" aria-label="Postulaciones">
+      <div className={estilos.filas} role="table" aria-label="Postulaciones">
         {/* Fila de encabezado; la última celda vacía deja el lugar de la columna de acciones */}
-        <div className={`${s.fila} ${s.encabezado}`} role="row">
-          <div className={s.celdas}>
+        <div className={`${estilos.fila} ${estilos.encabezado}`} role="row">
+          <div className={estilos.celdas}>
             <div role="columnheader">Proyecto</div>
             <div role="columnheader">Perfil</div>
             <div role="columnheader">Estado</div>
           </div>
-          <div className={s.acciones} aria-hidden="true" />
+          <div className={estilos.acciones} aria-hidden="true" />
         </div>
 
         {/* Una fila por postulación */}
         {postulacionesVisibles.map((postulacion) => (
-          <div key={postulacion.id} className={s.fila} role="row">
-            <div className={s.celdas}>
-              <div className={s.destacada} role="cell">{postulacion.proyecto}</div>
+          <div key={postulacion.id} className={estilos.fila} role="row">
+            <div className={estilos.celdas}>
+              <div className={estilos.destacada} role="cell">{postulacion.proyecto}</div>
               <div role="cell" data-l="Perfil">
                 {postulacion.perfil}
                 {/* Si se postuló en forma anónima, se marca con una etiqueta */}
@@ -123,7 +123,7 @@ export default function PostulacionesCol() {
               <div role="cell" data-l="Estado"><StatusBadge status={postulacion.estado} /></div>
             </div>
             {/* Acciones fuera de la tabla: solo las aceptadas tienen una (ir a Mis proyectos) */}
-            <div className={s.acciones}>
+            <div className={estilos.acciones}>
               {postulacion.estado === 'aceptada' && (
                 <Button as={Link} to="/panel/proyectos" variant="secondary">
                   Ver en Mis proyectos

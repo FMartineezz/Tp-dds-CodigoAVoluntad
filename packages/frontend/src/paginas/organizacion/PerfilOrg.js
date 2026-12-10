@@ -37,7 +37,7 @@ import {
   actualizarColectivo,
   obtenerMiColectivo,
 } from '../../api/organizacion.js';
-import s from './Organizacion.module.css';
+import estilos from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 import { fotoDe } from '../../datos/fotos.js';
 
@@ -50,7 +50,7 @@ export default function PerfilOrg() {
   if (cargando) {
     return (
       <div className={`container ${sh.page}`}>
-        <RowsSkeleton n={5} />
+        <RowsSkeleton cantidad={5} />
       </div>
     );
   }
@@ -70,7 +70,7 @@ export default function PerfilOrg() {
 function redesComoObjeto(redes) {
   const objeto = {};
   REDES_SOCIALES.forEach((red) => {
-    objeto[red.valor] = redes.find((r) => r.tipo === red.valor)?.url ?? '';
+    objeto[red.valor] = redes.find((redGuardada) => redGuardada.tipo === red.valor)?.url ?? '';
   });
   return objeto;
 }
@@ -133,23 +133,23 @@ function FormularioOrg({ colectivo }) {
 
   // Devuelve la función que se ejecuta cuando cambia UN campo del formulario.
   function alCambiarCampo(campo) {
-    return function (e) {
+    return function (evento) {
       setSeGuardo(false);
-      setDatos({ ...datos, [campo]: e.target.value });
+      setDatos({ ...datos, [campo]: evento.target.value });
     };
   }
 
   // Igual, pero para la URL de una red social.
   function alCambiarRed(tipo) {
-    return function (e) {
+    return function (evento) {
       setSeGuardo(false);
-      setRedes({ ...redes, [tipo]: e.target.value });
+      setRedes({ ...redes, [tipo]: evento.target.value });
     };
   }
 
   // Se ejecuta al enviar el formulario (botón «Guardar»): valida y manda los cambios.
-  async function alGuardar(e) {
-    e.preventDefault(); // evita que el navegador recargue la página al enviar
+  async function alGuardar(evento) {
+    evento.preventDefault(); // evita que el navegador recargue la página al enviar
 
     const erroresNuevos = {};
     if (!datos.nombre.trim()) erroresNuevos.nombre = 'Ingresá el nombre del colectivo.';
@@ -163,7 +163,7 @@ function FormularioOrg({ colectivo }) {
     setSeGuardo(false);
     setErrorGuardado('');
     if (Object.keys(erroresNuevos).length) {
-      llevarAlPrimerError(e.currentTarget);
+      llevarAlPrimerError(evento.currentTarget);
       return;
     }
 
@@ -227,7 +227,7 @@ function FormularioOrg({ colectivo }) {
         <div className={sh.form}>
           {/* Logo: el que subió; si no, el del seed o la inicial del nombre */}
           <div className={sh.twoRows}>
-            <span className={s.etiqueta}>Logo</span>
+            <span className={estilos.etiqueta}>Logo</span>
             <SubirFoto
               recurso="colectivos"
               id={id}
@@ -298,7 +298,7 @@ function FormularioOrg({ colectivo }) {
 
       {/* BLOQUE: Zona de riesgo — eliminar la cuenta del colectivo (acción permanente).
           PENDIENTE (front): la baja todavía no se pide al backend (ver alConfirmarEliminacion). */}
-      <section className={s.riesgo} aria-labelledby="riesgo">
+      <section className={estilos.riesgo} aria-labelledby="riesgo">
         <Heading level={2} size="h3" id="riesgo">Zona de riesgo</Heading>
         <Text>
           Si eliminás la cuenta se borran tus datos de contacto de la plataforma. La
@@ -327,7 +327,7 @@ function FormularioOrg({ colectivo }) {
         <Field
           label="Nombre del colectivo"
           value={nombreEscrito}
-          onChange={(e) => setNombreEscrito(e.target.value)}
+          onChange={(evento) => setNombreEscrito(evento.target.value)}
           error={errorDeConfirmacion}
         />
       </ConfirmDialog>

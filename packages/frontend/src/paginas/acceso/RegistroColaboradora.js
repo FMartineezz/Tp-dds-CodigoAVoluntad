@@ -39,7 +39,7 @@ import { mensajeDeError } from "../../api/errores.js";
 import { leerExportDeLinkedin } from "../../utilidades/linkedin.js";
 // piezas compartidas con el otro registro
 import { useForm, Resumen } from "./auxiliares.js";
-import s from "./Ingresar.module.css";
+import estilos from "./Ingresar.module.css";
 import sh from "../../plantillas/disposicion.module.css"; // sh = layout común (.page, .form…)
 
 // Tipo de contacto como lo muestra ContactosEditor → como lo acepta el backend.
@@ -146,27 +146,27 @@ export default function RegistroColaboradora() {
     evento.target.value = ""; // permite volver a elegir el mismo archivo
     if (!archivo) return;
     try {
-      const d = await leerExportDeLinkedin(archivo);
+      const datosLinkedin = await leerExportDeLinkedin(archivo);
 
       // Solo completa lo que está vacío, para no pisar lo que la persona ya escribió.
       setDatos((previos) => ({
         ...previos,
-        nombre: previos.nombre || d.nombre || "",
-        apellido: previos.apellido || d.apellido || "",
-        bio: previos.bio || d.bio || "",
-        github: previos.github || d.github || "",
-        mail: previos.mail || d.mail || "",
+        nombre: previos.nombre || datosLinkedin.nombre || "",
+        apellido: previos.apellido || datosLinkedin.apellido || "",
+        bio: previos.bio || datosLinkedin.bio || "",
+        github: previos.github || datosLinkedin.github || "",
+        mail: previos.mail || datosLinkedin.mail || "",
       }));
 
       // Habilidades: solo las que existen en TU catálogo (comparando sin mayúsculas).
-      const titulos = (catalogo ?? []).map((h) => h.titulo);
-      const coinciden = titulos.filter((t) =>
-        d.habilidades.some((x) => x.trim().toLowerCase() === t.toLowerCase()),
+      const titulos = (catalogo ?? []).map((habilidad) => habilidad.titulo);
+      const coinciden = titulos.filter((titulo) =>
+        datosLinkedin.habilidades.some((habilidadLinkedin) => habilidadLinkedin.trim().toLowerCase() === titulo.toLowerCase()),
       );
       setHabilidadesElegidas((previas) => [...new Set([...previas, ...coinciden])]);
 
       setAvisoLinkedin(
-        `Importamos tus datos. Habilidades reconocidas: ${coinciden.length} de ${d.habilidades.length}. Revisá todo antes de crear la cuenta.`,
+        `Importamos tus datos. Habilidades reconocidas: ${coinciden.length} de ${datosLinkedin.habilidades.length}. Revisá todo antes de crear la cuenta.`,
       );
     } catch (error) {
       setAvisoLinkedin(error.message);
@@ -332,7 +332,7 @@ export default function RegistroColaboradora() {
             Acepto los <Link to="/terminos">términos y condiciones</Link>
           </Checkbox>
           {/* Aparece solo si hay error en términos (no se tildó y ya se tocó o se intentó enviar) */}
-          {errores.terminos && <p className={s.error}>{errores.terminos}</p>}
+          {errores.terminos && <p className={estilos.error}>{errores.terminos}</p>}
         </div>
       </div>
 

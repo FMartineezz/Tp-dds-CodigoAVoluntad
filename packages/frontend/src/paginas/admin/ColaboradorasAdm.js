@@ -59,9 +59,9 @@ export default function ColaboradorasAdm() {
     try {
       await eliminarColaboradora(aEliminar.id);
       setAviso(`La cuenta de ${aEliminar.nombre} quedó eliminada.`);
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(e);
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(errorDelBackend);
     } finally {
       setEliminando(false);
       setAEliminar(null);
@@ -71,7 +71,7 @@ export default function ColaboradorasAdm() {
   // ───── 4. LO QUE SE DIBUJA ─────
   let contenido;
   if (cargando) {
-    contenido = <RowsSkeleton n={4} />;
+    contenido = <RowsSkeleton cantidad={4} />;
   } else if (error) {
     contenido = <Alert kind="error" title="No pudimos cargar las personas">{mensajeDeError(error)}</Alert>;
   } else if (datos.resultados.length === 0) {

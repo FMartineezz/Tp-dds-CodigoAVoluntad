@@ -36,13 +36,13 @@ function leerImagen(archivo) {
     imagen.src = url;
   });
 }
-
+// TODO: averiguar como usar (por ej) image magic
 // Recorta el cuadrado del centro, lo achica a 256×256 y lo devuelve como JPG.
 export async function achicarFoto(archivo) {
   const imagen = await leerImagen(archivo);
   const lado = Math.min(imagen.naturalWidth, imagen.naturalHeight);
-  const x = (imagen.naturalWidth - lado) / 2;
-  const y = (imagen.naturalHeight - lado) / 2;
+  const inicioX = (imagen.naturalWidth - lado) / 2;
+  const inicioY = (imagen.naturalHeight - lado) / 2;
 
   const lienzo = document.createElement('canvas');
   lienzo.width = LADO;
@@ -51,7 +51,7 @@ export async function achicarFoto(archivo) {
   // Fondo blanco: un PNG transparente en JPG quedaría negro
   dibujo.fillStyle = '#fff';
   dibujo.fillRect(0, 0, LADO, LADO);
-  dibujo.drawImage(imagen, x, y, lado, lado, 0, 0, LADO, LADO);
+  dibujo.drawImage(imagen, inicioX, inicioY, lado, lado, 0, 0, LADO, LADO);
 
   return new Promise((resolver) => lienzo.toBlob(resolver, 'image/jpeg', CALIDAD));
 }

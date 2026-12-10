@@ -31,8 +31,8 @@ export const redesSocialesArraySchema = zod
   })
   .refine(
     (redes) => {
-      const tipos = redes.map((r) =>
-        typeof r.tipo === "string" ? r.tipo.trim().toLowerCase() : r.tipo,
+      const tipos = redes.map((red) =>
+        typeof red.tipo === "string" ? red.tipo.trim().toLowerCase() : red.tipo,
       );
       return new Set(tipos).size === tipos.length;
     },

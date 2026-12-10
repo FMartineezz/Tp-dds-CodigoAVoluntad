@@ -8,7 +8,7 @@
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Estado nuevo: 1) sumalo al objeto ESTADOS de este archivo, 2) agregá su clase de color en StatusBadge.module.css.
  */
-import s from './StatusBadge.module.css';
+import estilos from './StatusBadge.module.css';
 import { cx } from '../../utilidades/cx.js';
 
 // Cada estado = color + forma + TEXTO. Nunca solo color (daltonismo).
@@ -21,12 +21,12 @@ const ESTADOS = {
 };
 
 export default function StatusBadge({ status }) {
-  const e = ESTADOS[status];
-  if (!e) return null;
+  const estado = ESTADOS[status];
+  if (!estado) return null;
   return (
-    <span className={cx(s.badge, s[status])}>
-      <span aria-hidden="true">{e.glyph}</span>
-      {e.label}
+    <span className={cx(estilos.badge, estilos[status])}>
+      <span aria-hidden="true">{estado.glyph}</span>
+      {estado.label}
     </span>
   );
 }

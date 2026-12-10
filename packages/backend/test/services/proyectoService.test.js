@@ -253,7 +253,7 @@ describe("ProyectoService consultas", () => {
     });
 
     // Validación
-    expect(proyectos.map((p) => p.titulo).sort()).toEqual(["Dos", "Uno"]);
+    expect(proyectos.map((proyecto) => proyecto.titulo).sort()).toEqual(["Dos", "Uno"]);
     expect(total).toBe(2);
   });
 
@@ -290,9 +290,9 @@ describe("ProyectoService consultas", () => {
     const conFront = await proyectoService.obtenerProyectosConAlgunaHabilidad([frontend._id]);
 
     // Validación
-    expect(conBackend.map((p) => p.titulo)).toEqual(["Con backend"]);
+    expect(conBackend.map((proyecto) => proyecto.titulo)).toEqual(["Con backend"]);
     expect(conBackend[0].colectivo.nombre).toBe("Huerta Comunitaria");
-    expect(conFront.map((p) => p.titulo)).toEqual(["Solo front"]);
+    expect(conFront.map((proyecto) => proyecto.titulo)).toEqual(["Solo front"]);
   });
 });
 
@@ -428,8 +428,8 @@ describe("ProyectoService.obtenerEstadisticas", () => {
     // Preparación
     await crearProyecto({ titulo: "A" });
     await crearProyecto({ titulo: "B" });
-    const c = await crearProyecto({ titulo: "C" });
-    await proyectoService.finalizarProyecto(c._id);
+    const aFinalizar = await crearProyecto({ titulo: "C" });
+    await proyectoService.finalizarProyecto(aFinalizar._id);
 
     // Ejecución + Validación
     expect(await proyectoService.obtenerEstadisticas()).toEqual({

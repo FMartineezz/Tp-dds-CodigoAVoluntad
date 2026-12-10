@@ -10,7 +10,7 @@
  *   Tipo nuevo: agregá el ícono en ICONOS y la clase de color en Alert.module.css.
  */
 import { useEffect, useRef } from 'react';
-import s from './Alert.module.css';
+import estilos from './Alert.module.css';
 import { cx } from '../../utilidades/cx.js';
 
 const ICONOS = { info: 'ℹ', success: '✓', error: '✕', warning: '!' };
@@ -33,14 +33,14 @@ export default function Alert({ kind = 'info', title, onClose, children }) {
   }, [kind]);
 
   return (
-    <div ref={aviso} className={cx(s.alert, s[kind])} role={kind === 'error' ? 'alert' : 'status'}>
-      <span className={s.icon} aria-hidden="true">{ICONOS[kind]}</span>
-      <div className={s.body}>
-        {title && <strong className={s.title}>{title}</strong>}
+    <div ref={aviso} className={cx(estilos.alert, estilos[kind])} role={kind === 'error' ? 'alert' : 'status'}>
+      <span className={estilos.icon} aria-hidden="true">{ICONOS[kind]}</span>
+      <div className={estilos.body}>
+        {title && <strong className={estilos.title}>{title}</strong>}
         <div>{children}</div>
       </div>
       {onClose && (
-        <button type="button" className={s.close} onClick={onClose} aria-label="Cerrar aviso">
+        <button type="button" className={estilos.close} onClick={onClose} aria-label="Cerrar aviso">
           ✕
         </button>
       )}

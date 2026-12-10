@@ -4,8 +4,8 @@
  * USO: <Highlight>oficio</Highlight>
  * SI LO CAMBIÁS O SACÁS: El color es --color-fill (estilos/colores-semanticos.css).
  */
-import s from './Highlight.module.css';
+import estilos from './Highlight.module.css';
 
 export default function Highlight({ children }) {
-  return <mark className={s.mark}>{children}</mark>;
+  return <mark className={estilos.mark}>{children}</mark>;
 }

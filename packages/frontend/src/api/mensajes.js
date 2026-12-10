@@ -38,8 +38,8 @@ export function textoDeCuando(fecha) {
 }
 
 // Nombre para mostrar de una persona: nombre y apellido si los tiene; si no, su alias.
-function nombreDePersona(p) {
-  return [p?.nombre, p?.apellido].filter(Boolean).join(" ") || p?.nombreFantasia || "Colaboradora";
+function nombreDePersona(persona) {
+  return [persona?.nombre, persona?.apellido].filter(Boolean).join(" ") || persona?.nombreFantasia || "Colaboradora";
 }
 
 // Clave de una conversación: colectivo + persona + proyecto.
@@ -54,12 +54,12 @@ function aConversaciones(mensajes, rol, postulo) {
   const yo = EMISOR[rol];
   const grupos = new Map();
   // Del más viejo al más nuevo, para que los mensajes queden en orden dentro del chat.
-  const ordenados = [...mensajes].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const ordenados = [...mensajes].sort((uno, otro) => new Date(uno.date) - new Date(otro.date));
 
-  for (const m of ordenados) {
-    const colectivoId = m.colectivo?._id ?? m.colectivo;
-    const personaId = m.personaColaboradora?._id ?? m.personaColaboradora;
-    const proyectoId = m.proyecto?._id ?? m.proyecto;
+  for (const mensaje of ordenados) {
+    const colectivoId = mensaje.colectivo?._id ?? mensaje.colectivo;
+    const personaId = mensaje.personaColaboradora?._id ?? mensaje.personaColaboradora;
+    const proyectoId = mensaje.proyecto?._id ?? mensaje.proyecto;
     const id = claveDeConversacion(colectivoId, personaId, proyectoId);
     // Si es el primer mensaje de esta conversación, se crea el chat vacío.
     if (!grupos.has(id)) {
@@ -71,22 +71,22 @@ function aConversaciones(mensajes, rol, postulo) {
         // Con quién se habla: la org ve a la persona; la persona ve al colectivo.
         con:
           rol === "org"
-            ? nombreDePersona(m.personaColaboradora)
-            : (m.colectivo?.nombre ?? "Colectivo"),
-        proyecto: m.proyecto?.titulo ?? "Proyecto",
+            ? nombreDePersona(mensaje.personaColaboradora)
+            : (mensaje.colectivo?.nombre ?? "Colectivo"),
+        proyecto: mensaje.proyecto?.titulo ?? "Proyecto",
         // Si la persona bloqueó los mensajes, el colectivo ya no le puede escribir.
-        bloqueada: rol === "org" && Boolean(m.personaColaboradora?.bloquearMensajeInterno),
+        bloqueada: rol === "org" && Boolean(mensaje.personaColaboradora?.bloquearMensajeInterno),
         nuevos: 0,
         msgs: [],
       });
     }
     const chat = grupos.get(id);
-    const esMio = m.emisor === yo;
-    chat.msgs.push([esMio ? "yo" : "ellos", m.texto]);
+    const esMio = mensaje.emisor === yo;
+    chat.msgs.push([esMio ? "yo" : "ellos", mensaje.texto]);
     // Sin leer = lo escribió la otra parte y todavía no lo marcó como leído.
-    if (!esMio && !m.leido) chat.nuevos += 1;
-    chat.fecha = m.date;
-    chat.hora = textoDeCuando(m.date);
+    if (!esMio && !mensaje.leido) chat.nuevos += 1;
+    chat.fecha = mensaje.date;
+    chat.hora = textoDeCuando(mensaje.date);
   }
 
   const chats = [...grupos.values()].map((chat) => ({
@@ -94,7 +94,7 @@ function aConversaciones(mensajes, rol, postulo) {
     rel: RELACIONES[rol][postulo(chat) ? 1 : 2],
   }));
   // La conversación con el mensaje más reciente va primero.
-  return chats.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  return chats.sort((uno, otro) => new Date(otro.fecha) - new Date(uno.fecha));
 }
 
 // GET /colectivos/:id/mensajes (org) o GET /colaboradoras/:id/mensajes (col), más las
@@ -108,9 +108,9 @@ export async function obtenerConversaciones(rol, idCuenta) {
     // El backend manda el TÍTULO del proyecto en la postulación (no su id).
     const postulo = (chat) =>
       postulaciones.some(
-        (p) =>
-          String(p.personaColaboradora?.id) === String(chat.personaId) &&
-          p.proyecto === chat.proyecto,
+        (postulacion) =>
+          String(postulacion.personaColaboradora?.id) === String(chat.personaId) &&
+          postulacion.proyecto === chat.proyecto,
       );
     return aConversaciones(mensajes, rol, postulo);
   }
@@ -118,7 +118,7 @@ export async function obtenerConversaciones(rol, idCuenta) {
     api.get(`/colaboradoras/${idCuenta}/mensajes`),
     api.get(`/colaboradoras/${idCuenta}/postulaciones`),
   ]);
-  const postulo = (chat) => postulaciones.some((p) => p.proyecto === chat.proyecto);
+  const postulo = (chat) => postulaciones.some((postulacion) => postulacion.proyecto === chat.proyecto);
   return aConversaciones(mensajes, rol, postulo);
 }
 
@@ -155,5 +155,5 @@ export async function obtenerCantidadNoLeidos(rol, idCuenta) {
     rol === "org" ? `/colectivos/${idCuenta}/mensajes` : `/colaboradoras/${idCuenta}/mensajes`;
   const otroEmisor = rol === "org" ? "persona" : "colectivo";
   const { data } = await api.get(ruta);
-  return data.filter((m) => m.emisor === otroEmisor && !m.leido).length;
+  return data.filter((mensaje) => mensaje.emisor === otroEmisor && !mensaje.leido).length;
 }

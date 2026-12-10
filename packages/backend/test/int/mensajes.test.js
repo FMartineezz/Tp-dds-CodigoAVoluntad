@@ -12,10 +12,10 @@ import { MensajeModel } from "../../src/schemas/mensajeSchema.js";
 
 usarBaseDeDatos();
 
-const cuerpo = (e, extra = {}) => ({
-  colectivoId: e.colectivoId,
-  personaColaboradoraId: e.personaId,
-  proyectoId: e.proyectoId,
+const cuerpo = (escenario, extra = {}) => ({
+  colectivoId: escenario.colectivoId,
+  personaColaboradoraId: escenario.personaId,
+  proyectoId: escenario.proyectoId,
   emisor: "colectivo",
   texto: "Hola, ¿querés sumarte?",
   ...extra,
@@ -27,9 +27,9 @@ const marcar = (body) => request(app).patch("/mensajes").send(body);
 describe("Mensajes (HTTP)", () => {
   describe("POST /mensajes", () => {
     test("el colectivo envía un mensaje: 201", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
-      const respuesta = await enviar(cuerpo(e));
+      const respuesta = await enviar(cuerpo(escenario));
 
       expect(respuesta.status).toBe(201);
       expect(respuesta.body).toMatchObject({
@@ -43,40 +43,42 @@ describe("Mensajes (HTTP)", () => {
     // req.body; el service compara "COLECTIVO" !== "colectivo", trata el mensaje como si lo
     // enviara la persona y responde 403 MENSAJE_SIN_CONVERSACION_PREVIA.
     test.failing("el emisor se acepta en mayúsculas", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
-      const respuesta = await enviar(cuerpo(e, { emisor: "COLECTIVO" }));
+      const respuesta = await enviar(cuerpo(escenario, { emisor: "COLECTIVO" }));
 
       expect(respuesta.status).toBe(201);
     });
 
     test("la respuesta no expone los datos de contacto de la colaboradora", async () => {
-      const e = await armarEscenario({ contactos: [{ tipo: "email", valor: "ana@mail.test" }] });
+      const escenario = await armarEscenario({
+        contactos: [{ tipo: "email", valor: "ana@mail.test" }],
+      });
 
-      const respuesta = await enviar(cuerpo(e));
+      const respuesta = await enviar(cuerpo(escenario));
 
       expect(respuesta.status).toBe(201);
       expect(JSON.stringify(respuesta.body)).not.toContain("ana@mail.test");
     });
 
     test("responde 403 si la colaboradora bloquea los mensajes internos", async () => {
-      const e = await armarEscenario({ bloquearMensajeInterno: true });
+      const escenario = await armarEscenario({ bloquearMensajeInterno: true });
 
-      const respuesta = await enviar(cuerpo(e));
+      const respuesta = await enviar(cuerpo(escenario));
 
       expect(respuesta.status).toBe(403);
       expect(respuesta.body.code).toBe(ErrorCatalog.MENSAJE_DESTINATARIA_NO_ACEPTA.code);
     });
 
     test("responde 403 si el proyecto no pertenece al colectivo", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const otro = await crearColectivo();
       const ajeno = await crearProyecto({
         colectivo: otro,
-        perfiles: [{ habilidadesRequeridas: [e.habilidad.codigo] }],
+        perfiles: [{ habilidadesRequeridas: [escenario.habilidad.codigo] }],
       });
 
-      const respuesta = await enviar(cuerpo(e, { proyectoId: ajeno.id }));
+      const respuesta = await enviar(cuerpo(escenario, { proyectoId: ajeno.id }));
 
       expect(respuesta.status).toBe(403);
       expect(respuesta.body.code).toBe(
@@ -85,19 +87,19 @@ describe("Mensajes (HTTP)", () => {
     });
 
     test("la colaboradora sin conversación previa recibe 403", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
-      const respuesta = await enviar(cuerpo(e, { emisor: "persona" }));
+      const respuesta = await enviar(cuerpo(escenario, { emisor: "persona" }));
 
       expect(respuesta.status).toBe(403);
       expect(respuesta.body.code).toBe(ErrorCatalog.MENSAJE_SIN_CONVERSACION_PREVIA.code);
     });
 
     test("la colaboradora responde con conversación previa: 201", async () => {
-      const e = await armarEscenario();
-      await enviar(cuerpo(e));
+      const escenario = await armarEscenario();
+      await enviar(cuerpo(escenario));
 
-      const respuesta = await enviar(cuerpo(e, { emisor: "persona", texto: "¡Sí!" }));
+      const respuesta = await enviar(cuerpo(escenario, { emisor: "persona", texto: "¡Sí!" }));
 
       expect(respuesta.status).toBe(201);
       expect(respuesta.body.emisor).toBe("persona");
@@ -109,8 +111,8 @@ describe("Mensajes (HTTP)", () => {
       ["proyectoId", ErrorCatalog.MENSAJE_PROYECTO_REQUERIDO],
       ["texto", ErrorCatalog.MENSAJE_TEXTO_REQUERIDO],
     ])("responde 400 si falta %s", async (campo, error) => {
-      const e = await armarEscenario();
-      const body = cuerpo(e);
+      const escenario = await armarEscenario();
+      const body = cuerpo(escenario);
       delete body[campo];
 
       const respuesta = await enviar(body);
@@ -120,10 +122,10 @@ describe("Mensajes (HTTP)", () => {
     });
 
     test("responde 400 si el texto está vacío o no es texto", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
-      const vacio = await enviar(cuerpo(e, { texto: "" }));
-      const numero = await enviar(cuerpo(e, { texto: 42 }));
+      const vacio = await enviar(cuerpo(escenario, { texto: "" }));
+      const numero = await enviar(cuerpo(escenario, { texto: 42 }));
 
       expect(vacio.status).toBe(400);
       expect(vacio.body.code).toBe(ErrorCatalog.MENSAJE_TEXTO_REQUERIDO.code);
@@ -132,17 +134,17 @@ describe("Mensajes (HTTP)", () => {
     });
 
     test("responde 400 si el emisor no es colectivo ni persona", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
-      const respuesta = await enviar(cuerpo(e, { emisor: "admin" }));
+      const respuesta = await enviar(cuerpo(escenario, { emisor: "admin" }));
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.MENSAJE_EMISOR_INVALIDO.code);
     });
 
     test("responde 400 si falta el emisor", async () => {
-      const e = await armarEscenario();
-      const body = cuerpo(e);
+      const escenario = await armarEscenario();
+      const body = cuerpo(escenario);
       delete body.emisor;
 
       const respuesta = await enviar(body);
@@ -152,9 +154,9 @@ describe("Mensajes (HTTP)", () => {
     });
 
     test("responde 404 si el colectivo no existe", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
-      const respuesta = await enviar(cuerpo(e, { colectivoId: idInexistente() }));
+      const respuesta = await enviar(cuerpo(escenario, { colectivoId: idInexistente() }));
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_NO_ENCONTRADO.code);
@@ -164,19 +166,21 @@ describe("Mensajes (HTTP)", () => {
   describe("GET de conversaciones", () => {
     test("GET /colectivos/:id/mensajes y GET /colaboradoras/:id/mensajes muestran la conversación", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await enviar(cuerpo(e, { texto: "Primero" }));
-      await enviar(cuerpo(e, { emisor: "persona", texto: "Segundo" }));
+      const escenario = await armarEscenario();
+      await enviar(cuerpo(escenario, { texto: "Primero" }));
+      await enviar(cuerpo(escenario, { emisor: "persona", texto: "Segundo" }));
 
       // Ejecución
-      const delColectivo = await request(app).get(`/colectivos/${e.colectivoId}/mensajes`);
-      const deLaColaboradora = await request(app).get(`/colaboradoras/${e.personaId}/mensajes`);
+      const delColectivo = await request(app).get(`/colectivos/${escenario.colectivoId}/mensajes`);
+      const deLaColaboradora = await request(app).get(
+        `/colaboradoras/${escenario.personaId}/mensajes`,
+      );
 
       // Validación
       expect(delColectivo.status).toBe(200);
-      expect(delColectivo.body.map((m) => m.texto)).toEqual(["Primero", "Segundo"]);
+      expect(delColectivo.body.map((mensaje) => mensaje.texto)).toEqual(["Primero", "Segundo"]);
       expect(deLaColaboradora.status).toBe(200);
-      expect(deLaColaboradora.body.map((m) => m.texto)).toEqual(["Primero", "Segundo"]);
+      expect(deLaColaboradora.body.map((mensaje) => mensaje.texto)).toEqual(["Primero", "Segundo"]);
     });
 
     test("responden 404 si el colectivo o la colaboradora no existen", async () => {
@@ -191,21 +195,21 @@ describe("Mensajes (HTTP)", () => {
   });
 
   describe("PATCH /mensajes (marcar leídos)", () => {
-    const lectura = (e, extra = {}) => ({
-      colectivoId: e.colectivoId,
-      personaColaboradoraId: e.personaId,
-      proyectoId: e.proyectoId,
+    const lectura = (escenario, extra = {}) => ({
+      colectivoId: escenario.colectivoId,
+      personaColaboradoraId: escenario.personaId,
+      proyectoId: escenario.proyectoId,
       lector: "persona",
       leido: true,
       ...extra,
     });
 
     test("la colaboradora marca como leídos los mensajes del colectivo", async () => {
-      const e = await armarEscenario();
-      await enviar(cuerpo(e));
-      await enviar(cuerpo(e));
+      const escenario = await armarEscenario();
+      await enviar(cuerpo(escenario));
+      await enviar(cuerpo(escenario));
 
-      const respuesta = await marcar(lectura(e));
+      const respuesta = await marcar(lectura(escenario));
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body).toEqual({ actualizados: 2 });
@@ -213,12 +217,12 @@ describe("Mensajes (HTTP)", () => {
     });
 
     test("responde 400 si falta el lector o es inválido", async () => {
-      const e = await armarEscenario();
-      const sinLector = lectura(e);
+      const escenario = await armarEscenario();
+      const sinLector = lectura(escenario);
       delete sinLector.lector;
 
       const faltante = await marcar(sinLector);
-      const invalido = await marcar(lectura(e, { lector: "admin" }));
+      const invalido = await marcar(lectura(escenario, { lector: "admin" }));
 
       expect(faltante.status).toBe(400);
       expect(faltante.body.code).toBe(ErrorCatalog.MENSAJE_LECTOR_REQUERIDO.code);
@@ -229,8 +233,8 @@ describe("Mensajes (HTTP)", () => {
     // BUG: `leido: zod.boolean()` no define un código del catálogo; el mensaje de zod no existe
     // en ErrorCatalog, AppError recibe undefined y la API responde 500 en vez de 400.
     test.failing("responde 400 si falta el campo leido", async () => {
-      const e = await armarEscenario();
-      const body = lectura(e);
+      const escenario = await armarEscenario();
+      const body = lectura(escenario);
       delete body.leido;
 
       const respuesta = await marcar(body);

@@ -24,7 +24,7 @@ import { obtenerColaboradora, obtenerValoracionesDeColaboradora } from '../../ap
 import { fotoDe } from '../../datos/fotos.js';
 import { NoEncontrado } from '../sistema/Errores.js';
 import { PantallaCargando, PantallaDeError } from './auxiliares.js';
-import s from '../organizacion/Organizacion.module.css';
+import estilos from '../organizacion/Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Pide a la vez la persona y sus valoraciones.
@@ -53,7 +53,7 @@ export default function PerfilColaboradoraAdm() {
   // ───── 2. CÁLCULOS ─────
   // Promedio de estrellas con un decimal (null si no tiene valoraciones).
   const promedio = valoraciones.length
-    ? (valoraciones.reduce((suma, v) => suma + v.puntaje, 0) / valoraciones.length).toFixed(1).replace('.', ',')
+    ? (valoraciones.reduce((suma, valoracion) => suma + valoracion.puntaje, 0) / valoraciones.length).toFixed(1).replace('.', ',')
     : null;
 
   // ───── 4. LO QUE SE DIBUJA ─────
@@ -62,20 +62,20 @@ export default function PerfilColaboradoraAdm() {
       <Crumbs items={[{ label: 'Personas', to: '/admin/colaboradoras' }, { label: colaboradora.nombre }]} />
 
       {/* BLOQUE: Credencial — foto, nombre, números, bio, habilidades y enlaces */}
-      <header className={s.credencial}>
-        <div className={s.credencialBanda} aria-hidden="true" />
-        <div className={s.credencialCabeza}>
+      <header className={estilos.credencial}>
+        <div className={estilos.credencialBanda} aria-hidden="true" />
+        <div className={estilos.credencialCabeza}>
           <Avatar nombre={colaboradora.nombre} size={128} square foto={colaboradora.foto || fotoDe(colaboradora.id)} />
           <div>
             <Heading level={1} size="h2">
               {colaboradora.nombre}{' '}
-              {colaboradora.pronombres && <small className={s.pronombres}>({colaboradora.pronombres})</small>}
+              {colaboradora.pronombres && <small className={estilos.pronombres}>({colaboradora.pronombres})</small>}
             </Heading>
             {colaboradora.alias && <Text variant="small">@{colaboradora.alias}</Text>}
           </div>
         </div>
 
-        <dl className={s.credencialNumeros}>
+        <dl className={estilos.credencialNumeros}>
           <div>
             <dt>Valoraciones</dt>
             <dd>{valoraciones.length}</dd>
@@ -96,7 +96,7 @@ export default function PerfilColaboradoraAdm() {
             <Tag key={habilidad} tone="sand">{habilidad}</Tag>
           ))}
         </span>
-        <div className={s.redes}>
+        <div className={estilos.redes}>
           {colaboradora.git && (
             <a href={colaboradora.git} target="_blank" rel="noopener noreferrer">Repositorios</a>
           )}
@@ -114,7 +114,7 @@ export default function PerfilColaboradoraAdm() {
         <Heading level={2} size="h3" id="vals">Valoraciones</Heading>
         {valoraciones.length === 0 && <Text variant="small">Todavía no recibió valoraciones.</Text>}
         {valoraciones.map((valoracion) => (
-          <div key={valoracion.id} className={s.valoracion}>
+          <div key={valoracion.id} className={estilos.valoracion}>
             <div className={sh.row}>
               <b>{new Date(valoracion.fecha).toLocaleDateString('es-AR')}</b>
               <Estrellas valor={valoracion.puntaje} />

@@ -119,7 +119,7 @@ describe("GET /proyectos/:id/logros", () => {
 
     // Validación
     expect(lista.status).toBe(200);
-    expect(lista.body.map((l) => l.descripcion)).toEqual(["MVP", "Beta"]);
+    expect(lista.body.map((unLogro) => unLogro.descripcion)).toEqual(["MVP", "Beta"]);
     expect(uno.status).toBe(200);
     expect(uno.body).toMatchObject({ _id: mvp._id, ...logro("MVP", 30) });
   });

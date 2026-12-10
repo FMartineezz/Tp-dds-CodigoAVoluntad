@@ -15,7 +15,7 @@
 import { useId, useRef, useState } from 'react';
 import { Icon } from '../../atomos';
 import { cx } from '../../utilidades/cx.js';
-import s from './TagPicker.module.css';
+import estilos from './TagPicker.module.css';
 
 // Compara sin importar mayúsculas ni tildes: «diseno» encuentra «Diseño».
 const sinTildes = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -31,24 +31,24 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
   const encontradas = options.filter((opcion) => sinTildes(opcion).includes(sinTildes(busqueda)));
 
   function alternar(opcion) {
-    onChange(value.includes(opcion) ? value.filter((v) => v !== opcion) : [...value, opcion]);
+    onChange(value.includes(opcion) ? value.filter((elegida) => elegida !== opcion) : [...value, opcion]);
     setBusqueda('');
     input.current?.focus();
   }
 
-  function alApretarTecla(e) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
+  function alApretarTecla(evento) {
+    if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+      evento.preventDefault();
       setAbierta(true);
-      const paso = e.key === 'ArrowDown' ? 1 : -1;
+      const paso = evento.key === 'ArrowDown' ? 1 : -1;
       // El % hace que al pasar el final vuelva al principio (y al revés)
       setResaltada((actual) => (actual + paso + encontradas.length) % Math.max(1, encontradas.length));
-    } else if (e.key === 'Enter' && abierta && encontradas[resaltada]) {
-      e.preventDefault(); // que no mande el formulario
+    } else if (evento.key === 'Enter' && abierta && encontradas[resaltada]) {
+      evento.preventDefault(); // que no mande el formulario
       alternar(encontradas[resaltada]);
-    } else if (e.key === 'Escape') {
+    } else if (evento.key === 'Escape') {
       setAbierta(false);
-    } else if (e.key === 'Backspace' && !busqueda && value.length) {
+    } else if (evento.key === 'Backspace' && !busqueda && value.length) {
       onChange(value.slice(0, -1));
     }
   }
@@ -58,20 +58,20 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
 
   return (
     <div
-      className={s.picker}
+      className={estilos.picker}
       // Se cierra cuando el foco sale del componente entero (no al tocar una opción)
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAbierta(false)}
+      onBlur={(evento) => !evento.currentTarget.contains(evento.relatedTarget) && setAbierta(false)}
     >
-      <label className={s.label} htmlFor={id}>{label}</label>
-      {hint && <span className={s.hint}>{hint}</span>}
+      <label className={estilos.label} htmlFor={id}>{label}</label>
+      {hint && <span className={estilos.hint}>{hint}</span>}
 
-      <div className={cx(s.caja, error && s.invalida)} onClick={() => input.current?.focus()}>
+      <div className={cx(estilos.caja, error && estilos.invalida)} onClick={() => input.current?.focus()}>
         {value.map((elegida) => (
           <button
             key={elegida}
             type="button"
-            className={s.chip}
-            onClick={(e) => { e.stopPropagation(); alternar(elegida); }}
+            className={estilos.chip}
+            onClick={(evento) => { evento.stopPropagation(); alternar(elegida); }}
             aria-label={`Quitar ${elegida}`}
           >
             {elegida} <Icon name="x" size={10} />
@@ -80,7 +80,7 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
         <input
           id={id}
           ref={input}
-          className={s.buscador}
+          className={estilos.buscador}
           role="combobox"
           aria-expanded={abierta}
           aria-controls={idLista}
@@ -89,7 +89,7 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
           aria-describedby={idError}
           placeholder={value.length ? '' : placeholder}
           value={busqueda}
-          onChange={(e) => { setBusqueda(e.target.value); setResaltada(0); setAbierta(true); }}
+          onChange={(evento) => { setBusqueda(evento.target.value); setResaltada(0); setAbierta(true); }}
           onFocus={() => setAbierta(true)}
           onKeyDown={alApretarTecla}
         />
@@ -97,16 +97,16 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
       </div>
 
       {abierta && (
-        <ul id={idLista} className={s.lista} role="listbox" aria-multiselectable="true" aria-label={label}>
-          {encontradas.length === 0 && <li className={s.vacia}>No hay opciones con «{busqueda}».</li>}
+        <ul id={idLista} className={estilos.lista} role="listbox" aria-multiselectable="true" aria-label={label}>
+          {encontradas.length === 0 && <li className={estilos.vacia}>No hay opciones con «{busqueda}».</li>}
           {encontradas.map((opcion, posicion) => (
             <li
               key={opcion}
               role="option"
               aria-selected={value.includes(opcion)}
-              className={cx(s.opcion, posicion === resaltada && s.resaltada)}
+              className={cx(estilos.opcion, posicion === resaltada && estilos.resaltada)}
               // mousedown en vez de click: así el input no pierde el foco y la lista no se cierra
-              onMouseDown={(e) => { e.preventDefault(); alternar(opcion); }}
+              onMouseDown={(evento) => { evento.preventDefault(); alternar(opcion); }}
               onMouseEnter={() => setResaltada(posicion)}
             >
               {opcion}
@@ -117,7 +117,7 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
       )}
 
       {error && (
-        <p id={idError} className={s.error}>
+        <p id={idError} className={estilos.error}>
           <span aria-hidden="true">✕ </span>{error}
         </p>
       )}

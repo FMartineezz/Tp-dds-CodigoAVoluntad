@@ -5,12 +5,12 @@
  * SI LO CAMBIÁS O SACÁS: Lleva aria-label "4 de 5".
  */
 import { Icon } from '../../atomos';
-import s from './Estrellas.module.css';
+import estilos from './Estrellas.module.css';
 
 export function Estrellas({ valor }) {
   return (
-    <span className={s.estrellas} role="img" aria-label={`${valor} de 5`}>
-      {[1, 2, 3, 4, 5].map((n) => <Icon key={n} name="estrella" size={16} />).map((x, i) => <span key={i} className={i < valor ? s.llena : s.vacia}>{x}</span>)}
+    <span className={estilos.estrellas} role="img" aria-label={`${valor} de 5`}>
+      {[1, 2, 3, 4, 5].map((numero) => <Icon key={numero} name="estrella" size={16} />).map((estrella, indice) => <span key={indice} className={indice < valor ? estilos.llena : estilos.vacia}>{estrella}</span>)}
     </span>
   );
 }

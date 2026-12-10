@@ -13,7 +13,7 @@
 import { useState, useId } from 'react';
 import { Icon } from '../../atomos';
 import { useDisclosure, useNotificaciones } from '../../hooks';
-import s from './BarraSuperior.module.css';
+import estilos from './BarraSuperior.module.css';
 
 export function Campana() {
   const { open, setOpen, ref } = useDisclosure();
@@ -21,21 +21,21 @@ export function Campana() {
   // Las de quien tiene la sesión (ver hooks/useNotificaciones.js).
   const { notificaciones: items } = useNotificaciones();
   const [leidas, setLeidas] = useState(false);
-  const n = leidas ? 0 : items.length;
+  const sinLeer = leidas ? 0 : items.length;
   return (
-    <div className={s.desplegable} ref={ref}>
-      <button type="button" className={s.boton} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+    <div className={estilos.desplegable} ref={ref}>
+      <button type="button" className={estilos.boton} aria-expanded={open} aria-controls={id} onClick={() => setOpen((abierto) => !abierto)}>
         <Icon name="campana" size={18} />
-        <span className="sr-only">Notificaciones{n ? `, ${n} sin leer` : ''}</span>
-        {n > 0 && <span className={s.contador} aria-hidden="true">{n}</span>}
+        <span className="sr-only">Notificaciones{sinLeer ? `, ${sinLeer} sin leer` : ''}</span>
+        {sinLeer > 0 && <span className={estilos.contador} aria-hidden="true">{sinLeer}</span>}
       </button>
       {open && (
-        <div id={id} className={s.panel} role="region" aria-label="Notificaciones">
+        <div id={id} className={estilos.panel} role="region" aria-label="Notificaciones">
           {items.length === 0 && <p>No tenés notificaciones.</p>}
           <ul>
-            {items.map((x) => <li key={x.id}><span>{x.texto}</span><small>{x.cuando}</small></li>)}
+            {items.map((notificacion) => <li key={notificacion.id}><span>{notificacion.texto}</span><small>{notificacion.cuando}</small></li>)}
           </ul>
-          <button type="button" className={s.link} onClick={() => setLeidas(true)}>Marcar todo como leído</button>
+          <button type="button" className={estilos.link} onClick={() => setLeidas(true)}>Marcar todo como leído</button>
         </div>
       )}
     </div>

@@ -8,7 +8,7 @@
  *   Un diálogo con formulario adentro: mirá organismos/Dialogos/ (PostularDialog, DenunciaDialog…).
  */
 import { useEffect, useId, useRef } from 'react';
-import s from './ConfirmDialog.module.css';
+import estilos from './ConfirmDialog.module.css';
 import Button from '../../atomos/Button/Button.js';
 import Heading from '../../atomos/Heading/Heading.js';
 
@@ -27,29 +27,29 @@ export default function ConfirmDialog({
   const titleId = useId();
 
   useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+    const dialogo = ref.current;
+    if (!dialogo) return;
+    if (open && !dialogo.open) dialogo.showModal();
+    if (!open && dialogo.open) dialogo.close();
   }, [open]);
 
   return (
     <dialog
       ref={ref}
-      className={s.dialog}
+      className={estilos.dialog}
       aria-labelledby={titleId}
-      onCancel={(e) => {
-        e.preventDefault(); // Esc: que decida el padre
+      onCancel={(evento) => {
+        evento.preventDefault(); // Esc: que decida el padre
         onCancel?.();
       }}
-      onClick={(e) => e.target === ref.current && onCancel?.()}
+      onClick={(evento) => evento.target === ref.current && onCancel?.()}
     >
-      <div className={s.inner}>
+      <div className={estilos.inner}>
         <Heading as="h2" size="h3" id={titleId}>
           {title}
         </Heading>
-        <div className={s.body}>{children}</div>
-        <div className={s.actions}>
+        <div className={estilos.body}>{children}</div>
+        <div className={estilos.actions}>
           <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
           </Button>

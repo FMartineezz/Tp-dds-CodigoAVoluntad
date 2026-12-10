@@ -183,25 +183,27 @@ describe("Rate limit de /estadisticas", () => {
   test("con la x-api-key correcta no limita", async () => {
     // Ejecución
     const respuestas = [];
-    for (let i = 0; i < 8; i++) {
+    for (let intento = 0; intento < 8; intento++) {
       respuestas.push(await getEstadisticas());
     }
 
     // Validación
-    expect(respuestas.map((r) => r.status)).toEqual(Array(8).fill(200));
+    expect(respuestas.map((respuesta) => respuesta.status)).toEqual(Array(8).fill(200));
   });
 
   test("sin API key (o con una incorrecta) responde 429 al superar 5 pedidos", async () => {
     // Ejecución
     const permitidas = [];
-    for (let i = 0; i < 5; i++) {
+    for (let intento = 0; intento < 5; intento++) {
       const pedido = request(app).get("/estadisticas");
-      permitidas.push(await (i % 2 === 0 ? pedido : pedido.set("x-api-key", "clave-incorrecta")));
+      permitidas.push(
+        await (intento % 2 === 0 ? pedido : pedido.set("x-api-key", "clave-incorrecta")),
+      );
     }
     const bloqueada = await request(app).get("/estadisticas");
 
     // Validación
-    expect(permitidas.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+    expect(permitidas.map((respuesta) => respuesta.status)).toEqual([200, 200, 200, 200, 200]);
     expect(bloqueada.status).toBe(429);
     expect(bloqueada.body).toEqual({
       status: 429,
@@ -222,7 +224,7 @@ describe("Rate limit de /estadisticas", () => {
     try {
       // Ejecución
       const estados = [];
-      for (let i = 0; i < 6; i++) {
+      for (let intento = 0; intento < 6; intento++) {
         estados.push((await request(app).get("/estadisticas")).status);
       }
 

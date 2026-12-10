@@ -3,7 +3,7 @@
 /**
  * Tarjeta de un proyecto (usa Ticket). Se repite en Inicio, Proyectos, Colectivo, Mis proyectos…
  *
- * USO: p = proyecto, footer (botones propios), extra (filas extra).
+ * USO: proyecto, footer (botones propios), extra (filas extra).
  * SI LO CAMBIÁS O SACÁS: Cambiarla acá cambia todas las listas de proyectos a la vez.
  *
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
@@ -21,25 +21,25 @@ function numeroCorto(id) {
   return texto.length > 6 ? texto.slice(-6) : texto.padStart(3, '0');
 }
 
-export function ProyectoCard({ p, footer, extra }) {
+export function ProyectoCard({ proyecto, footer, extra }) {
   return (
     <Ticket
-      meta={`Proyecto #${numeroCorto(p.id)}`}
-      status={<StatusBadge status={p.estado} />}
-      title={p.titulo}
-      footer={footer ?? <Button as={Link} to={`/proyectos/${p.id}`} variant={p.estado === 'abierto' ? 'primary' : 'secondary'}>{p.estado === 'abierto' ? 'Ver y postularme' : 'Ver proyecto'}</Button>}
+      meta={`Proyecto #${numeroCorto(proyecto.id)}`}
+      status={<StatusBadge status={proyecto.estado} />}
+      title={proyecto.titulo}
+      footer={footer ?? <Button as={Link} to={`/proyectos/${proyecto.id}`} variant={proyecto.estado === 'abierto' ? 'primary' : 'secondary'}>{proyecto.estado === 'abierto' ? 'Ver y postularme' : 'Ver proyecto'}</Button>}
     >
-      <TicketRow label="Colectivo">{p.colectivo}</TicketRow>
+      <TicketRow label="Colectivo">{proyecto.colectivo}</TicketRow>
       {extra}
       <TicketRow label="Buscamos">
-        {p.habilidades.map((k, i) => <Tag key={k} tone={i === 0 ? 'sand' : i === 1 ? 'blue' : 'outline'}>{k}</Tag>)}
+        {proyecto.habilidades.map((habilidad, indice) => <Tag key={habilidad} tone={indice === 0 ? 'sand' : indice === 1 ? 'blue' : 'outline'}>{habilidad}</Tag>)}
       </TicketRow>
-      <TicketRow label="Tiempo">{p.tiempo} horas</TicketRow>
-      <TicketRow label="Tipo">{p.tipo}</TicketRow>
-      {p.modalidad && <TicketRow label="Modalidad"><Tag key={p.modalidad}>{p.modalidad}</Tag></TicketRow>}
+      <TicketRow label="Tiempo">{proyecto.tiempo} horas</TicketRow>
+      <TicketRow label="Tipo">{proyecto.tipo}</TicketRow>
+      {proyecto.modalidad && <TicketRow label="Modalidad"><Tag key={proyecto.modalidad}>{proyecto.modalidad}</Tag></TicketRow>}
       <TicketRow label="Avance">
-        <Progress value={p.avance} />
-        <b>{p.avance} %</b>
+        <Progress value={proyecto.avance} />
+        <b>{proyecto.avance} %</b>
       </TicketRow>
     </Ticket>
   );

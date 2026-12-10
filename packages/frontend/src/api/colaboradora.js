@@ -45,27 +45,27 @@ export const NOMBRES_DE_CONTACTO = { email: "Correo", whatsapp: "WhatsApp", sms:
 // ADAPTADOR: colaboradora del backend → datos del formulario «Mi perfil».
 // `nombres` es el Map id → título de habilidades. Los contactos NO vienen acá (son privados):
 // se piden aparte con obtenerMisContactos.
-function aPerfilDeLaVista(c, nombres) {
+function aPerfilDeLaVista(colaboradora, nombres) {
   // Las redes llegan como lista [{ tipo, url }]; buscamos la de LinkedIn para su campo.
-  const redes = c.redesSociales ?? [];
+  const redes = colaboradora.redesSociales ?? [];
   const linkedin = redes.find((red) => red.tipo === "linkedin");
   return {
-    fantasia: c.nombreFantasia ?? "",
-    nombre: c.nombre ?? "",
-    apellido: c.apellido ?? "",
+    fantasia: colaboradora.nombreFantasia ?? "",
+    nombre: colaboradora.nombre ?? "",
+    apellido: colaboradora.apellido ?? "",
     // El backend guarda los pronombres como lista (['ella', 'la']); el campo los muestra «ella/la».
-    pronombres: (c.pronombres ?? []).join("/"),
-    github: c.git ?? "",
+    pronombres: (colaboradora.pronombres ?? []).join("/"),
+    github: colaboradora.git ?? "",
     linkedin: linkedin?.url ?? "",
-    bio: c.presentacion ?? "",
+    bio: colaboradora.presentacion ?? "",
     // Enlace a una foto publicada en otro lado (lo que se escribe en el campo)
-    foto: c.foto ?? "",
+    foto: colaboradora.foto ?? "",
     // URL de la foto subida, o null (se cambia aparte, con SubirFoto)
-    fotoSubida: urlDeFotoSubida("colaboradoras", c._id, c.fotoSubida),
-    sitioWeb: c.sitioWeb ?? "",
+    fotoSubida: urlDeFotoSubida("colaboradoras", colaboradora._id, colaboradora.fotoSubida),
+    sitioWeb: colaboradora.sitioWeb ?? "",
     // El backend pregunta lo contrario: «¿bloquear mensajes?». `!` lo da vuelta.
-    mensajes: !c.bloquearMensajeInterno,
-    habilidades: titulos(c.habilidades, nombres),
+    mensajes: !colaboradora.bloquearMensajeInterno,
+    habilidades: titulos(colaboradora.habilidades, nombres),
     // Se guardan tal cual para no perder las otras redes (GitHub, Instagram…) al guardar.
     redes,
   };
@@ -87,7 +87,7 @@ export async function obtenerMisContactos(id) {
   const { data } = await api.get(`/colaboradoras/${id}/contactos`, {
     params: { colaboradoraId: id },
   });
-  return data.map((c) => [NOMBRES_DE_CONTACTO[c.tipo] ?? c.tipo, c.valor]);
+  return data.map((contacto) => [NOMBRES_DE_CONTACTO[contacto.tipo] ?? contacto.tipo, contacto.valor]);
 }
 
 // PATCH /colaboradoras/:id → guarda el formulario. `perfil` tiene la forma de
@@ -96,7 +96,7 @@ export async function obtenerMisContactos(id) {
 export async function guardarPerfil(id, perfil, { contactos } = {}) {
   // El backend pide las habilidades por CÓDIGO (no por título ni por id).
   const catalogo = await obtenerHabilidades();
-  const codigoDe = new Map(catalogo.map((h) => [h.titulo, h.codigo]));
+  const codigoDe = new Map(catalogo.map((habilidad) => [habilidad.titulo, habilidad.codigo]));
 
   // La lista de redes se manda entera: las que no son LinkedIn quedan como estaban y LinkedIn
   // se agrega solo si el campo tiene algo.
@@ -111,7 +111,7 @@ export async function guardarPerfil(id, perfil, { contactos } = {}) {
     // «ella/la» → ['ella', 'la'] (sin vacíos).
     pronombres: perfil.pronombres
       .split("/")
-      .map((p) => p.trim())
+      .map((pronombre) => pronombre.trim())
       .filter(Boolean),
     presentacion: perfil.bio.trim(),
     // Vacío = null: así el backend borra el dato si la persona lo sacó.
@@ -146,14 +146,14 @@ export async function guardarPerfil(id, perfil, { contactos } = {}) {
 // `proyectoId` y `perfilId` (para enlazar y comparar).
 export async function obtenerPostulaciones(id) {
   const { data } = await api.get(`/colaboradoras/${id}/postulaciones`);
-  return data.map((p) => ({
-    id: p.id ?? p._id,
-    proyecto: p.proyecto,
-    proyectoId: p.proyectoId,
-    perfil: p.perfil,
-    perfilId: p.perfilId,
-    estado: p.estado,
-    anonima: Boolean(p.anonima),
+  return data.map((postulacion) => ({
+    id: postulacion.id ?? postulacion._id,
+    proyecto: postulacion.proyecto,
+    proyectoId: postulacion.proyectoId,
+    perfil: postulacion.perfil,
+    perfilId: postulacion.perfilId,
+    estado: postulacion.estado,
+    anonima: Boolean(postulacion.anonima),
   }));
 }
 
@@ -168,21 +168,21 @@ export async function obtenerMisColaboraciones(id) {
     idsDeColaboracionesValoradas(id),
   ]);
   // Si el proyecto se borró, `proyecto` llega null: esas se saltean.
-  const mias = data.filter((c) => c.proyecto);
+  const mias = data.filter((colaboracion) => colaboracion.proyecto);
 
-  return mias.map((c) => {
-    const proyecto = aProyectoDeLaVista(c.proyecto, nombres);
+  return mias.map((colaboracion) => {
+    const proyecto = aProyectoDeLaVista(colaboracion.proyecto, nombres);
     // El rol es la descripción del perfil al que se sumó (el perfil llega como id).
-    const perfil = proyecto.perfiles.find((pf) => String(pf.id) === String(c.perfil));
+    const perfil = proyecto.perfiles.find((pf) => String(pf.id) === String(colaboracion.perfil));
     return {
-      id: c._id,
+      id: colaboracion._id,
       proyecto,
       rol: perfil?.descripcion ?? "Sin perfil",
-      anonima: Boolean(c.anonima),
+      anonima: Boolean(colaboracion.anonima),
       // false si se dio de baja (ella o el colectivo); bajaPor dice quién: 'persona' | 'colectivo'
-      activa: Boolean(c.activo),
-      bajaPor: c.bajaPor ?? null,
-      valorada: valoradas.has(String(c._id)),
+      activa: Boolean(colaboracion.activo),
+      bajaPor: colaboracion.bajaPor ?? null,
+      valorada: valoradas.has(String(colaboracion._id)),
     };
   });
 }
@@ -193,7 +193,7 @@ async function idsDeColaboracionesValoradas(id) {
   const { data } = await api.get(`/personaColaboradora/${id}/valoraciones`, {
     params: { direccion: "emitidas" },
   });
-  return new Set(data.map((v) => String(v.colaboracion)));
+  return new Set(data.map((valoracion) => String(valoracion.colaboracion)));
 }
 
 // DELETE /colaboraciones/:id → baja lógica (permanente: habría que volver a postularse).
@@ -216,11 +216,11 @@ export async function valorarColectivo(idColaboracion, { puntaje, texto }) {
 // GET /colaboradoras/:id/notificaciones → avisos automáticos, del más nuevo al más viejo.
 export async function obtenerNotificaciones(id) {
   const { data } = await api.get(`/colaboradoras/${id}/notificaciones`);
-  return data.map((n) => ({
-    id: n._id,
-    texto: n.texto,
-    cuando: haceCuanto(n.createdAt),
-    proyectoId: n.proyecto?._id ?? n.proyecto ?? null,
+  return data.map((notificacion) => ({
+    id: notificacion._id,
+    texto: notificacion.texto,
+    cuando: haceCuanto(notificacion.createdAt),
+    proyectoId: notificacion.proyecto?._id ?? notificacion.proyecto ?? null,
   }));
 }
 
@@ -233,7 +233,7 @@ export async function obtenerProyectosAcordes(id, { pagina = 1, limite = 20 } = 
     api.get(`/colaboradoras/${id}/proyectos-acordes`, { params: { pagina, limite } }),
     nombresDeHabilidades(),
   ]);
-  return { ...data, resultados: data.resultados.map((p) => aProyectoDeLaVista(p, nombres)) };
+  return { ...data, resultados: data.resultados.map((proyecto) => aProyectoDeLaVista(proyecto, nombres)) };
 }
 
 // ───── 6. Panel ─────
@@ -252,11 +252,11 @@ export async function obtenerPanel(id) {
     ]);
   return {
     nombre: perfil.nombreFantasia,
-    pendientes: postulaciones.filter((p) => p.estado === "pendiente").length,
-    proyectosActivos: colaboraciones.filter((c) => c.activa && !c.proyecto.finalizado).length,
-    mensajes: mensajes.filter((m) => m.emisor === "colectivo" && !m.leido).length,
+    pendientes: postulaciones.filter((postulacion) => postulacion.estado === "pendiente").length,
+    proyectosActivos: colaboraciones.filter((colaboracion) => colaboracion.activa && !colaboracion.proyecto.finalizado).length,
+    mensajes: mensajes.filter((mensaje) => mensaje.emisor === "colectivo" && !mensaje.leido).length,
     // Como mucho tres (una fila de tarjetas). El backend ya manda solo los que aceptan
     // postulaciones; el filtro es por las dudas (ej. si la fecha límite vence justo ahora).
-    sugeridos: acordes.resultados.filter((p) => p.estado === "abierto").slice(0, 3),
+    sugeridos: acordes.resultados.filter((proyecto) => proyecto.estado === "abierto").slice(0, 3),
   };
 }

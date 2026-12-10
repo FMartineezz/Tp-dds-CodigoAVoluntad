@@ -75,8 +75,11 @@ describe("PerfilService.crearPerfil", () => {
       modalidadDeColaboracion: "incentivo_economico",
       cantidadMaxima: 4,
     });
-    expect(nuevo.habilidadesRequeridas.map((h) => h.codigo)).toEqual(["backend", "frontend"]);
-    expect(nuevo.habilidadesOpcionales.map((h) => h.codigo)).toEqual(["testing"]);
+    expect(nuevo.habilidadesRequeridas.map((habilidad) => habilidad.codigo)).toEqual([
+      "backend",
+      "frontend",
+    ]);
+    expect(nuevo.habilidadesOpcionales.map((habilidad) => habilidad.codigo)).toEqual(["testing"]);
   });
 
   test("falla listando los códigos que no existen", async () => {
@@ -111,7 +114,7 @@ describe("PerfilService.prepararCambios", () => {
 
     // Validación
     expect(cambios.habilidadesRequeridas).toBeUndefined();
-    expect(cambios.habilidadesOpcionales.map((h) => h.codigo)).toEqual(["testing"]);
+    expect(cambios.habilidadesOpcionales.map((habilidad) => habilidad.codigo)).toEqual(["testing"]);
   });
 
   test("falla si alguna habilidad no existe", async () => {
@@ -141,7 +144,7 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
     expect(agregado._id).toBeDefined();
     const perfiles = await proyectoService.obtenerPerfiles(proyecto._id);
     expect(perfiles).toHaveLength(2);
-    const guardado = perfiles.find((p) => String(p._id) === String(agregado._id));
+    const guardado = perfiles.find((unPerfil) => String(unPerfil._id) === String(agregado._id));
     expect(guardado).toMatchObject({
       descripcion: "Testing",
       horas: 5,
@@ -290,7 +293,7 @@ describe("Perfiles de un proyecto (ProyectoService + PerfilService)", () => {
     // Validación
     expect(String(eliminado._id)).toBe(String(perfil._id));
     const guardado = await ProyectoModel.findById(proyecto._id).lean();
-    expect(ids(guardado.perfiles.map((p) => p._id))).toEqual([String(otro._id)]);
+    expect(ids(guardado.perfiles.map((unPerfil) => unPerfil._id))).toEqual([String(otro._id)]);
     await esperarAppError(
       proyectoService.obtenerPerfilPorId(proyecto._id, perfil._id),
       ErrorCatalog.PERFIL_NO_ENCONTRADO,

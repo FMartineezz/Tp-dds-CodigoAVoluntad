@@ -28,7 +28,7 @@ import { esError, mensajeDeError } from '../../api/errores.js';
 import { NOMBRES_DE_CONTACTO } from '../../api/colaboradora.js';
 import { NoEncontrado } from '../sistema/Errores.js';
 import { EstadoTag, PantallaCargando, PantallaDeError } from './auxiliares.js';
-import s from './Admin.module.css';
+import estilos from './Admin.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Botones para cambiar el estado: estado al que pasa → texto y variante del botón.
@@ -76,9 +76,9 @@ export default function DenunciaAdm() {
     try {
       await cambiarEstadoDenuncia(denuncia.id, estado);
       setAviso('Estado actualizado.');
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(e);
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(errorDelBackend);
     } finally {
       setGuardando(null);
     }
@@ -98,9 +98,9 @@ export default function DenunciaAdm() {
           ? `${denuncia.colectivo} quedó dado de baja y la denuncia, resuelta.`
           : `${denuncia.colectivo} quedó dado de baja.`
       );
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(e);
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(errorDelBackend);
     } finally {
       setDandoDeBaja(false);
       setBajaAbierta(false);
@@ -120,10 +120,10 @@ export default function DenunciaAdm() {
       {errorAccion && <Alert kind="error">{mensajeDeError(errorAccion)}</Alert>}
 
       {/* BLOQUE: qué pasó, tal como lo escribió la persona */}
-      <blockquote className={s.cita}>{denuncia.descripcion}</blockquote>
+      <blockquote className={estilos.cita}>{denuncia.descripcion}</blockquote>
 
       {/* BLOQUE: datos — fecha, colectivo, proyecto y quién denunció */}
-      <dl className={s.datos}>
+      <dl className={estilos.datos}>
         <dt>Fecha</dt>
         <dd>{fechaCorta(denuncia.fecha)}</dd>
         <dt>Colectivo</dt>
@@ -172,7 +172,7 @@ export default function DenunciaAdm() {
       </div>
 
       {/* BLOQUE: medida sobre el colectivo — darlo de baja, o aviso si ya lo está */}
-      <section className={s.medidas} aria-labelledby="h-medidas">
+      <section className={estilos.medidas} aria-labelledby="h-medidas">
         <Heading level={2} size="h4" id="h-medidas">Medidas sobre el colectivo</Heading>
         {denuncia.colectivoActivo ? (
           <>

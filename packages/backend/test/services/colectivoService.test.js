@@ -97,7 +97,7 @@ describe("ColectivoService", () => {
       });
 
       // Validación
-      expect(colectivos.map((c) => String(c._id))).toEqual([activo.id]);
+      expect(colectivos.map((colectivo) => String(colectivo._id))).toEqual([activo.id]);
       expect(total).toBe(1);
     });
 

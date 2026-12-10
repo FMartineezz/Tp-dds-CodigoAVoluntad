@@ -8,12 +8,12 @@
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Variante nueva: agregá la clase en Text.module.css y usala como variant="nueva".
  */
-import s from './Text.module.css';
+import estilos from './Text.module.css';
 import { cx } from '../../utilidades/cx.js';
 
 export default function Text({ as: Tag = 'p', variant = 'body', className, children, ...rest }) {
   return (
-    <Tag className={cx(s.text, s[variant], className)} {...rest}>
+    <Tag className={cx(estilos.text, estilos[variant], className)} {...rest}>
       {children}
     </Tag>
   );

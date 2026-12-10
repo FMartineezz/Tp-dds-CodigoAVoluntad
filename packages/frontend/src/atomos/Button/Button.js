@@ -12,7 +12,7 @@
  *      2) escribí su hover,
  *      3) usala como variant="warning". No hace falta tocar este archivo.
  */
-import s from './Button.module.css';
+import estilos from './Button.module.css';
 import { cx } from '../../utilidades/cx.js';
 import Spinner from '../Spinner/Spinner.js';
 
@@ -35,13 +35,13 @@ export default function Button({
 
   return (
     <Tag
-      className={cx(s.button, s[variant], size === 'lg' && s.large, fullWidth && s.fullWidth, className)}
+      className={cx(estilos.button, estilos[variant], size === 'lg' && estilos.large, fullWidth && estilos.fullWidth, className)}
       data-variant={variant}
       aria-disabled={bloqueado || undefined}
       aria-busy={loading || undefined}
-      onClick={(e) => {
-        if (bloqueado) return e.preventDefault();
-        onClick?.(e);
+      onClick={(evento) => {
+        if (bloqueado) return evento.preventDefault();
+        onClick?.(evento);
       }}
       {...props}
     >

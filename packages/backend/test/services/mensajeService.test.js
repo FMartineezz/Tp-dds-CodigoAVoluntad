@@ -13,44 +13,56 @@ import { MensajeModel } from "../../src/schemas/mensajeSchema.js";
 
 usarBaseDeDatos();
 
-const enviarDesdeColectivo = (e, texto = "Hola, ¿te interesa colaborar?") =>
-  mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, Emisor.COLECTIVO, texto);
+const enviarDesdeColectivo = (escenario, texto = "Hola, ¿te interesa colaborar?") =>
+  mensajeService.enviarMensaje(
+    escenario.colectivoId,
+    escenario.personaId,
+    escenario.proyectoId,
+    Emisor.COLECTIVO,
+    texto,
+  );
 
-const enviarDesdePersona = (e, texto = "¡Sí, me interesa!") =>
-  mensajeService.enviarMensaje(e.colectivoId, e.personaId, e.proyectoId, Emisor.PERSONA, texto);
+const enviarDesdePersona = (escenario, texto = "¡Sí, me interesa!") =>
+  mensajeService.enviarMensaje(
+    escenario.colectivoId,
+    escenario.personaId,
+    escenario.proyectoId,
+    Emisor.PERSONA,
+    texto,
+  );
 
 describe("MensajeService", () => {
   describe("envío desde el colectivo", () => {
     test("guarda el mensaje no leído entre el colectivo y la colaboradora", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       // Ejecución
-      const mensaje = await enviarDesdeColectivo(e, "Hola");
+      const mensaje = await enviarDesdeColectivo(escenario, "Hola");
 
       // Validación
       const guardado = await MensajeModel.findById(mensaje._id).lean();
       expect(guardado).toMatchObject({ emisor: Emisor.COLECTIVO, texto: "Hola", leido: false });
-      expect(guardado.colectivo.toString()).toBe(e.colectivoId);
-      expect(guardado.personaColaboradora.toString()).toBe(e.personaId);
-      expect(guardado.proyecto.toString()).toBe(e.proyectoId);
+      expect(guardado.colectivo.toString()).toBe(escenario.colectivoId);
+      expect(guardado.personaColaboradora.toString()).toBe(escenario.personaId);
+      expect(guardado.proyecto.toString()).toBe(escenario.proyectoId);
       expect(guardado.date).toBeInstanceOf(Date);
     });
 
     test("no puede escribir sobre un proyecto que no es propio", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const otroColectivo = await crearColectivo();
       const proyectoAjeno = await crearProyecto({
         colectivo: otroColectivo,
-        perfiles: [{ habilidadesRequeridas: [e.habilidad.codigo] }],
+        perfiles: [{ habilidadesRequeridas: [escenario.habilidad.codigo] }],
       });
 
       // Ejecución y Validación
       await esperarAppError(
         mensajeService.enviarMensaje(
-          e.colectivoId,
-          e.personaId,
+          escenario.colectivoId,
+          escenario.personaId,
           proyectoAjeno.id,
           Emisor.COLECTIVO,
           "Hola",
@@ -62,10 +74,10 @@ describe("MensajeService", () => {
     });
 
     test("no puede escribirle a una colaboradora que bloquea los mensajes internos", async () => {
-      const e = await armarEscenario({ bloquearMensajeInterno: true });
+      const escenario = await armarEscenario({ bloquearMensajeInterno: true });
 
       await esperarAppError(
-        enviarDesdeColectivo(e),
+        enviarDesdeColectivo(escenario),
         ErrorCatalog.MENSAJE_DESTINATARIA_NO_ACEPTA,
         403,
       );
@@ -73,20 +85,20 @@ describe("MensajeService", () => {
     });
 
     test("falla con 404 si el colectivo, la colaboradora o el proyecto no existen", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       await esperarAppError(
-        enviarDesdeColectivo({ ...e, colectivoId: idInexistente() }),
+        enviarDesdeColectivo({ ...escenario, colectivoId: idInexistente() }),
         ErrorCatalog.COLECTIVO_NO_ENCONTRADO,
         404,
       );
       await esperarAppError(
-        enviarDesdeColectivo({ ...e, personaId: idInexistente() }),
+        enviarDesdeColectivo({ ...escenario, personaId: idInexistente() }),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );
       await esperarAppError(
-        enviarDesdeColectivo({ ...e, proyectoId: idInexistente() }),
+        enviarDesdeColectivo({ ...escenario, proyectoId: idInexistente() }),
         ErrorCatalog.PROYECTO_NO_ENCONTRADO,
         404,
       );
@@ -95,10 +107,10 @@ describe("MensajeService", () => {
 
   describe("respuesta de la colaboradora", () => {
     test("no puede escribir si el colectivo no la contactó antes", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       await esperarAppError(
-        enviarDesdePersona(e),
+        enviarDesdePersona(escenario),
         ErrorCatalog.MENSAJE_SIN_CONVERSACION_PREVIA,
         403,
       );
@@ -107,11 +119,11 @@ describe("MensajeService", () => {
 
     test("puede responder cuando hay una conversación previa sobre el proyecto", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await enviarDesdeColectivo(e);
+      const escenario = await armarEscenario();
+      await enviarDesdeColectivo(escenario);
 
       // Ejecución
-      const respuesta = await enviarDesdePersona(e, "¡Me sumo!");
+      const respuesta = await enviarDesdePersona(escenario, "¡Me sumo!");
 
       // Validación
       const guardado = await MensajeModel.findById(respuesta._id).lean();
@@ -120,16 +132,16 @@ describe("MensajeService", () => {
 
     test("una conversación sobre otro proyecto del colectivo no la habilita", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const otroProyecto = await crearProyecto({
-        colectivo: e.colectivo,
-        perfiles: [{ habilidadesRequeridas: [e.habilidad.codigo] }],
+        colectivo: escenario.colectivo,
+        perfiles: [{ habilidadesRequeridas: [escenario.habilidad.codigo] }],
       });
-      await enviarDesdeColectivo({ ...e, proyectoId: otroProyecto.id });
+      await enviarDesdeColectivo({ ...escenario, proyectoId: otroProyecto.id });
 
       // Ejecución y Validación
       await esperarAppError(
-        enviarDesdePersona(e),
+        enviarDesdePersona(escenario),
         ErrorCatalog.MENSAJE_SIN_CONVERSACION_PREVIA,
         403,
       );
@@ -139,28 +151,30 @@ describe("MensajeService", () => {
   describe("listados", () => {
     test("ambos lados ven la conversación completa (enviados y recibidos)", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const otro = await armarEscenario();
-      await enviarDesdeColectivo(e, "Primero");
-      await enviarDesdePersona(e, "Segundo");
+      await enviarDesdeColectivo(escenario, "Primero");
+      await enviarDesdePersona(escenario, "Segundo");
       await enviarDesdeColectivo(otro, "De otra conversación");
 
       // Ejecución
-      const deLaColaboradora = await mensajeService.verMensajesColaboradora(e.personaId);
-      const delColectivo = await mensajeService.verMensajesColectivo(e.colectivoId);
+      const deLaColaboradora = await mensajeService.verMensajesColaboradora(escenario.personaId);
+      const delColectivo = await mensajeService.verMensajesColectivo(escenario.colectivoId);
 
       // Validación
-      expect(deLaColaboradora.map((m) => m.texto)).toEqual(["Primero", "Segundo"]);
-      expect(delColectivo.map((m) => m.texto)).toEqual(["Primero", "Segundo"]);
-      expect(delColectivo[0].proyecto.titulo).toBe(e.proyecto.titulo);
-      expect(deLaColaboradora[0].colectivo.nombre).toBe(e.colectivo.nombre);
+      expect(deLaColaboradora.map((mensaje) => mensaje.texto)).toEqual(["Primero", "Segundo"]);
+      expect(delColectivo.map((mensaje) => mensaje.texto)).toEqual(["Primero", "Segundo"]);
+      expect(delColectivo[0].proyecto.titulo).toBe(escenario.proyecto.titulo);
+      expect(deLaColaboradora[0].colectivo.nombre).toBe(escenario.colectivo.nombre);
     });
 
     test("el listado del colectivo no expone los contactos de la colaboradora", async () => {
-      const e = await armarEscenario({ contactos: [{ tipo: "email", valor: "ana@mail.test" }] });
-      await enviarDesdeColectivo(e);
+      const escenario = await armarEscenario({
+        contactos: [{ tipo: "email", valor: "ana@mail.test" }],
+      });
+      await enviarDesdeColectivo(escenario);
 
-      const mensajes = await mensajeService.verMensajesColectivo(e.colectivoId);
+      const mensajes = await mensajeService.verMensajesColectivo(escenario.colectivoId);
 
       expect(mensajes[0].personaColaboradora.contactos).toBeUndefined();
     });
@@ -182,16 +196,16 @@ describe("MensajeService", () => {
   describe("marcarComoLeidos", () => {
     test("la colaboradora marca como leídos solo los mensajes que le envió el colectivo", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await enviarDesdeColectivo(e, "Uno");
-      await enviarDesdeColectivo(e, "Dos");
-      await enviarDesdePersona(e, "Respuesta");
+      const escenario = await armarEscenario();
+      await enviarDesdeColectivo(escenario, "Uno");
+      await enviarDesdeColectivo(escenario, "Dos");
+      await enviarDesdePersona(escenario, "Respuesta");
 
       // Ejecución
       const resultado = await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
+        escenario.colectivoId,
+        escenario.personaId,
+        escenario.proyectoId,
         Emisor.PERSONA,
         true,
       );
@@ -203,14 +217,14 @@ describe("MensajeService", () => {
     });
 
     test("el colectivo marca como leídas las respuestas de la colaboradora", async () => {
-      const e = await armarEscenario();
-      await enviarDesdeColectivo(e);
-      await enviarDesdePersona(e);
+      const escenario = await armarEscenario();
+      await enviarDesdeColectivo(escenario);
+      await enviarDesdePersona(escenario);
 
       const resultado = await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
+        escenario.colectivoId,
+        escenario.personaId,
+        escenario.proyectoId,
         Emisor.COLECTIVO,
         true,
       );
@@ -220,20 +234,20 @@ describe("MensajeService", () => {
     });
 
     test("volver a marcar no actualiza nada", async () => {
-      const e = await armarEscenario();
-      await enviarDesdeColectivo(e);
+      const escenario = await armarEscenario();
+      await enviarDesdeColectivo(escenario);
       await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
+        escenario.colectivoId,
+        escenario.personaId,
+        escenario.proyectoId,
         Emisor.PERSONA,
         true,
       );
 
       const resultado = await mensajeService.marcarComoLeidos(
-        e.colectivoId,
-        e.personaId,
-        e.proyectoId,
+        escenario.colectivoId,
+        escenario.personaId,
+        escenario.proyectoId,
         Emisor.PERSONA,
         true,
       );
@@ -242,13 +256,13 @@ describe("MensajeService", () => {
     });
 
     test("falla con 404 si el colectivo o la colaboradora no existen", async () => {
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       await esperarAppError(
         mensajeService.marcarComoLeidos(
           idInexistente(),
-          e.personaId,
-          e.proyectoId,
+          escenario.personaId,
+          escenario.proyectoId,
           "persona",
           true,
         ),
@@ -257,9 +271,9 @@ describe("MensajeService", () => {
       );
       await esperarAppError(
         mensajeService.marcarComoLeidos(
-          e.colectivoId,
+          escenario.colectivoId,
           idInexistente(),
-          e.proyectoId,
+          escenario.proyectoId,
           "persona",
           true,
         ),
@@ -272,7 +286,7 @@ describe("MensajeService", () => {
   describe("replicación por medios externos", () => {
     test("enviar a una colaboradora con email, sms y whatsapp no interrumpe el envío interno", async () => {
       // Preparación
-      const e = await armarEscenario({
+      const escenario = await armarEscenario({
         contactos: [
           { tipo: "email", valor: "ana@mail.test" },
           { tipo: "sms", valor: "1122334455" },
@@ -281,7 +295,7 @@ describe("MensajeService", () => {
       });
 
       // Ejecución
-      const mensaje = await enviarDesdeColectivo(e, "Mensaje replicado");
+      const mensaje = await enviarDesdeColectivo(escenario, "Mensaje replicado");
 
       // Validación
       expect(await MensajeModel.exists({ _id: mensaje._id })).toBeTruthy();

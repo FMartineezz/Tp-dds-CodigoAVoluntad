@@ -62,7 +62,7 @@ Mostrar algo solo si se cumple una condición:
 ### Listas con `map` y `key`
 Para dibujar un elemento por cada ítem de un array:
 ```jsx
-{proyectos.map((p) => <ProyectoCard key={p.id} p={p} />)}
+{proyectos.map((proyecto) => <ProyectoCard key={proyecto.id} proyecto={proyecto} />)}
 ```
 `key` es un identificador único por ítem: React lo necesita para no confundirse al reordenar.
 

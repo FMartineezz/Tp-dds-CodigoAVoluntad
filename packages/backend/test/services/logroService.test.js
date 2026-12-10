@@ -64,7 +64,7 @@ describe("LogroService.crearLogro", () => {
 
     // Validación
     const logros = await logroService.obtenerLogros(proyectoId);
-    expect(logros.reduce((total, l) => total + l.porcentaje, 0)).toBe(100);
+    expect(logros.reduce((total, unLogro) => total + unLogro.porcentaje, 0)).toBe(100);
   });
 
   test("rechaza un logro que haría superar el 100%", async () => {
@@ -111,7 +111,7 @@ describe("LogroService consultas", () => {
     const logros = await logroService.obtenerLogros(proyectoId);
 
     // Validación
-    expect(logros.map((l) => l.descripcion)).toEqual(["MVP", "Beta"]);
+    expect(logros.map((unLogro) => unLogro.descripcion)).toEqual(["MVP", "Beta"]);
   });
 
   test("obtenerLogros devuelve vacío si el proyecto no tiene logros", async () => {
@@ -238,9 +238,9 @@ describe("LogroService.eliminarLogro", () => {
 
     // Validación
     expect(eliminado).toMatchObject(logro("MVP", 70));
-    expect((await logroService.obtenerLogros(proyectoId)).map((l) => l.descripcion)).toEqual([
-      "Beta",
-    ]);
+    expect(
+      (await logroService.obtenerLogros(proyectoId)).map((unLogro) => unLogro.descripcion),
+    ).toEqual(["Beta"]);
     await logroService.crearLogro(proyectoId, logro("Release", 70));
   });
 

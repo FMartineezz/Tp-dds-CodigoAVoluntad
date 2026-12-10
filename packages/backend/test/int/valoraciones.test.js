@@ -7,10 +7,10 @@ import ErrorCatalog from "../../src/errors/errorCatalog.js";
 usarBaseDeDatos();
 
 async function colaboracionDadaDeBaja() {
-  const e = await armarEscenario();
-  const { colaboracionId } = await crearColaboracion(e);
+  const escenario = await armarEscenario();
+  const { colaboracionId } = await crearColaboracion(escenario);
   await request(app).delete(`/colaboraciones/${colaboracionId}`);
-  return { e, colaboracionId };
+  return { escenario, colaboracionId };
 }
 
 const valorar = (body) => request(app).post("/valoraciones").send(body);
@@ -37,8 +37,8 @@ describe("Valoraciones (HTTP)", () => {
     });
 
     test("responde 400 si la colaboración no finalizó", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
 
       const respuesta = await valorar({ colaboracionId, evaluador: "persona", puntaje: 4 });
 
@@ -112,37 +112,39 @@ describe("Valoraciones (HTTP)", () => {
 
   describe("GET de valoraciones", () => {
     async function conValoracionesCruzadas() {
-      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+      const { escenario, colaboracionId } = await colaboracionDadaDeBaja();
       await valorar({ colaboracionId, evaluador: "colectivo", puntaje: 5 });
       await valorar({ colaboracionId, evaluador: "persona", puntaje: 2 });
-      return e;
+      return escenario;
     }
 
     test("GET /personaColaboradora/:id/valoraciones devuelve recibidas o emitidas", async () => {
-      const e = await conValoracionesCruzadas();
+      const escenario = await conValoracionesCruzadas();
 
-      const recibidas = await request(app).get(`/personaColaboradora/${e.personaId}/valoraciones`);
+      const recibidas = await request(app).get(
+        `/personaColaboradora/${escenario.personaId}/valoraciones`,
+      );
       const emitidas = await request(app).get(
-        `/personaColaboradora/${e.personaId}/valoraciones?direccion=emitidas`,
+        `/personaColaboradora/${escenario.personaId}/valoraciones?direccion=emitidas`,
       );
 
       expect(recibidas.status).toBe(200);
-      expect(recibidas.body.map((v) => v.puntaje)).toEqual([5]);
+      expect(recibidas.body.map((valoracion) => valoracion.puntaje)).toEqual([5]);
       expect(emitidas.status).toBe(200);
-      expect(emitidas.body.map((v) => v.puntaje)).toEqual([2]);
+      expect(emitidas.body.map((valoracion) => valoracion.puntaje)).toEqual([2]);
     });
 
     test("GET /colectivo/:id/valoraciones devuelve recibidas o emitidas", async () => {
-      const e = await conValoracionesCruzadas();
+      const escenario = await conValoracionesCruzadas();
 
-      const recibidas = await request(app).get(`/colectivo/${e.colectivoId}/valoraciones`);
+      const recibidas = await request(app).get(`/colectivo/${escenario.colectivoId}/valoraciones`);
       const emitidas = await request(app).get(
-        `/colectivo/${e.colectivoId}/valoraciones?direccion=emitidas`,
+        `/colectivo/${escenario.colectivoId}/valoraciones?direccion=emitidas`,
       );
 
       expect(recibidas.status).toBe(200);
-      expect(recibidas.body.map((v) => v.puntaje)).toEqual([2]);
-      expect(emitidas.body.map((v) => v.puntaje)).toEqual([5]);
+      expect(recibidas.body.map((valoracion) => valoracion.puntaje)).toEqual([2]);
+      expect(emitidas.body.map((valoracion) => valoracion.puntaje)).toEqual([5]);
     });
 
     test("responden 404 si la persona o el colectivo no existen", async () => {

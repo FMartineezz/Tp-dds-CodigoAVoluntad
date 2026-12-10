@@ -67,7 +67,7 @@ export default function PanelOrg() {
   let proyectosAbiertos;
   if (cargando) {
     // Caso 1: todavía está cargando, se muestran tarjetas grises de relleno.
-    proyectosAbiertos = <CardsSkeleton n={2} />;
+    proyectosAbiertos = <CardsSkeleton cantidad={2} />;
   } else if (abiertos.length > 0) {
     // Caso 2: hay proyectos abiertos, se dibuja una tarjeta por cada uno.
     // `key` le permite a React distinguir cada tarjeta
@@ -77,7 +77,7 @@ export default function PanelOrg() {
         {abiertos.map((proyecto) => (
           <ProyectoCard
             key={proyecto.id}
-            p={proyecto}
+            proyecto={proyecto}
             footer={
               <Button as={Link} to={`/org/proyectos/${proyecto.id}/editar`} variant="secondary">
                 Editar

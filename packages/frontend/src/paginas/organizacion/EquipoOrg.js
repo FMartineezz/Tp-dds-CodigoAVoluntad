@@ -33,7 +33,7 @@ import {
 } from '../../api/organizacion.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import { esNoEncontrado, obtenerMiProyecto } from './auxiliares.js';
-import s from './Organizacion.module.css';
+import estilos from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 import { fotoDe } from '../../datos/fotos.js';
 
@@ -102,7 +102,7 @@ export default function EquipoOrg() {
 
   // Descripción del perfil de un integrante (la colaboración trae solo el id del perfil).
   function perfilDe(integrante) {
-    const perfil = proyecto?.perfiles.find((p) => String(p.id) === String(integrante.perfilId));
+    const perfil = proyecto?.perfiles.find((perfilDelProyecto) => String(perfilDelProyecto.id) === String(integrante.perfilId));
     return perfil?.descripcion ?? 'Perfil';
   }
 
@@ -118,9 +118,9 @@ export default function EquipoOrg() {
     try {
       await accion();
       setAviso(textoExito);
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(mensajeDeError(e));
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(mensajeDeError(errorDelBackend));
     } finally {
       setEnviando(false);
       setAValorar(null);
@@ -189,7 +189,7 @@ export default function EquipoOrg() {
   let contenidoDelEquipo;
   if (cargando) {
     // Caso 1: está cargando, tarjetas grises de relleno.
-    contenidoDelEquipo = <CardsSkeleton n={3} />;
+    contenidoDelEquipo = <CardsSkeleton cantidad={3} />;
   } else if (equipo.length === 0) {
     // Caso 2: no hay nadie en el equipo, se invita a revisar postulaciones.
     contenidoDelEquipo = (
@@ -205,8 +205,8 @@ export default function EquipoOrg() {
     contenidoDelEquipo = (
       <Grid>
         {equipo.map((integrante) => (
-          <div key={integrante.id} className={s.miembro}>
-            <div className={s.identidad}>
+          <div key={integrante.id} className={estilos.miembro}>
+            <div className={estilos.identidad}>
               <Avatar nombre={nombreDe(integrante)} size={56} foto={integrante.persona?.foto || fotoDe(integrante.persona?.id)} />
               <div>
                 {/* Si no es anónima, el nombre lleva a su perfil. */}
@@ -252,7 +252,7 @@ export default function EquipoOrg() {
       {/* BLOQUE: Diálogo de valoración — abierto solo si hay alguien elegida para valorar */}
       <ValoracionDialog
         open={!!aValorar}
-        a={nombreDe(aValorar)}
+        nombre={nombreDe(aValorar)}
         loading={enviando}
         onCancel={() => setAValorar(null)}
         onConfirm={alConfirmarValoracion}

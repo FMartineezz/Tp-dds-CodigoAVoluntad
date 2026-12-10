@@ -14,7 +14,7 @@ import { useRef, useState } from 'react';
 import { Avatar, Button } from '../../atomos';
 import { borrarFoto, subirFoto } from '../../api/fotos.js';
 import { mensajeDeError } from '../../api/errores.js';
-import s from './SubirFoto.module.css';
+import estilos from './SubirFoto.module.css';
 
 // El error puede venir del backend (tiene response) o de leer la imagen en el navegador.
 const textoDeError = (error) => (error.response ? mensajeDeError(error) : error.message);
@@ -36,8 +36,8 @@ export function SubirFoto({ recurso, id, nombre, foto, fotoDeRespaldo, square = 
     setError('');
     try {
       alCambiar(await subirFoto(recurso, id, archivo));
-    } catch (e) {
-      setError(textoDeError(e));
+    } catch (errorDelBackend) {
+      setError(textoDeError(errorDelBackend));
     } finally {
       setTrabajando(null);
     }
@@ -49,19 +49,19 @@ export function SubirFoto({ recurso, id, nombre, foto, fotoDeRespaldo, square = 
     try {
       await borrarFoto(recurso, id);
       alCambiar(null);
-    } catch (e) {
-      setError(textoDeError(e));
+    } catch (errorDelBackend) {
+      setError(textoDeError(errorDelBackend));
     } finally {
       setTrabajando(null);
     }
   }
 
   return (
-    <div className={s.subirFoto}>
+    <div className={estilos.subirFoto}>
       <Avatar nombre={nombre || '?'} size={96} square={square} foto={foto || fotoDeRespaldo} />
-      <div className={s.acciones}>
+      <div className={estilos.acciones}>
         <input ref={entrada} type="file" accept="image/*" hidden onChange={alElegirArchivo} />
-        <div className={s.botones}>
+        <div className={estilos.botones}>
           <Button
             variant="secondary"
             loading={trabajando === 'subiendo'}
@@ -76,8 +76,8 @@ export function SubirFoto({ recurso, id, nombre, foto, fotoDeRespaldo, square = 
             </Button>
           )}
         </div>
-        <span className={s.ayuda}>JPG o PNG. Se recorta cuadrada.</span>
-        {error && <span className={s.error} role="alert">{error}</span>}
+        <span className={estilos.ayuda}>JPG o PNG. Se recorta cuadrada.</span>
+        {error && <span className={estilos.error} role="alert">{error}</span>}
       </div>
     </div>
   );

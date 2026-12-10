@@ -17,7 +17,7 @@ export function obtenerHabilidades() {
     catalogo = api
       .get('/habilidades')
       .then(({ data }) =>
-        data.map((h) => ({ id: h._id, titulo: h.titulo, codigo: h.codigo, descripcion: h.descripcion }))
+        data.map((habilidad) => ({ id: habilidad._id, titulo: habilidad.titulo, codigo: habilidad.codigo, descripcion: habilidad.descripcion }))
       )
       .catch((error) => {
         // Si falló, se olvida para que el próximo intento vuelva a pedirlo.
@@ -30,7 +30,7 @@ export function obtenerHabilidades() {
 
 export async function nombresDeHabilidades() {
   const habilidades = await obtenerHabilidades();
-  return new Map(habilidades.map((h) => [h.id, h.titulo]));
+  return new Map(habilidades.map((habilidad) => [habilidad.id, habilidad.titulo]));
 }
 
 // Traduce una lista de ids a títulos con el Map de nombresDeHabilidades().

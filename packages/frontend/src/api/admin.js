@@ -34,14 +34,14 @@ export const ESTADOS_DE_REPORTE = {
 // ───── Denuncias ─────
 
 // ADAPTADOR: denuncia del backend → lo que usan las pantallas.
-function aDenunciaDeLaVista(d) {
+function aDenunciaDeLaVista(denuncia) {
   return {
-    id: d._id ?? d.id,
-    descripcion: d.descripcion,
-    fecha: new Date(d.fecha),
-    estado: d.estado,
-    colectivoId: d.colectivoId,
-    colectivo: d.colectivoNombre ?? '',
+    id: denuncia._id ?? denuncia.id,
+    descripcion: denuncia.descripcion,
+    fecha: new Date(denuncia.fecha),
+    estado: denuncia.estado,
+    colectivoId: denuncia.colectivoId,
+    colectivo: denuncia.colectivoNombre ?? '',
   };
 }
 
@@ -84,14 +84,14 @@ export async function cambiarEstadoDenuncia(id, estado) {
 // GET /admin/reportes?estado= → los más nuevos primero.
 export async function obtenerReportes(estado) {
   const { data } = await api.get('/admin/reportes', { params: sinVacios({ estado }) });
-  return data.map((r) => ({
-    id: r._id,
-    tipo: r.tipo,
-    descripcion: r.descripcion,
-    pantalla: r.pantalla,
-    correo: r.correo,
-    estado: r.estado,
-    fecha: new Date(r.fecha),
+  return data.map((reporte) => ({
+    id: reporte._id,
+    tipo: reporte.tipo,
+    descripcion: reporte.descripcion,
+    pantalla: reporte.pantalla,
+    correo: reporte.correo,
+    estado: reporte.estado,
+    fecha: new Date(reporte.fecha),
   }));
 }
 
@@ -111,7 +111,7 @@ export async function darDeBajaColectivo(id) {
 // fechaDeBaja sale de `updatedAt`: después de la baja el colectivo ya no se modifica.
 export async function obtenerColectivosDadosDeBaja() {
   const { data } = await api.get('/admin/colectivos/bajas');
-  return data.map((c) => ({ ...aColectivoDeLaVista(c), fechaDeBaja: new Date(c.updatedAt) }));
+  return data.map((colectivo) => ({ ...aColectivoDeLaVista(colectivo), fechaDeBaja: new Date(colectivo.updatedAt) }));
 }
 
 // DELETE /colaboradoras/:id → la cuenta se anonimiza (sus datos públicos se borran).

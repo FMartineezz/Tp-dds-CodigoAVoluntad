@@ -48,11 +48,11 @@ export const ENLACES_PIE = [
 
 /** Convierte el menú de un rol en los destinos de la barra inferior (móvil). */
 export function destinosMovil(rol, noLeidos = 0) {
-  return MENUS[rol].map(([to, label, end], i) => ({
+  return MENUS[rol].map(([to, label, end], indice) => ({
     to,
     end,
     label: ETIQUETA_MOVIL[label] || label,
-    icon: ICONOS[rol][i],
+    icon: ICONOS[rol][indice],
     badge: label === "Mensajes" ? noLeidos : 0,
   }));
 }

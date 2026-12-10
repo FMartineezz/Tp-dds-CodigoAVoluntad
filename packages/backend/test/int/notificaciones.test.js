@@ -60,8 +60,8 @@ describe("Notificaciones (HTTP)", () => {
     // Ejecución
     const { body: proyecto, status } = await crearProyectoHttp(colectivo, [habilidad.codigo]);
     const respuesta = await esperarHasta(async () => {
-      const r = await request(app).get(`/colaboradoras/${persona.id}/notificaciones`);
-      return r.body.length > 0 ? r : null;
+      const notificaciones = await request(app).get(`/colaboradoras/${persona.id}/notificaciones`);
+      return notificaciones.body.length > 0 ? notificaciones : null;
     });
     await esperarListeners();
 
@@ -83,8 +83,8 @@ describe("Notificaciones (HTTP)", () => {
     // Ejecución
     const { body: persona, status } = await crearColaboradoraHttp([habilidad.codigo]);
     const respuesta = await esperarHasta(async () => {
-      const r = await request(app).get(`/colectivos/${colectivo.id}/notificaciones`);
-      return r.body.length > 0 ? r : null;
+      const notificaciones = await request(app).get(`/colectivos/${colectivo.id}/notificaciones`);
+      return notificaciones.body.length > 0 ? notificaciones : null;
     });
     await esperarListeners();
 

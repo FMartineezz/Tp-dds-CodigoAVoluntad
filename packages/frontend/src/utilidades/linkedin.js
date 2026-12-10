@@ -28,7 +28,7 @@ export async function leerExportDeLinkedin(archivo) {
 
   const perfil = csvs["profile.csv"]?.[0] ?? {};
   const mails = csvs["email addresses.csv"] ?? [];
-  const mailPrincipal = (mails.find((m) => m["Primary"] === "Yes") ?? mails[0])?.["Email Address"];
+  const mailPrincipal = (mails.find((mail) => mail["Primary"] === "Yes") ?? mails[0])?.["Email Address"];
   const github = (perfil["Websites"] ?? "").match(
     /https?:\/\/(www\.)?(github|gitlab)\.com\/[^\s\]),]+/i,
   )?.[0];
@@ -42,10 +42,10 @@ export async function leerExportDeLinkedin(archivo) {
     bio: perfil["Summary"],
     github,
     mail: mailPrincipal,
-    habilidades: (csvs["skills.csv"] ?? []).map((f) => f["Name"]).filter(Boolean),
+    habilidades: (csvs["skills.csv"] ?? []).map((fila) => fila["Name"]).filter(Boolean),
   };
 
-  if (Object.values(resultado).every((v) => !v || v.length === 0)) {
+  if (Object.values(resultado).every((valor) => !valor || valor.length === 0)) {
     throw new Error("No encontramos datos de perfil en ese archivo. ¿Es el export de LinkedIn?");
   }
   return resultado;

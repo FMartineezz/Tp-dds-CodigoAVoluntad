@@ -74,7 +74,9 @@ describe("Búsquedas (HTTP)", () => {
 
       // Validación
       expect(respuesta.status).toBe(200);
-      expect(respuesta.body.resultados.map((c) => c.nombreFantasia).sort()).toEqual(["ada", "dan"]);
+      expect(
+        respuesta.body.resultados.map((colaboradora) => colaboradora.nombreFantasia).sort(),
+      ).toEqual(["ada", "dan"]);
       respuesta.body.resultados.forEach((colaboradora) =>
         expect(colaboradora).not.toHaveProperty("contactos"),
       );
@@ -123,7 +125,7 @@ describe("Búsquedas (HTTP)", () => {
 
       // Validación
       expect(respuesta.status).toBe(200);
-      expect(respuesta.body.resultados.map((p) => p.titulo)).toEqual(["Backend"]);
+      expect(respuesta.body.resultados.map((proyecto) => proyecto.titulo)).toEqual(["Backend"]);
       expect(respuesta.body.resultados[0].colectivo).toMatchObject({ nombre: "Asamblea Norte" });
     });
 
@@ -145,7 +147,7 @@ describe("Búsquedas (HTTP)", () => {
       );
 
       // Validación
-      expect(respuesta.body.resultados.map((p) => p.titulo)).toEqual(["Abierto"]);
+      expect(respuesta.body.resultados.map((proyecto) => proyecto.titulo)).toEqual(["Abierto"]);
     });
 
     test("devuelve una lista vacía si no hay proyectos acordes", async () => {

@@ -82,7 +82,7 @@ export default function PostulacionesOrg() {
   if (cargando) {
     return (
       <div className={`container ${sh.page}`}>
-        <RowsSkeleton n={4} />
+        <RowsSkeleton cantidad={4} />
       </div>
     );
   }
@@ -141,9 +141,9 @@ export default function PostulacionesOrg() {
     try {
       await resolverPostulacion(postulacion.id, nuevoEstado);
       setAviso(textoExito);
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(mensajeDeError(e));
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(mensajeDeError(errorDelBackend));
     } finally {
       setEnviandoId(null);
     }

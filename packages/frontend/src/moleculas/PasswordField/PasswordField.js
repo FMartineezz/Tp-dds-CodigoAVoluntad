@@ -6,14 +6,14 @@
  */
 import { useState } from 'react';
 import { Checkbox, Field } from '../../atomos';
-import s from './PasswordField.module.css';
+import estilos from './PasswordField.module.css';
 
 export function PasswordField(props) {
   const [ver, setVer] = useState(false);
   return (
-    <div className={s.field}>
+    <div className={estilos.field}>
       <Field {...props} type={ver ? 'text' : 'password'} />
-      <Checkbox checked={ver} onChange={(e) => setVer(e.target.checked)}>Mostrar contraseña</Checkbox>
+      <Checkbox checked={ver} onChange={(evento) => setVer(evento.target.checked)}>Mostrar contraseña</Checkbox>
     </div>
   );
 }

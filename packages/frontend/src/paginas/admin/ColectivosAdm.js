@@ -48,7 +48,7 @@ function ColectivosDadosDeBaja({ alVolver }) {
 
   let contenido;
   if (cargando) {
-    contenido = <RowsSkeleton n={4} />;
+    contenido = <RowsSkeleton cantidad={4} />;
   } else if (error) {
     contenido = <Alert kind="error" title="No pudimos cargar los dados de baja">{mensajeDeError(error)}</Alert>;
   } else if (colectivos.length === 0) {
@@ -133,9 +133,9 @@ export default function ColectivosAdm() {
     try {
       await darDeBajaColectivo(aDarDeBaja.id);
       setAviso(`${aDarDeBaja.nombre} quedó dado de baja.`);
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(e);
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(errorDelBackend);
     } finally {
       setDandoDeBaja(false);
       setADarDeBaja(null);

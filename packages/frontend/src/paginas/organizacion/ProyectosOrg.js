@@ -30,7 +30,7 @@ import {
   obtenerPostulacionesDelColectivo,
   obtenerProyectosDelColectivo,
 } from '../../api/organizacion.js';
-import s from './Organizacion.module.css';
+import estilos from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Pide a la vez los proyectos del colectivo y sus postulaciones pendientes.
@@ -106,9 +106,9 @@ export default function ProyectosOrg() {
     try {
       await actualizarProyecto(paraFinalizar.id, { finalizado: true });
       setAviso(`Finalizaste «${paraFinalizar.titulo}».`);
-      setVersion((v) => v + 1); // vuelve a pedir los proyectos
-    } catch (e) {
-      setErrorAccion(mensajeDeError(e));
+      setVersion((anterior) => anterior + 1); // vuelve a pedir los proyectos
+    } catch (errorDelBackend) {
+      setErrorAccion(mensajeDeError(errorDelBackend));
     } finally {
       // `finally` corre siempre, haya salido bien o mal.
       setEnviando(false);
@@ -205,19 +205,19 @@ export default function ProyectosOrg() {
       {errorAccion && <Alert kind="error" onClose={() => setErrorAccion('')}>{errorAccion}</Alert>}
 
       {/* BLOQUE: Filtros — buscador por nombre y desplegable de estado */}
-      <div className={s.buscar}>
+      <div className={estilos.buscar}>
         <Field
           label="Buscar"
           type="search"
           placeholder="Nombre del proyecto"
           value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
+          onChange={(evento) => setBusqueda(evento.target.value)}
         />
         <Field
           as="select"
           label="Estado"
           value={filtroEstado}
-          onChange={(e) => setFiltroEstado(e.target.value)}
+          onChange={(evento) => setFiltroEstado(evento.target.value)}
         >
           <option value="todos">Todos</option>
           <option value="abierto">Abiertos</option>

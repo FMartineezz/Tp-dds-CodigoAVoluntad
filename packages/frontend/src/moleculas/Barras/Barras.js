@@ -7,22 +7,22 @@
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Una barra más: una fila más en el array datos.
  */
-import s from "./Barras.module.css";
+import estilos from "./Barras.module.css";
 
 export function Barras({ titulo, datos, unidad }) {
-  const max = Math.max(1, ...datos.map((d) => d[1]));
+  const max = Math.max(1, ...datos.map((dato) => dato[1]));
   return (
-    <figure className={s.grafico}>
+    <figure className={estilos.grafico}>
       <figcaption>{titulo}</figcaption>
       <ul>
-        {datos.map(([k, v]) => (
-          <li key={k}>
-            <span className={s.etiqueta}>{k}</span>
-            <span className={s.barra} aria-hidden="true">
-              <span style={{ width: `${(v / max) * 100}%` }} />
+        {datos.map(([etiqueta, valor]) => (
+          <li key={etiqueta}>
+            <span className={estilos.etiqueta}>{etiqueta}</span>
+            <span className={estilos.barra} aria-hidden="true">
+              <span style={{ width: `${(valor / max) * 100}%` }} />
             </span>
             <b>
-              {v}
+              {valor}
               <span className="sr-only"> {unidad}</span>
             </b>
           </li>

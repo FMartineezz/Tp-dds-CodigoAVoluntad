@@ -18,15 +18,15 @@ const PEDIDO_POR_ROL = {
 };
 
 export function useNotificaciones() {
-  const { rol, id } = useAuth();
-  const pedir = PEDIDO_POR_ROL[rol];
+  const { rol, id } = useAuth(); // quién tiene la sesión
+  const pedir = PEDIDO_POR_ROL[rol]; // el pedido q le toca a su rol
 
   // Sin sesión (o con un rol sin notificaciones) no se pide nada.
   // Si falla, queda la lista vacía en vez de romper la pantalla.
   const { cargando, datos } = usePedido(
     () => (pedir && id ? pedir(id).catch(() => []) : Promise.resolve([])),
-    [rol, id]
+    [rol, id] // si cambia la sesión, pide de nuevo
   );
 
-  return { cargando, notificaciones: datos ?? [] };
+  return { cargando, notificaciones: datos ?? [] }; // mientras carga, lista vacía
 }

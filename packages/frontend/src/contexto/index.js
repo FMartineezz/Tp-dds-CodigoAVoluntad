@@ -1,1 +1,1 @@
-export { AuthProvider, useAuth, Privada } from './Auth.js';
+export { AuthProvider, useAuth, Privada, EsperarSesion } from './Auth.js';

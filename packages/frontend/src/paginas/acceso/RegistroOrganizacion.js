@@ -33,7 +33,7 @@ import { useAuth } from "../../contexto";
 import { TIPOS, UBICACIONES, crearColectivo } from "../../api/colectivos.js";
 // piezas compartidas con el otro registro
 import { useForm, Resumen } from "./auxiliares.js";
-import s from "./Ingresar.module.css";
+import estilos from "./Ingresar.module.css";
 import sh from "../../plantillas/disposicion.module.css"; // sh = layout común (.page, .form…)
 
 export default function RegistroOrganizacion() {
@@ -91,9 +91,9 @@ export default function RegistroOrganizacion() {
     if (!valores.terminos) {
       erroresDelFormulario.terminos = "Tenés que aceptar los términos.";
     }
-    /*     if (!valores.captcha) {
+    if (!valores.captcha) {
       erroresDelFormulario.captcha = "Confirmá que no sos un robot.";
-    } */
+    }
     return erroresDelFormulario;
   }
 
@@ -131,7 +131,7 @@ export default function RegistroOrganizacion() {
         descripcion: valores.desc.trim(),
         tipoDeColectivo: valores.tipo,
         ubicacion: valores.ubicacion,
-        captchaToken: valores.captcha,
+        captcha: valores.captcha,
       });
       // Salió bien: sesión abierta con el colectivo nuevo y a su panel.
       entrar("org", creado.id);
@@ -224,7 +224,7 @@ export default function RegistroOrganizacion() {
             Acepto los <Link to="/terminos">términos y condiciones</Link>
           </Checkbox>
           {/* Aparece solo si hay error en términos (no se tildó y ya se tocó o se intentó enviar) */}
-          {errores.terminos && <p className={s.error}>{errores.terminos}</p>}
+          {errores.terminos && <p className={estilos.error}>{errores.terminos}</p>}
         </div>
       </div>
 

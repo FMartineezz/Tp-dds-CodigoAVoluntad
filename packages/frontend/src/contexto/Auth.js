@@ -1,22 +1,28 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/react-in-jsx-scope */
 /**
-- Sesión con Keycloak (rol: null | 'col' | 'org' | 'adm') y modo daltónico.
+ * Sesión con Keycloak (rol: null | 'col' | 'org' | 'adm') y modo daltónico.
  *
-- USO: useAuth() → { rol, id, entrar(), salir(), dalt, toggleDalt }.  <Privada rol="org"> protege una ruta.
+ * USO: useAuth() → { rol, id, cargandoSesion, entrar(), salir(), dalt, toggleDalt }.
+ *      <Privada rol="org"> protege una ruta.
+ *      <EsperarSesion> envuelve pantallas que deciden algo según haya sesión o no.
+ *   · cargandoSesion: true mientras Keycloak revisa si hay sesión (al abrir o recargar la app).
+ *     Las pantallas públicas se muestran igual; las privadas esperan con un esqueleto.
  */
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import keycloak from "../api/keycloack.js";
+import { RowsSkeleton } from "../moleculas";
+import sh from "../plantillas/disposicion.module.css";
 
 const Ctx = createContext(null);
 
 // Normaliza el rol al formato que esperan tus rutas ('col' | 'org' | 'adm')
 export const normalizarRol = (rolBackend) => {
   if (!rolBackend) return null;
-  const r = rolBackend.toLowerCase();
-  if (r === "col" || r === "org" || r === "adm") return r;
-  if (r === "admin") return "adm";
+  const rol = rolBackend.toLowerCase();
+  if (rol === "col" || rol === "org" || rol === "adm") return rol;
+  if (rol === "admin") return "adm";
   return null;
 };
 
@@ -57,7 +63,7 @@ export function AuthProvider({ children }) {
 
     // Si el token de Keycloak trae rol admin, entra directo sin tocar el backend
     const rolesToken = keycloak.tokenParsed?.realm_access?.roles || [];
-    if (rolesToken.some((r) => ["admin", "adm"].includes(r.toLowerCase()))) {
+    if (rolesToken.some((rolDelToken) => ["admin", "adm"].includes(rolDelToken.toLowerCase()))) {
       setPerfilCompletado(true);
       setRol("adm");
       setUsuario(null);
@@ -128,10 +134,6 @@ export function AuthProvider({ children }) {
     });
   };
 
-  if (!isReady) {
-    return <div>Cargando sesión...</div>;
-  }
-
   return (
     <Ctx.Provider
       value={{
@@ -139,7 +141,7 @@ export function AuthProvider({ children }) {
         entrar,
         salir,
         dalt,
-        toggleDalt: () => setDalt((d) => !d),
+        toggleDalt: () => setDalt((activo) => !activo),
         keycloak,
         token: keycloak.token,
         authenticated,
@@ -147,6 +149,7 @@ export function AuthProvider({ children }) {
         usuario,
         recargarPerfil: cargarEstadoPerfil,
         id: usuario?._id ?? null,
+        cargandoSesion: !isReady,
       }}
     >
       {children}
@@ -158,20 +161,43 @@ export const useAuth = () => useContext(Ctx);
 
 /** Ruta privada: sin sesión va a Ingresar; sin perfil va a Registro; con otro rol va a sin-permiso. */
 export function Privada({ rol, children }) {
-  const a = useAuth();
+  const sesion = useAuth();
   const loc = useLocation();
 
-  if (!a.authenticated) {
+  // Todavía no sabemos si hay sesión: si decidimos ahora, lo mandaríamos a Ingresar de más
+  if (sesion.cargandoSesion) {
+    return <EsqueletoDeSesion />;
+  }
+
+  if (!sesion.authenticated) {
     return <Navigate to={`/ingresar?volver=${encodeURIComponent(loc.pathname)}`} replace />;
   }
 
-  if (!a.perfilCompletado) {
+  if (!sesion.perfilCompletado) {
     return <Navigate to="/registro" replace />;
   }
 
-  if (rol && a.rol !== rol) {
+  if (rol && sesion.rol !== rol) {
     return <Navigate to="/sin-permiso" replace />;
   }
 
   return children;
+}
+
+/**
+ * Para pantallas que deciden algo según haya sesión o no (Ingresar, ComprobarPerfil): las
+ * muestra recién cuando Keycloak terminó de revisar. Antes, el mismo esqueleto que Privada.
+ */
+export function EsperarSesion({ children }) {
+  const { cargandoSesion } = useAuth();
+  return cargandoSesion ? <EsqueletoDeSesion /> : children;
+}
+
+/** Lo que se ve mientras Keycloak revisa la sesión: filas grises, como al cargar una pantalla. */
+function EsqueletoDeSesion() {
+  return (
+    <div className={`container ${sh.page}`}>
+      <RowsSkeleton cantidad={4} />
+    </div>
+  );
 }

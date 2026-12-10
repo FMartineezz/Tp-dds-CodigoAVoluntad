@@ -27,7 +27,7 @@ export function EstadoTag({ estado }) {
 export function PantallaCargando() {
   return (
     <div className={`container ${sh.page}`}>
-      <RowsSkeleton n={4} />
+      <RowsSkeleton cantidad={4} />
     </div>
   );
 }

@@ -297,7 +297,7 @@ export class ColectivoRepository {
       return null;
     }
 
-    const denuncia = colectivo.denuncias?.find((d) => String(d._id) === String(denunciaId));
+    const denuncia = colectivo.denuncias?.find((candidata) => String(candidata._id) === String(denunciaId));
     if (!denuncia) return null;
 
     return {

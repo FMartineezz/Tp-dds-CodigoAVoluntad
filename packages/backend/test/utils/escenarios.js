@@ -54,8 +54,8 @@ export async function crearProyecto({
   fechaLimiteBusqueda,
   fechaCierre,
 } = {}) {
-  const perfilesCompletos = perfiles.map((perfil, i) => ({
-    descripcion: perfil.descripcion ?? `Perfil ${i + 1}`,
+  const perfilesCompletos = perfiles.map((perfil, indice) => ({
+    descripcion: perfil.descripcion ?? `Perfil ${indice + 1}`,
     habilidadesRequeridas: perfil.habilidadesRequeridas,
     habilidadesOpcionales: perfil.habilidadesOpcionales ?? [],
     horas: 10,

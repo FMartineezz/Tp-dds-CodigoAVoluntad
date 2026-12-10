@@ -8,23 +8,23 @@
  *   Una fila nueva en la tarjeta: agregá un <TicketRow label="Algo">valor</TicketRow> entre los children.
  *   Un botón nuevo: ponelo dentro de footer={<>…</>}.
  */
-import s from './Ticket.module.css';
+import estilos from './Ticket.module.css';
 import Heading from '../../atomos/Heading/Heading.js';
 import { cx } from '../../utilidades/cx.js';
 
 export function Ticket({ meta, status, title, titleAs = 'h3', tilt = false, stamp, footer, children }) {
   return (
-    <article className={cx(s.ticket, tilt && s.tilt)}>
-      <div className={s.head}>
+    <article className={cx(estilos.ticket, tilt && estilos.tilt)}>
+      <div className={estilos.head}>
         <span>{meta}</span>
         <span>{status}</span>
       </div>
-      <Heading as={titleAs} size="h3" className={s.title}>
+      <Heading as={titleAs} size="h3" className={estilos.title}>
         {title}
       </Heading>
-      <dl className={s.rows}>{children}</dl>
-      {footer && <div className={s.footer}>{footer}</div>}
-      {stamp && <div className={s.stamp}>{stamp}</div>}
+      <dl className={estilos.rows}>{children}</dl>
+      {footer && <div className={estilos.footer}>{footer}</div>}
+      {stamp && <div className={estilos.stamp}>{stamp}</div>}
     </article>
   );
 }
@@ -32,7 +32,7 @@ export function Ticket({ meta, status, title, titleAs = 'h3', tilt = false, stam
 /** Fila etiqueta/valor dentro de un Ticket. */
 export function TicketRow({ label, children }) {
   return (
-    <div className={s.row}>
+    <div className={estilos.row}>
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>

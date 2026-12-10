@@ -134,7 +134,10 @@ describe("Colectivos (HTTP)", () => {
 
       // Validación
       expect(respuesta.status).toBe(200);
-      expect(respuesta.body.resultados.map((c) => c.nombre).sort()).toEqual(["Dos", "Uno"]);
+      expect(respuesta.body.resultados.map((colectivo) => colectivo.nombre).sort()).toEqual([
+        "Dos",
+        "Uno",
+      ]);
       respuesta.body.resultados.forEach((colectivo) => {
         expect(colectivo).not.toHaveProperty("denuncias");
         expect(colectivo).not.toHaveProperty("activo");

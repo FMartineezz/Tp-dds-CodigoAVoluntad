@@ -32,7 +32,10 @@ beforeEach(async () => {
   await habilidadService.crearHabilidad("Frontend", "Interfaces web");
   await habilidadService.crearHabilidad("Testing", "Pruebas automatizadas");
   habilidades = Object.fromEntries(
-    (await habilidadService.obtenerHabilidades()).map((h) => [h.codigo, String(h._id)]),
+    (await habilidadService.obtenerHabilidades()).map((habilidad) => [
+      habilidad.codigo,
+      String(habilidad._id),
+    ]),
   );
   await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
 
@@ -113,7 +116,10 @@ describe("POST /proyectos/:id/perfiles", () => {
       cantidadMaxima: 1,
     });
     const guardado = await ProyectoModel.findById(proyectoId).lean();
-    expect(guardado.perfiles.map((p) => p.descripcion)).toEqual(["Desarrollo backend", "Testing"]);
+    expect(guardado.perfiles.map((perfil) => perfil.descripcion)).toEqual([
+      "Desarrollo backend",
+      "Testing",
+    ]);
   });
 
   test("responde 400 si alguna habilidad no existe", async () => {

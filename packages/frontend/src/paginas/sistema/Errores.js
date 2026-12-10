@@ -18,7 +18,7 @@
 import { Link } from 'react-router-dom';
 import { Button, Heading, Stamp, Text } from '../../atomos';
 import { useAuth } from '../../contexto'; // da acceso a la sesión (quién está logueado)
-import s from './Errores.module.css';
+import estilos from './Errores.module.css';
 
 // ───── 1. Pantalla (diseño común, no se exporta) ─────
 // Recibe por props lo que cambia entre un error y otro. `children` son los botones
@@ -27,19 +27,19 @@ import s from './Errores.module.css';
 // Desestructurar).
 function Pantalla({ big, code, titulo, msg, children }) {
   return (
-    <div className={`container ${s.pantalla}`}>
+    <div className={`container ${estilos.pantalla}`}>
       {/* BLOQUE: número gigante — decorativo, por eso aria-hidden (los lectores de pantalla
          lo saltean) */}
-      <div className={s.numero} aria-hidden="true">{big}</div>
+      <div className={estilos.numero} aria-hidden="true">{big}</div>
       {/* BLOQUE: texto — código del error, título, mensaje y botones */}
-      <div className={s.body}>
-        <span className={s.code}>{code}</span>
+      <div className={estilos.body}>
+        <span className={estilos.code}>{code}</span>
         <Heading level={1} size="h1">{titulo}</Heading>
         <Text>{msg}</Text>
-        <div className={s.botones}>{children}</div>
+        <div className={estilos.botones}>{children}</div>
       </div>
       {/* BLOQUE: sello — adorno visual «Fuera de mapa» */}
-      <Stamp className={s.stamp}>Fuera<br />de<br />mapa</Stamp>
+      <Stamp className={estilos.stamp}>Fuera<br />de<br />mapa</Stamp>
     </div>
   );
 }

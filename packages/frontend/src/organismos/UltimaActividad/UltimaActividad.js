@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Button, Heading } from '../../atomos';
 import { Alert } from '../../moleculas';
 import { useNotificaciones } from '../../hooks/useNotificaciones.js';
-import s from './UltimaActividad.module.css';
+import estilos from './UltimaActividad.module.css';
 
 // Cuántas se ven antes de desplegar: la última de estas aparece desvanecida.
 const A_LA_VISTA = 2;
@@ -27,11 +27,11 @@ export function UltimaActividad() {
   const visibles = recortada ? notificaciones.slice(0, A_LA_VISTA) : notificaciones;
 
   return (
-    <section className={s.actividad} aria-labelledby="h-ultima-actividad">
+    <section className={estilos.actividad} aria-labelledby="h-ultima-actividad">
       <Heading level={2} size="h3" id="h-ultima-actividad">
         Última actividad
       </Heading>
-      <div className={`${s.lista} ${recortada ? s.recortada : ''}`}>
+      <div className={`${estilos.lista} ${recortada ? estilos.recortada : ''}`}>
         {visibles.map((notificacion) => (
           <Alert key={notificacion.id} kind="info">
             {notificacion.texto} <small>({notificacion.cuando})</small>
@@ -41,7 +41,7 @@ export function UltimaActividad() {
       {hayMas && (
         <Button
           variant="secondary"
-          className={s.verTodas}
+          className={estilos.verTodas}
           aria-expanded={verTodas}
           onClick={() => setVerTodas(!verTodas)}
         >

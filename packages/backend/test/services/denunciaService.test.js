@@ -17,8 +17,8 @@ describe("DenunciaService", () => {
   describe("crearDenuncia", () => {
     test("registra la denuncia pendiente en el colectivo responsable del proyecto", async () => {
       // Preparación
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
 
       // Ejecución
       const denuncia = await denunciaService.crearDenuncia(colaboracionId, {
@@ -32,14 +32,16 @@ describe("DenunciaService", () => {
         colaboracionId,
       });
       expect(denuncia.id).toBeDefined();
-      const colectivo = await ColectivoModel.findById(e.colectivoId).select("+denuncias").lean();
+      const colectivo = await ColectivoModel.findById(escenario.colectivoId)
+        .select("+denuncias")
+        .lean();
       expect(colectivo.denuncias).toHaveLength(1);
       expect(colectivo.denuncias[0].colaboracionId.toString()).toBe(colaboracionId);
     });
 
     test("una colaboración dada de baja también acredita participación", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
       await colaboracionService.desactivarColaboracion(colaboracionId);
 
       const denuncia = await denunciaService.crearDenuncia(colaboracionId, { descripcion: "X" });
@@ -48,9 +50,9 @@ describe("DenunciaService", () => {
     });
 
     test("no permite dos denuncias para la misma colaboración", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      await sembrarDenuncia(e.colectivoId, colaboracionId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      await sembrarDenuncia(escenario.colectivoId, colaboracionId);
 
       await esperarAppError(
         denunciaService.crearDenuncia(colaboracionId, { descripcion: "Segunda" }),
@@ -62,8 +64,8 @@ describe("DenunciaService", () => {
     test.each([[undefined], [""], ["   "], [42]])(
       "exige una descripción de texto no vacía (%p)",
       async (descripcion) => {
-        const e = await armarEscenario();
-        const { colaboracionId } = await crearColaboracion(e);
+        const escenario = await armarEscenario();
+        const { colaboracionId } = await crearColaboracion(escenario);
 
         await esperarAppError(
           denunciaService.crearDenuncia(colaboracionId, { descripcion }),
@@ -85,13 +87,13 @@ describe("DenunciaService", () => {
   describe("consultas administrativas", () => {
     test("obtenerDenunciasParaAdmin lista todas y filtra por estado", async () => {
       // Preparación
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      await sembrarDenuncia(e.colectivoId, colaboracionId, {
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      await sembrarDenuncia(escenario.colectivoId, colaboracionId, {
         descripcion: "Uno",
         estado: "resuelta",
       });
-      await sembrarDenuncia(e.colectivoId, colaboracionId, { descripcion: "Dos" });
+      await sembrarDenuncia(escenario.colectivoId, colaboracionId, { descripcion: "Dos" });
 
       // Ejecución
       const todas = await denunciaService.obtenerDenunciasParaAdmin();
@@ -101,8 +103,8 @@ describe("DenunciaService", () => {
 
       // Validación
       expect(todas).toHaveLength(2);
-      expect(todas[0].colectivoNombre).toBe(e.colectivo.nombre);
-      expect(todas[0].colectivoId.toString()).toBe(e.colectivoId);
+      expect(todas[0].colectivoNombre).toBe(escenario.colectivo.nombre);
+      expect(todas[0].colectivoId.toString()).toBe(escenario.colectivoId);
       expect(resueltas).toHaveLength(1);
       expect(resueltas[0].descripcion).toBe("Uno");
     });
@@ -124,16 +126,18 @@ describe("DenunciaService", () => {
     });
 
     test("obtenerDenunciaPorIdParaAdmin devuelve la denuncia con la colaboración", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId, { descripcion: "X" });
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId, {
+        descripcion: "X",
+      });
 
       const denuncia = await denunciaService.obtenerDenunciaPorIdParaAdmin(denunciaId);
 
       expect(denuncia.descripcion).toBe("X");
       expect(denuncia.estado).toBe(EstadoDenuncia.PENDIENTE);
-      expect(denuncia.colectivoId.toString()).toBe(e.colectivoId);
-      expect(denuncia.colectivoNombre).toBe(e.colectivo.nombre);
+      expect(denuncia.colectivoId.toString()).toBe(escenario.colectivoId);
+      expect(denuncia.colectivoNombre).toBe(escenario.colectivo.nombre);
       expect(denuncia.colaboracion._id.toString()).toBe(colaboracionId);
     });
 
@@ -148,9 +152,9 @@ describe("DenunciaService", () => {
 
   describe("actualizarEstadoDenuncia", () => {
     test("cambia el estado (normalizando mayúsculas)", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId);
 
       const actualizada = await denunciaService.actualizarEstadoDenuncia(denunciaId, "EN_REVISION");
 

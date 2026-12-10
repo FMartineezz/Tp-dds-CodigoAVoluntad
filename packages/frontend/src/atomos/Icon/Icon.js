@@ -7,7 +7,7 @@
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Ícono nuevo: agregá una entrada en el objeto PATHS (trazo dentro de un viewBox 12×12) y usalo por su nombre.
  */
-import s from './Icon.module.css';
+import estilos from './Icon.module.css';
 
 const PATHS = {
   check: 'M1 5.2l3.4 3.3L11 1.5',
@@ -35,7 +35,7 @@ const PATHS = {
 
 export function Icon({ name, size = 14 }) {
   return (
-    <svg className={s.icon} width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <svg className={estilos.icon} width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );

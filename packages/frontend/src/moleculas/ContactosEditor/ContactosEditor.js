@@ -12,7 +12,7 @@
  */
 import { useState } from "react";
 import { Button, Field, Icon } from "../../atomos";
-import s from "./ContactosEditor.module.css";
+import estilos from "./ContactosEditor.module.css";
 
 export function ContactosEditor({ value, onChange, accion }) {
   const [tipo, setTipo] = useState("Correo");
@@ -23,23 +23,23 @@ export function ContactosEditor({ value, onChange, accion }) {
     setVal("");
   };
   return (
-    <div className={s.contactos}>
-      <div className={s.cabecera}>
-        <span className={s.titulo}>
-          Medios de contacto <span className={s.hint}>(opcional, no se muestran públicamente)</span>
+    <div className={estilos.contactos}>
+      <div className={estilos.cabecera}>
+        <span className={estilos.titulo}>
+          Medios de contacto <span className={estilos.hint}>(opcional, no se muestran públicamente)</span>
         </span>
         {accion}
       </div>
       {value.length > 0 && (
-        <ul className={s.lista}>
-          {value.map(([t, v], i) => (
-            <li key={i}>
-              <b>{t}</b>
-              <span>{v}</span>
+        <ul className={estilos.lista}>
+          {value.map(([tipoContacto, valorContacto], indice) => (
+            <li key={indice}>
+              <b>{tipoContacto}</b>
+              <span>{valorContacto}</span>
               <button
                 type="button"
-                onClick={() => onChange(value.filter((_, j) => j !== i))}
-                aria-label={`Quitar ${t} ${v}`}
+                onClick={() => onChange(value.filter((_, posicion) => posicion !== indice))}
+                aria-label={`Quitar ${tipoContacto} ${valorContacto}`}
               >
                 <Icon name="x" size={10} />
               </button>
@@ -47,8 +47,8 @@ export function ContactosEditor({ value, onChange, accion }) {
           ))}
         </ul>
       )}
-      <div className={s.agregar}>
-        <Field as="select" label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+      <div className={estilos.agregar}>
+        <Field as="select" label="Tipo" value={tipo} onChange={(evento) => setTipo(evento.target.value)}>
           <option>Correo</option>
           <option>WhatsApp</option>
           <option>SMS</option>
@@ -59,10 +59,10 @@ export function ContactosEditor({ value, onChange, accion }) {
             tipo === "Correo" ? "nombre@correo.org" : "1127891234 (10 dígitos, sin 0 ni 15)"
           }
           value={val}
-          onChange={(e) => setVal(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
+          onChange={(evento) => setVal(evento.target.value)}
+          onKeyDown={(evento) => {
+            if (evento.key === "Enter") {
+              evento.preventDefault();
               agregar();
             }
           }}

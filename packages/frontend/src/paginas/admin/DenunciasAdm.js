@@ -21,7 +21,7 @@ import { Tabs } from '../../moleculas';
 import { usePedido } from '../../hooks';
 import { ESTADOS_DE_DENUNCIA, fechaCorta, obtenerDenuncias } from '../../api/admin.js';
 import { PantallaCargando, PantallaDeError } from './auxiliares.js';
-import s from './Admin.module.css';
+import estilos from './Admin.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 export default function DenunciasAdm() {
@@ -86,8 +86,8 @@ export default function DenunciasAdm() {
                   <td data-l="Colectivo">
                     <Link to={`/colectivos/${denuncia.colectivoId}`}>{denuncia.colectivo}</Link>
                   </td>
-                  <td data-l="Qué pasó" className={s.celdaTexto}>
-                    <span className={s.resumen}>{denuncia.descripcion}</span>
+                  <td data-l="Qué pasó" className={estilos.celdaTexto}>
+                    <span className={estilos.resumen}>{denuncia.descripcion}</span>
                   </td>
                   <td className={sh.actions}>
                     <Button as={Link} to={`/admin/denuncias/${denuncia.id}`} variant="secondary">

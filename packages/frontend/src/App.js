@@ -8,7 +8,7 @@
 -   • Si la agregás al menú, sumala también en plantillas/menus.js.
  */
 import { Route, Routes } from "react-router-dom";
-import { AuthProvider, Privada } from "./contexto";
+import { AuthProvider, EsperarSesion, Privada } from "./contexto";
 import { LayoutPrincipal } from "./plantillas/LayoutPrincipal.js";
 
 // Públicas
@@ -74,8 +74,23 @@ export default function App() {
           <Route path="reportar" element={<ReportarProblema />} />
 
           {/* Acceso */}
-          <Route path="ingresar" element={<Ingresar />} />
-          <Route path="comprobar-perfil" element={<ComprobarPerfil />} />
+          {/* Deciden según haya sesión: esperan a que Keycloak termine de revisar */}
+          <Route
+            path="ingresar"
+            element={
+              <EsperarSesion>
+                <Ingresar />
+              </EsperarSesion>
+            }
+          />
+          <Route
+            path="comprobar-perfil"
+            element={
+              <EsperarSesion>
+                <ComprobarPerfil />
+              </EsperarSesion>
+            }
+          />
           <Route path="registro" element={<ElegirTipoCuenta />} />
           <Route path="registro/colaboradora" element={<RegistroColaboradora />} />
           <Route path="registro/organizacion" element={<RegistroOrganizacion />} />

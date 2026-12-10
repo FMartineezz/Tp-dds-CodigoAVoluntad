@@ -78,9 +78,9 @@ export default function ProyectosCol() {
   // .filter se queda con las que cumplen (ver packages/frontend/docs/GLOSARIO.md → Métodos de arrays).
   // En curso: sigue activa y el proyecto no terminó. El resto (proyecto finalizado o
   // colaboración dada de baja) va a «Finalizados», donde se puede valorar al colectivo.
-  const sigueEnCurso = (c) => c.activa && !c.proyecto.finalizado;
+  const sigueEnCurso = (colaboracion) => colaboracion.activa && !colaboracion.proyecto.finalizado;
   const enCurso = lista.filter(sigueEnCurso);
-  const finalizadas = lista.filter((c) => !sigueEnCurso(c));
+  const finalizadas = lista.filter((colaboracion) => !sigueEnCurso(colaboracion));
 
   // Último botón de la tarjeta (ver reglas en la cabecera del archivo).
   function botonFinalDeLaTarjeta(colaboracion) {
@@ -106,7 +106,7 @@ export default function ProyectosCol() {
     return (
       <ProyectoCard
         key={colaboracion.id}
-        p={colaboracion.proyecto}
+        proyecto={colaboracion.proyecto}
         extra={(
           <TicketRow label="Tu rol">
             {colaboracion.rol}
@@ -138,9 +138,9 @@ export default function ProyectosCol() {
       await darseDeBaja(deBaja.id);
       // `«${…}»` es una plantilla de texto: mete el título dentro de la frase
       setAviso(`Te desvinculaste de «${deBaja.proyecto.titulo}».`);
-      setVuelta((v) => v + 1);
-    } catch (e) {
-      setErrorDeAccion(e);
+      setVuelta((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorDeAccion(errorDelBackend);
     } finally {
       // `finally` corre siempre, haya salido bien o mal.
       setEnviando(false);
@@ -155,9 +155,9 @@ export default function ProyectosCol() {
     try {
       await valorarColectivo(aValorar.id, valoracion);
       setAviso('Valoración publicada. Gracias por contar tu experiencia.');
-      setVuelta((v) => v + 1);
-    } catch (e) {
-      setErrorDeAccion(e);
+      setVuelta((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorDeAccion(errorDelBackend);
     } finally {
       setEnviando(false);
       setAValorar(null);
@@ -178,7 +178,7 @@ export default function ProyectosCol() {
       )}
 
       {/* BLOQUE: tarjetas — según el caso: cargando / error / sin proyectos / listas */}
-      {cargando && <CardsSkeleton n={3} />}
+      {cargando && <CardsSkeleton cantidad={3} />}
       {error && (
         <Alert kind="error" title="No pudimos cargar tus proyectos">
           {mensajeDeError(error)}
@@ -223,7 +223,7 @@ export default function ProyectosCol() {
       {/* BLOQUE: diálogo de valoración — `a` es a quién se valora (el colectivo del proyecto) */}
       <ValoracionDialog
         open={!!aValorar}
-        a={aValorar?.proyecto.colectivo || 'el colectivo'}
+        nombre={aValorar?.proyecto.colectivo || 'el colectivo'}
         loading={enviando}
         onCancel={() => setAValorar(null)}
         onConfirm={confirmarValoracion}

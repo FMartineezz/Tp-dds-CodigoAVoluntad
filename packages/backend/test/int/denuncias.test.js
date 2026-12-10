@@ -18,8 +18,8 @@ describe("Denuncias (HTTP)", () => {
   describe("POST /colaboraciones/:id/denuncia", () => {
     test("responde 201 con la denuncia pendiente y el Location administrativo", async () => {
       // Preparación
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
 
       // Ejecución
       const respuesta = await denunciar(colaboracionId);
@@ -35,9 +35,9 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("responde 409 si la colaboración ya fue denunciada", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      await sembrarDenuncia(e.colectivoId, colaboracionId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      await sembrarDenuncia(escenario.colectivoId, colaboracionId);
 
       const respuesta = await denunciar(colaboracionId);
 
@@ -46,8 +46,8 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("responde 400 si falta la descripción o está vacía", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
 
       const sinDescripcion = await denunciar(colaboracionId, {});
       const vacia = await denunciar(colaboracionId, { descripcion: "   " });
@@ -69,9 +69,9 @@ describe("Denuncias (HTTP)", () => {
   describe("rutas administrativas", () => {
     test("GET /admin/denuncias lista y filtra por estado", async () => {
       // Preparación
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId);
 
       // Ejecución
       const todas = await request(app).get("/admin/denuncias");
@@ -83,8 +83,8 @@ describe("Denuncias (HTTP)", () => {
       expect(todas.body).toHaveLength(1);
       expect(todas.body[0]).toMatchObject({
         _id: denunciaId,
-        colectivoId: e.colectivoId,
-        colectivoNombre: e.colectivo.nombre,
+        colectivoId: escenario.colectivoId,
+        colectivoNombre: escenario.colectivo.nombre,
         colaboracionId,
       });
       expect(pendientes.body).toHaveLength(1);
@@ -105,9 +105,9 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("GET /admin/denuncias/:id devuelve el detalle con la colaboración", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId, {
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId, {
         descripcion: "Trato inadecuado",
       });
 
@@ -120,10 +120,10 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("GET /admin/denuncias/:id avisa si el colectivo ya está dado de baja", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
-      await request(app).delete(`/colectivos/${e.colectivoId}`).expect(204);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId);
+      await request(app).delete(`/colectivos/${escenario.colectivoId}`).expect(204);
 
       const respuesta = await request(app).get(`/admin/denuncias/${denunciaId}`);
 
@@ -139,9 +139,9 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("PATCH /admin/denuncias/:id/estado cambia el estado", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId);
 
       const respuesta = await request(app)
         .patch(`/admin/denuncias/${denunciaId}/estado`)
@@ -152,9 +152,9 @@ describe("Denuncias (HTTP)", () => {
     });
 
     test("PATCH /admin/denuncias/:id/estado valida el estado", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      const denunciaId = await sembrarDenuncia(e.colectivoId, colaboracionId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      const denunciaId = await sembrarDenuncia(escenario.colectivoId, colaboracionId);
 
       const sinEstado = await request(app).patch(`/admin/denuncias/${denunciaId}/estado`).send({});
       const invalido = await request(app)

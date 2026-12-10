@@ -52,7 +52,7 @@ import {
 } from '../../api/organizacion.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import { esNoEncontrado, obtenerMiProyecto } from './auxiliares.js';
-import s from './Organizacion.module.css';
+import estilos from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // ───── 0. VALORES Y CONVERSIONES ─────
@@ -77,22 +77,22 @@ const aFechaDelInput = (fecha) => (fecha ? String(fecha).slice(0, 10) : '');
 
 // Perfil como lo adapta api/proyectos.js → perfil del formulario (horas y cupo como texto,
 // porque así los manejan los <input>).
-function perfilDelFormulario(p) {
+function perfilDelFormulario(perfil) {
   return {
-    id: p.id,
-    descripcion: p.descripcion ?? '',
-    requeridas: p.requeridas,
-    opcionales: p.opcionales,
-    tipo: p.tipoDeCompromiso,
-    horas: String(p.horas ?? ''),
-    modalidad: p.modalidadDeColaboracion,
-    cupo: p.cantidadMaxima ? String(p.cantidadMaxima) : '',
+    id: perfil.id,
+    descripcion: perfil.descripcion ?? '',
+    requeridas: perfil.requeridas,
+    opcionales: perfil.opcionales,
+    tipo: perfil.tipoDeCompromiso,
+    horas: String(perfil.horas ?? ''),
+    modalidad: perfil.modalidadDeColaboracion,
+    cupo: perfil.cantidadMaxima ? String(perfil.cantidadMaxima) : '',
   };
 }
 
 // Logro del backend → logro del formulario.
-function logroDelFormulario(l) {
-  return { id: l._id, descripcion: l.descripcion, porcentaje: String(l.porcentaje), url: l.urlCodigoFuente };
+function logroDelFormulario(logro) {
+  return { id: logro._id, descripcion: logro.descripcion, porcentaje: String(logro.porcentaje), url: logro.urlCodigoFuente };
 }
 
 // Perfil del formulario → cuerpo que espera el backend. `codigos` es el Map título → código.
@@ -119,7 +119,7 @@ function logroParaElBackend(logro) {
 }
 
 // ¿Cambió algo? Compara dos objetos convirtiéndolos a texto (alcanza para datos simples).
-const cambio = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+const cambio = (uno, otro) => JSON.stringify(uno) !== JSON.stringify(otro);
 
 // ───── A. PerfilesEditor ─────
 // Dibuja y edita la lista de perfiles buscados.
@@ -144,7 +144,7 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
   }
 
   return (
-    <section className={s.perfiles} aria-labelledby="h-perfiles">
+    <section className={estilos.perfiles} aria-labelledby="h-perfiles">
       <Heading level={2} size="h3" id="h-perfiles">Perfiles buscados</Heading>
 
       {value.length === 0 && (
@@ -157,17 +157,17 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
 
       {/* BLOQUE: Un recuadro por perfil — todos sus campos editables */}
       {value.map((perfil, indice) => (
-        <fieldset key={perfil.id ?? `nuevo-${indice}`} className={s.perfilBuscado}>
+        <fieldset key={perfil.id ?? `nuevo-${indice}`} className={estilos.perfilBuscado}>
           <legend>Perfil {indice + 1}</legend>
           {/* Filas: descripción | requeridas · compromiso | opcionales · modalidad | cupo */}
           <div className={sh.form}>
             <Field
               as="textarea"
-              className={s.descripcionDelPerfil}
+              className={estilos.descripcionDelPerfil}
               label="Descripción del perfil"
               placeholder="Ej: Desarrollo frontend. Vas a armar las pantallas de inscripción en React junto a otra persona del equipo."
               value={perfil.descripcion}
-              onChange={(e) => cambiarPerfil(indice, { descripcion: e.target.value })}
+              onChange={(evento) => cambiarPerfil(indice, { descripcion: evento.target.value })}
               error={errores && !perfil.descripcion.trim() ? 'Contá qué va a hacer esta persona.' : undefined}
             />
             {/* Una habilidad no puede ser a la vez requerida y opcional: cada selector
@@ -175,16 +175,16 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
             <TagPicker
               label="Habilidades requeridas"
               value={perfil.requeridas}
-              options={habilidades.filter((h) => !perfil.opcionales.includes(h))}
+              options={habilidades.filter((habilidad) => !perfil.opcionales.includes(habilidad))}
               onChange={(elegidas) => cambiarPerfil(indice, { requeridas: elegidas })}
               error={errores && !perfil.requeridas.length ? 'Elegí al menos una habilidad.' : undefined}
             />
-            <div className={s.compromiso}>
+            <div className={estilos.compromiso}>
               <Field
                 as="select"
                 label="Compromiso"
                 value={perfil.tipo}
-                onChange={(e) => cambiarPerfil(indice, { tipo: e.target.value })}
+                onChange={(evento) => cambiarPerfil(indice, { tipo: evento.target.value })}
               >
                 <option value="semanal">Horas semanales</option>
                 <option value="mensual">Horas mensuales</option>
@@ -196,14 +196,14 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
                 min="1"
                 placeholder="Ej: 5"
                 value={perfil.horas}
-                onChange={(e) => cambiarPerfil(indice, { horas: e.target.value })}
+                onChange={(evento) => cambiarPerfil(indice, { horas: evento.target.value })}
                 error={errores && !(Number(perfil.horas) > 0) ? 'Poné cuántas horas.' : undefined}
               />
             </div>
             <TagPicker
               label="Habilidades opcionales"
               value={perfil.opcionales}
-              options={habilidades.filter((h) => !perfil.requeridas.includes(h))}
+              options={habilidades.filter((habilidad) => !perfil.requeridas.includes(habilidad))}
               onChange={(elegidas) => cambiarPerfil(indice, { opcionales: elegidas })}
             />
             {/* El backend guarda UNA modalidad por perfil. */}
@@ -211,7 +211,7 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
               as="select"
               label="Modalidad de colaboración"
               value={perfil.modalidad}
-              onChange={(e) => cambiarPerfil(indice, { modalidad: e.target.value })}
+              onChange={(evento) => cambiarPerfil(indice, { modalidad: evento.target.value })}
             >
               {/* Object.entries convierte { clave: texto } en pares [clave, texto]. */}
               {Object.entries(MODALIDADES).map(([valor, texto]) => (
@@ -226,7 +226,7 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
               placeholder="Sin límite"
               hint="Al llegar al cupo no se pueden aceptar más postulaciones."
               value={perfil.cupo}
-              onChange={(e) => cambiarPerfil(indice, { cupo: e.target.value })}
+              onChange={(evento) => cambiarPerfil(indice, { cupo: evento.target.value })}
             />
           </div>
           <div>
@@ -245,7 +245,7 @@ function PerfilesEditor({ value, onChange, errores, habilidades }) {
       ))}
 
       {/* Agregar va debajo del último perfil, centrado */}
-      <div className={s.agregarPerfil}>
+      <div className={estilos.agregarPerfil}>
         <Button
           type="button"
           variant="secondary"
@@ -307,7 +307,7 @@ export default function FormProyecto({ edit = false }) {
   if (cargando) {
     return (
       <div className={`container ${sh.page}`}>
-        <RowsSkeleton n={6} />
+        <RowsSkeleton cantidad={6} />
       </div>
     );
   }
@@ -334,7 +334,7 @@ export default function FormProyecto({ edit = false }) {
       setAviso={setAviso}
       alGuardarEdicion={() => {
         setAviso(true);
-        setVersion((v) => v + 1);
+        setVersion((anterior) => anterior + 1);
       }}
     />
   );
@@ -350,8 +350,8 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
 
   // Títulos de las habilidades (lo que muestra el selector) y el Map título → código
   // (lo que viaja al backend).
-  const titulosDeHabilidades = habilidades.map((h) => h.titulo);
-  const codigos = new Map(habilidades.map((h) => [h.titulo, h.codigo]));
+  const titulosDeHabilidades = habilidades.map((habilidad) => habilidad.titulo);
+  const codigos = new Map(habilidades.map((habilidad) => [habilidad.titulo, habilidad.codigo]));
 
   // Valores con los que arranca el formulario (al editar, los del backend). Se guardan
   // para comparar al guardar y mandar SOLO lo que cambió.
@@ -403,9 +403,9 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
 
   // Devuelve la función que se ejecuta cuando cambia UN campo simple del proyecto.
   function alCambiarCampo(campo) {
-    return function (e) {
+    return function (evento) {
       setAviso(false);
-      setDatos({ ...datos, [campo]: e.target.value });
+      setDatos({ ...datos, [campo]: evento.target.value });
     };
   }
 
@@ -485,7 +485,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
 
     // 2) Perfiles: los que ya no están se borran; los nuevos (sin id) se crean; los que
     //    cambiaron se actualizan.
-    const idsQueQuedan = perfiles.map((p) => p.id).filter(Boolean);
+    const idsQueQuedan = perfiles.map((perfil) => perfil.id).filter(Boolean);
     for (const viejo of inicial.perfiles) {
       if (!idsQueQuedan.includes(viejo.id)) await eliminarPerfil(proyectoId, viejo.id);
     }
@@ -493,7 +493,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
       if (!perfil.id) {
         await agregarPerfil(proyectoId, perfilParaElBackend(perfil, codigos));
       } else {
-        const viejo = inicial.perfiles.find((p) => p.id === perfil.id);
+        const viejo = inicial.perfiles.find((perfilInicial) => perfilInicial.id === perfil.id);
         if (cambio(viejo, perfil)) {
           await actualizarPerfil(proyectoId, perfil.id, perfilParaElBackend(perfil, codigos));
         }
@@ -502,23 +502,23 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
 
     // 3) Logros: primero se borran (libera porcentaje), después se actualizan y al final
     //    se crean los nuevos, para no pasar del 100 % a mitad de camino.
-    const logrosQueQuedan = logros.map((l) => l.id).filter(Boolean);
+    const logrosQueQuedan = logros.map((logro) => logro.id).filter(Boolean);
     for (const viejo of inicial.logros) {
       if (!logrosQueQuedan.includes(viejo.id)) await eliminarLogro(proyectoId, viejo.id);
     }
-    for (const logro of logros.filter((l) => l.id)) {
-      const viejo = inicial.logros.find((l) => l.id === logro.id);
+    for (const logro of logros.filter((cadaLogro) => cadaLogro.id)) {
+      const viejo = inicial.logros.find((logroInicial) => logroInicial.id === logro.id);
       if (cambio(viejo, logro)) await actualizarLogro(proyectoId, logro.id, logroParaElBackend(logro));
     }
-    for (const logro of logros.filter((l) => !l.id)) {
+    for (const logro of logros.filter((cadaLogro) => !cadaLogro.id)) {
       await agregarLogro(proyectoId, logroParaElBackend(logro));
     }
   }
 
   // Se ejecuta al enviar el formulario (botón «Guardar»): valida y, si todo está bien,
   // guarda en el backend.
-  async function alGuardar(e) {
-    e.preventDefault(); // evita que el navegador recargue la página al enviar
+  async function alGuardar(evento) {
+    evento.preventDefault(); // evita que el navegador recargue la página al enviar
 
     const erroresNuevos = validar();
     setErrores(erroresNuevos);
@@ -586,7 +586,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
         />
         <Field
           as="textarea"
-          className={s.descripcionDelProyecto}
+          className={estilos.descripcionDelProyecto}
           label="Descripción"
           placeholder="Ej: Hoy anotamos los turnos del comedor en papel y se pierden. Queremos una web simple para que las familias reserven y sepamos cuántas viandas preparar."
           value={datos.desc}
@@ -623,7 +623,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
       />
 
       {/* BLOQUE: Fechas — límite para postularse y cierre automático */}
-      <section className={s.perfiles} aria-labelledby="h-busq">
+      <section className={estilos.perfiles} aria-labelledby="h-busq">
         <Heading level={2} size="h3" id="h-busq">Búsqueda de colaboraciones</Heading>
         <div className={sh.form}>
           <Field
@@ -647,7 +647,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
 
       {/* BLOQUE: Avance por logros — solo al EDITAR (un proyecto nuevo aún no tiene logros) */}
       {edit && (
-        <section className={s.hitos} aria-labelledby="h-logros">
+        <section className={estilos.hitos} aria-labelledby="h-logros">
           <Heading level={2} id="h-logros">Avance por logros</Heading>
           <Text variant="small">
             Cada logro cumplido suma un porcentaje al avance del proyecto (hasta 100 %).
@@ -672,32 +672,32 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
                     <td data-l="Logro">
                       <Field
                         label={`Descripción del logro ${indice + 1}`}
-                        className={s.sinLabel}
+                        className={estilos.sinLabel}
                         value={logro.descripcion}
                         disabled={finalizado}
-                        onChange={(e) => cambiarLogro(indice, 'descripcion', e.target.value)}
+                        onChange={(evento) => cambiarLogro(indice, 'descripcion', evento.target.value)}
                       />
                     </td>
-                    <td data-l="Porcentaje" className={s.peso}>
+                    <td data-l="Porcentaje" className={estilos.peso}>
                       <Field
                         label={`Porcentaje del logro ${indice + 1}`}
-                        className={s.sinLabel}
+                        className={estilos.sinLabel}
                         type="number"
                         min="1"
                         max="100"
                         value={logro.porcentaje}
                         disabled={finalizado}
-                        onChange={(e) => cambiarLogro(indice, 'porcentaje', e.target.value)}
+                        onChange={(evento) => cambiarLogro(indice, 'porcentaje', evento.target.value)}
                       />
                     </td>
                     <td data-l="Código fuente">
                       <Field
                         label={`Enlace al código del logro ${indice + 1}`}
-                        className={s.sinLabel}
+                        className={estilos.sinLabel}
                         placeholder="https://github.com/…"
                         value={logro.url}
                         disabled={finalizado}
-                        onChange={(e) => cambiarLogro(indice, 'url', e.target.value)}
+                        onChange={(evento) => cambiarLogro(indice, 'url', evento.target.value)}
                       />
                     </td>
                     <td className={sh.actions}>
@@ -729,10 +729,10 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
           )}
 
           {/* BLOQUE: Resumen — avance calculado y barra de progreso */}
-          <div className={s.resumen}>
+          <div className={estilos.resumen}>
             <div className={`${sh.row} ${sh.spaceBetween}`}>
               {/* El número se pinta en rojo (s.error) si pasa de 100. */}
-              <span className={avance > 100 ? s.error : undefined}>
+              <span className={avance > 100 ? estilos.error : undefined}>
                 Avance: <b>{avance} %</b>
               </span>
             </div>

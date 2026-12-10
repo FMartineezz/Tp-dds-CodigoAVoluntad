@@ -12,12 +12,12 @@
 // ───── Imports ─────
 import { Link } from 'react-router-dom'; // enlace interno que no recarga la página
 import { Button, Heading, Text } from '../../atomos';
-import s from '../../plantillas/LayoutPrincipal.module.css'; // acá vive la clase s.pronto
+import estilos from '../../plantillas/LayoutPrincipal.module.css'; // acá vive la clase s.pronto
 
 export default function Pronto() {
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${s.pronto}`}>
+    <div className={`container ${estilos.pronto}`}>
       <Heading level={1}>Esta pantalla llega pronto</Heading>
       <Text variant="lead">Todavía no está en el prototipo.</Text>
       {/* as={Link}: el botón se dibuja como un enlace interno hacia el inicio */}

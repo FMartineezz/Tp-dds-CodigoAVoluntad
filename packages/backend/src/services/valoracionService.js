@@ -140,7 +140,7 @@ export class ValoracionService {
     const colaboraciones = await this.colaboracionRepository.obtenerPorPersonaColaboradoraId(
       personaColaboradoraId,
     );
-    const colaboracionIds = colaboraciones.map((c) => c._id || c.id);
+    const colaboracionIds = colaboraciones.map((colaboracion) => colaboracion._id || colaboracion.id);
 
     let evaluadorFiltro;
     if (direccion === "recibidas") {
@@ -171,10 +171,10 @@ export class ValoracionService {
     }
 
     const proyectos = await this.proyectoRepository.obtenerPorColectivoId(colectivoId);
-    const proyectoIds = proyectos.map((p) => p._id || p.id);
+    const proyectoIds = proyectos.map((proyecto) => proyecto._id || proyecto.id);
 
     const colaboraciones = await this.colaboracionRepository.obtenerPorProyectoIds(proyectoIds);
-    const colaboracionIds = colaboraciones.map((c) => c._id || c.id);
+    const colaboracionIds = colaboraciones.map((colaboracion) => colaboracion._id || colaboracion.id);
 
     let evaluadorFiltro;
     if (direccion === "recibidas") {

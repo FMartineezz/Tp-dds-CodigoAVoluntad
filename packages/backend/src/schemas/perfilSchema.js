@@ -21,8 +21,8 @@ export const perfilSchema = new mongoose.Schema(
       ],
       required: true,
       validate: {
-        validator: function (v) {
-          return Array.isArray(v) && v.length > 0;
+        validator: function (habilidades) {
+          return Array.isArray(habilidades) && habilidades.length > 0;
         },
       },
     },

@@ -20,10 +20,10 @@ export async function denunciarColaboracion(colaboracionId, descripcion) {
 // (`denunciada` = ya tiene una denuncia: el backend acepta una sola por colaboración).
 export async function obtenerColaboracionesDePersona(personaId) {
   const { data } = await api.get(`/colaboradoras/${personaId}/colaboraciones`);
-  return data.map((c) => ({
-    id: c._id,
-    proyectoId: c.proyecto?._id ?? c.proyecto,
-    colectivoId: c.proyecto?.colectivo?._id ?? c.proyecto?.colectivo ?? null,
-    denunciada: Boolean(c.denunciada),
+  return data.map((colaboracion) => ({
+    id: colaboracion._id,
+    proyectoId: colaboracion.proyecto?._id ?? colaboracion.proyecto,
+    colectivoId: colaboracion.proyecto?.colectivo?._id ?? colaboracion.proyecto?.colectivo ?? null,
+    denunciada: Boolean(colaboracion.denunciada),
   }));
 }

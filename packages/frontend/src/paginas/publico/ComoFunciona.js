@@ -16,13 +16,13 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Heading, Icon, Text } from '../../atomos';
 import { FAQ } from '../../datos';
-import s from './Como.module.css';
+import estilos from './Como.module.css';
 
 // ═════ COMPONENTE AUXILIAR: Pregunta ═════
 // Una pregunta frecuente tipo acordeón: se ve la pregunta y, al tocarla, aparece la respuesta.
-// Props: `q` (texto de la pregunta) y `a` (texto de la respuesta). Las llaves { } de abajo
+// Props: `pregunta` (texto de la pregunta) y `respuesta` (texto de la respuesta). Las llaves { } de abajo
 // sacan esas dos piezas del objeto de props (ver packages/frontend/docs/GLOSARIO.md → Props y Desestructurar).
-function Pregunta({ q, a }) {
+function Pregunta({ pregunta, respuesta }) {
   // ───── 1. DATOS Y ESTADO ─────
   // true = la respuesta está a la vista; false = está oculta. Empieza oculta
   // y cambia cada vez que se toca el botón de la pregunta (ver alTocarPregunta).
@@ -37,18 +37,18 @@ function Pregunta({ q, a }) {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={s.faq}>
+    <div className={estilos.faq}>
       {/* BLOQUE: Pregunta — botón con el texto y un ícono que cambia (más / cruz) */}
       <h3>
         <button type="button" aria-expanded={abierta} onClick={alTocarPregunta}>
-          <span>{q}</span>
+          <span>{pregunta}</span>
           {/* Ícono «x» si la respuesta está abierta, ícono «más» si está cerrada */}
           <Icon name={abierta ? 'x' : 'mas'} size={14} />
         </button>
       </h3>
       {/* BLOQUE: Respuesta — se ve solo cuando `abierta` es true
           (`&&`: si es verdadero se dibuja; ver packages/frontend/docs/GLOSARIO.md → Renderizado condicional) */}
-      {abierta && <Text variant="prose">{a}</Text>}
+      {abierta && <Text variant="prose">{respuesta}</Text>}
     </div>
   );
 }
@@ -57,13 +57,13 @@ function Pregunta({ q, a }) {
 export default function ComoFunciona() {
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${s.page}`}>
+    <div className={`container ${estilos.page}`}>
       <Heading level={1}>Cómo funciona</Heading>
 
       {/* BLOQUE: Dos columnas — qué hace una organización y qué hace una colaboradora */}
-      <div className={s.split}>
+      <div className={estilos.split}>
         {/* Columna 1: para organizaciones, con botón que lleva a su registro */}
-        <section className={s.column} aria-labelledby="c-org">
+        <section className={estilos.column} aria-labelledby="c-org">
           <Heading level={2} size="h2" id="c-org">Si sos una organización</Heading>
           <Text variant="prose">
             Registrás a tu colectivo y publicás un proyecto con los perfiles que necesitás:
@@ -81,7 +81,7 @@ export default function ComoFunciona() {
         </section>
 
         {/* Columna 2: para colaboradoras, con botón que lleva a su registro */}
-        <section className={s.column} aria-labelledby="c-col">
+        <section className={estilos.column} aria-labelledby="c-col">
           <Heading level={2} size="h2" id="c-col">Si querés colaborar</Heading>
           <Text variant="prose">
             Armás tu perfil con tus habilidades y el tiempo que tenés. Tus datos de contacto
@@ -99,14 +99,14 @@ export default function ComoFunciona() {
       </div>
 
       {/* BLOQUE: Preguntas frecuentes — una <Pregunta> por cada fila de FAQ */}
-      <section aria-labelledby="c-faq" className={s.faqs}>
+      <section aria-labelledby="c-faq" className={estilos.faqs}>
         <Heading level={2} id="c-faq">Preguntas frecuentes</Heading>
         {/* Cada fila de FAQ es un par [pregunta, respuesta]; los corchetes del parámetro
             lo separan en dos variables con nombre (ver packages/frontend/docs/GLOSARIO.md → Desestructurar).
             `key` ayuda a React a distinguir cada pregunta
             (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key). */}
         {FAQ.map(([pregunta, respuesta]) => (
-          <Pregunta key={pregunta} q={pregunta} a={respuesta} />
+          <Pregunta key={pregunta} pregunta={pregunta} respuesta={respuesta} />
         ))}
       </section>
     </div>

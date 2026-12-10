@@ -24,7 +24,7 @@ import { ProyectoCard, UltimaActividad } from "../../organismos"; // tarjeta que
 import { useAuth } from "../../contexto";
 import { usePedido } from "../../hooks";
 import { obtenerPanel } from "../../api/colaboradora.js";
-import s from "./Colaboradora.module.css";
+import estilos from "./Colaboradora.module.css";
 // sh = layout común (.page, .stats, .split…)
 import sh from "../../plantillas/disposicion.module.css";
 
@@ -42,7 +42,7 @@ export default function PanelCol() {
   if (cargando) {
     return (
       <div className={`container ${sh.page}`}>
-        <RowsSkeleton n={4} />
+        <RowsSkeleton cantidad={4} />
       </div>
     );
   }
@@ -67,16 +67,16 @@ export default function PanelCol() {
       {/* `${sh.stat} ${s.link}` es una plantilla de texto: junta dos clases CSS (ver
          packages/frontend/docs/GLOSARIO.md → Plantillas de texto) */}
       <div className={sh.stats}>
-        <Link to="/panel/postulaciones" className={`${sh.stat} ${s.link}`}>
+        <Link to="/panel/postulaciones" className={`${sh.stat} ${estilos.link}`}>
           <b>{panel.pendientes}</b>
           <span>postulaciones pendientes</span>
         </Link>
-        <Link to="/panel/proyectos" className={`${sh.stat} ${s.link}`}>
+        <Link to="/panel/proyectos" className={`${sh.stat} ${estilos.link}`}>
           {/* `=== 1 ? … : …` elige singular o plural */}
           <b>{panel.proyectosActivos}</b>
           <span>{panel.proyectosActivos === 1 ? "proyecto activo" : "proyectos activos"}</span>
         </Link>
-        <Link to="/panel/mensajes" className={`${sh.stat} ${s.link}`}>
+        <Link to="/panel/mensajes" className={`${sh.stat} ${estilos.link}`}>
           <b>{panel.mensajes}</b>
           <span>mensajes sin leer</span>
         </Link>
@@ -105,7 +105,7 @@ export default function PanelCol() {
         )}
         <Grid>
           {panel.sugeridos.map((proyecto) => (
-            <ProyectoCard key={proyecto.id} p={proyecto} />
+            <ProyectoCard key={proyecto.id} proyecto={proyecto} />
           ))}
         </Grid>
       </section>

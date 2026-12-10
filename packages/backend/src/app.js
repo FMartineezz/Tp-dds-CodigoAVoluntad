@@ -17,7 +17,7 @@ export function buildApp(routes) {
   app.use(
     cors({
       origin: process.env.ALLOWED_ORIGINS
-        ? process.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
+        ? process.env.ALLOWED_ORIGINS.split(",").map((origen) => origen.trim())
         : true,
     }),
   );

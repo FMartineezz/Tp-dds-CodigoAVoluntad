@@ -94,7 +94,8 @@ export class LogroService {
     const porcentajeNuevo = cambios.porcentaje ?? logro.porcentaje;
 
     const porcentajeSinLogro =
-      proyecto.logros.reduce((total, l) => total + l.porcentaje, 0) - logro.porcentaje;
+      proyecto.logros.reduce((total, otroLogro) => total + otroLogro.porcentaje, 0) -
+      logro.porcentaje;
 
     if (porcentajeSinLogro + porcentajeNuevo > 100) {
       throw new AppError(ErrorCatalog.PROYECTO_PORCENTAJE_MAXIMO, 400);

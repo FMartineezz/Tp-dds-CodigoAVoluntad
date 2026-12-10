@@ -51,7 +51,7 @@ import { obtenerEstadisticas } from "../../api/estadisticas.js";
 import { obtenerProyectos } from "../../api/proyectos.js";
 import { obtenerHabilidades } from "../../api/habilidades.js";
 import { mensajeDeError } from "../../api/errores.js";
-import s from "./Inicio.module.css";
+import estilos from "./Inicio.module.css";
 
 // Los tres pasos de «Cómo funciona». Son texto fijo: nunca cambian mientras se usa la página.
 // Cada paso es un objeto con su número, su ícono (ver atomos/Icon), su título y su explicación.
@@ -117,10 +117,10 @@ export default function Inicio() {
   return (
     <>
       {/* BLOQUE: Hero — título grande, bajada, botones de registro y un ticket de ejemplo */}
-      <section className={s.hero} aria-labelledby="h-hero">
-        <div className={`container ${s.heroContenido}`}>
+      <section className={estilos.hero} aria-labelledby="h-hero">
+        <div className={`container ${estilos.heroContenido}`}>
           {/* Columna izquierda: textos y llamados a la acción */}
-          <div className={s.text}>
+          <div className={estilos.text}>
             <Eyebrow tag="Red solidaria IT">Código abierto · 100% voluntario</Eyebrow>
             <Heading level={1} size="display" id="h-hero">
               Tu código
@@ -133,7 +133,7 @@ export default function Inicio() {
               Asambleas, fundaciones y colectivos necesitan tecnología. Vos tenés el{" "}
               <Highlight>oficio</Highlight>. Acá se encuentran.
             </Text>
-            <div className={s.botones}>
+            <div className={estilos.botones}>
               <Button as={Link} to="/ingresar" size="lg" iconRight="→">
                 Quiero colaborar
               </Button>
@@ -144,13 +144,13 @@ export default function Inicio() {
           </div>
 
           {/* Columna derecha: decoración + un «ticket» de ejemplo de proyecto (texto fijo) */}
-          <div className={s.stage}>
-            <div className={s.sun} aria-hidden="true" />
-            <div className={s.dot} aria-hidden="true" />
+          <div className={estilos.stage}>
+            <div className={estilos.sun} aria-hidden="true" />
+            <div className={estilos.dot} aria-hidden="true" />
             {/* El ticket muestra el proyecto abierto más nuevo; si todavía no llegó (o no hay
                 ninguno abierto) no se dibuja y queda solo la decoración. */}
             {proyectoDelHero && (
-              <div className={s.ticketWrap}>
+              <div className={estilos.ticketWrap}>
                 <Ticket
                   tilt
                   meta="Proyecto destacado"
@@ -199,7 +199,7 @@ export default function Inicio() {
 
       {/* BLOQUE: Cifras — tres números globales de la plataforma (GET /estadisticas).
           Mientras cargan se ve «…»; si fallaron (por ejemplo, el límite de pedidos), un aviso. */}
-      <section className={`container ${s.stats}`} aria-label="Cifras de la plataforma">
+      <section className={`container ${estilos.stats}`} aria-label="Cifras de la plataforma">
         {errorCifras ? (
           <Alert kind="info" title="Las cifras no están disponibles ahora">
             {mensajeDeError(errorCifras)}
@@ -226,13 +226,13 @@ export default function Inicio() {
       </section>
 
       {/* BLOQUE: Proyectos abiertos — hasta 3 tarjetas y un enlace al listado completo */}
-      <section className={`container ${s.seccion}`} aria-labelledby="h-abiertos">
+      <section className={`container ${estilos.seccion}`} aria-labelledby="h-abiertos">
         <Heading level={2} id="h-abiertos">
           Proyectos abiertos
         </Heading>
         {/* Cuatro casos: cargando → 3 tarjetas grises; falló → aviso; hay abiertos → sus
             tarjetas; no hay ninguno → texto. */}
-        {cargandoProyectos && <CardsSkeleton n={3} />}
+        {cargandoProyectos && <CardsSkeleton cantidad={3} />}
         {errorProyectos && (
           <Alert kind="error" title="No pudimos cargar los proyectos">
             {mensajeDeError(errorProyectos)}
@@ -241,7 +241,7 @@ export default function Inicio() {
         {!cargandoProyectos && !errorProyectos && proyectosAbiertos.length > 0 && (
           <Grid>
             {proyectosAbiertos.map((proyecto) => (
-              <ProyectoCard key={proyecto.id} p={proyecto} />
+              <ProyectoCard key={proyecto.id} proyecto={proyecto} />
             ))}
           </Grid>
         )}
@@ -259,11 +259,11 @@ export default function Inicio() {
           «Colaboraciones por perfil») no tienen datos en /estadisticas; se reemplazaron por
           los que sí hay: colectivos por ubicación y postulaciones por proyecto. */}
       {estadisticas && (
-        <section className={`container ${s.seccion}`} aria-labelledby="h-num">
+        <section className={`container ${estilos.seccion}`} aria-labelledby="h-num">
           <Heading level={2} id="h-num">
             La plataforma en números
           </Heading>
-          <div className={s.charts}>
+          <div className={estilos.charts}>
             {/* Cada gráfico solo si tiene al menos una barra */}
             {colectivosPorUbicacion.length > 0 && (
               <Barras
@@ -283,19 +283,19 @@ export default function Inicio() {
       )}
 
       {/* BLOQUE: Cómo funciona — lista numerada con los 3 pasos (salen de PASOS, arriba) */}
-      <section className={`container ${s.seccion}`} aria-labelledby="h-como">
+      <section className={`container ${estilos.seccion}`} aria-labelledby="h-como">
         <Heading level={2} id="h-como">
           Cómo funciona
         </Heading>
-        <ol className={s.pasos}>
+        <ol className={estilos.pasos}>
           {/* .map dibuja un <li> por cada paso; `key` ayuda a React a distinguirlos
               (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key) */}
           {PASOS.map((paso) => (
-            <li key={paso.numero} className={s.paso}>
-              <span className={s.pasoIcono}>
+            <li key={paso.numero} className={estilos.paso}>
+              <span className={estilos.pasoIcono}>
                 <Icon name={paso.icono} size={30} />
               </span>
-              <span className={s.pasoNumero}>Paso {paso.numero}</span>
+              <span className={estilos.pasoNumero}>Paso {paso.numero}</span>
               <Heading level={3} size="h3">
                 {paso.titulo}
               </Heading>

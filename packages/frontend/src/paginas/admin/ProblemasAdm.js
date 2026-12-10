@@ -29,7 +29,7 @@ import {
 import { TIPOS_DE_REPORTE } from '../../api/reportes.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { PantallaCargando, PantallaDeError } from './auxiliares.js';
-import s from './Admin.module.css';
+import estilos from './Admin.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Qué botón se ofrece en cada pestaña: estado actual → [estado al que pasa, texto].
@@ -69,9 +69,9 @@ export default function ProblemasAdm() {
     setErrorAccion(null);
     try {
       await cambiarEstadoReporte(reporte.id, estado);
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setErrorAccion(e);
+      setVersion((anterior) => anterior + 1);
+    } catch (errorDelBackend) {
+      setErrorAccion(errorDelBackend);
     } finally {
       setGuardandoId(null);
     }
@@ -99,7 +99,7 @@ export default function ProblemasAdm() {
                 <tr key={reporte.id}>
                   <td data-l="Fecha">{fechaCorta(reporte.fecha)}</td>
                   <td data-l="Tipo">{TIPOS_DE_REPORTE[reporte.tipo] ?? reporte.tipo}</td>
-                  <td data-l="Qué pasó" className={s.celdaTexto}>{reporte.descripcion}</td>
+                  <td data-l="Qué pasó" className={estilos.celdaTexto}>{reporte.descripcion}</td>
                   <td data-l="Pantalla">
                     {reporte.pantalla ? <Link to={reporte.pantalla}>{reporte.pantalla}</Link> : '—'}
                   </td>

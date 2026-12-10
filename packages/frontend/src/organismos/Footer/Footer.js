@@ -9,7 +9,7 @@
  */
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '../../atomos';
-import s from './Footer.module.css';
+import estilos from './Footer.module.css';
 
 export function Footer({ enlaces, dalt, onToggleDalt }) {
   const { pathname } = useLocation();
@@ -21,11 +21,11 @@ export function Footer({ enlaces, dalt, onToggleDalt }) {
       : enlace.to;
 
   return (
-    <footer className={s.footer}>
-      <div className={`container ${s.contenido}`}>
+    <footer className={estilos.footer}>
+      <div className={`container ${estilos.contenido}`}>
         <Logo as="span" />
-        <nav aria-label="Información" className={s.enlaces}>
-          {enlaces.map((e) => <Link key={e.to} to={destino(e)}>{e.label}</Link>)}
+        <nav aria-label="Información" className={estilos.enlaces}>
+          {enlaces.map((enlace) => <Link key={enlace.to} to={destino(enlace)}>{enlace.label}</Link>)}
           <button type="button" role="switch" aria-checked={dalt} onClick={onToggleDalt}>Modo daltónico: {dalt ? 'sí' : 'no'}</button>
         </nav>
       </div>

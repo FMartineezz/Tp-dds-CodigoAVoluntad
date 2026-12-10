@@ -12,27 +12,25 @@
 import { useEffect, useRef } from 'react';
 
 export function useFichaPegajosa() {
-  const ref = useRef(null);
+  const ref = useRef(null); // apunta a la ficha
 
   useEffect(() => {
+    /** Calcula dónde va la ficha y se lo pasa al CSS. */
     function acomodar() {
       const ficha = ref.current;
-      if (!ficha) return; // todavía está cargando
-      // Lo que queda de página debajo de las dos columnas (pie, márgenes…)
-      const finDeLasColumnas = ficha.parentElement.getBoundingClientRect().bottom + window.scrollY;
-      const restoDeLaPagina = document.documentElement.scrollHeight - finDeLasColumnas;
-      // Dónde tiene que estar arriba la ficha para que su borde de abajo caiga justo donde
-      // terminan las columnas cuando ya no se puede bajar más
-      const top = window.innerHeight - restoDeLaPagina - ficha.offsetHeight;
-      ficha.style.setProperty('--ficha-top', `${top}px`);
+      if (!ficha) return; // todavía está cargando, no acomodar tdvia
+      const finDeLasColumnas = ficha.parentElement.getBoundingClientRect().bottom + window.scrollY; // Mido donde termina el contenedor padre (bottom border) para q no se pase mi sticky column
+      const restoDeLaPagina = document.documentElement.scrollHeight - finDeLasColumnas; // calculo lo q queda abajo (pie, márgenes)
+      const top = window.innerHeight - restoDeLaPagina - ficha.offsetHeight; // pos de dónde va arriba la ficha
+      ficha.style.setProperty('--ficha-top', `${top}px`); // se lo paso al CSS
     }
 
-    acomodar();
-    window.addEventListener('resize', acomodar);
-    // También cuando cambia el alto de la página (llegan datos, se abre un desplegable…)
-    const observador = new ResizeObserver(acomodar);
+    acomodar(); // la primera vez q carga
+    window.addEventListener('resize', acomodar); // por si cambia el alto de la ventana, x si cambia la cuenta
+    const observador = new ResizeObserver(acomodar); // si llegan datos nvos o se abre un desplegable
     observador.observe(document.body);
-    return () => {
+    
+    return () => { // Al desmontar sacamos los listeners para no dejar nada colgado
       window.removeEventListener('resize', acomodar);
       observador.disconnect();
     };

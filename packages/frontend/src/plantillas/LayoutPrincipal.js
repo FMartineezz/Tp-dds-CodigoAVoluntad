@@ -6,7 +6,7 @@ import { BottomNav, Campana, Footer, MenuUsuario, Navbar } from "../organismos";
 import { useAuth } from "../contexto";
 import { obtenerCantidadNoLeidos } from "../api/mensajes.js";
 import { ENLACES_PIE, MENUS, destinosMovil } from "./menus.js";
-import s from "./LayoutPrincipal.module.css";
+import estilos from "./LayoutPrincipal.module.css";
 
 /**
  * Estructura común de todas las pantallas: navbar arriba, la página en el medio y el pie abajo.
@@ -61,7 +61,7 @@ export function LayoutPrincipal() {
   }, [rol, id, pathname]);
 
   return (
-    <div className={rol ? s.conBarraInferior : undefined}>
+    <div className={rol ? estilos.conBarraInferior : undefined}>
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
@@ -89,7 +89,7 @@ export function LayoutPrincipal() {
             {label}
             {label === "Mensajes" && rol && noLeidos > 0 && (
               <>
-                <span className={s.badge} aria-hidden="true">
+                <span className={estilos.badge} aria-hidden="true">
                   {noLeidos}
                 </span>
                 <span className="sr-only"> ({noLeidos} sin leer)</span>

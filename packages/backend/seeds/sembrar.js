@@ -67,12 +67,12 @@ function buscar(mapa, clave, entidad) {
 export const idFijo = (letra, numero) => letra + numero.toString(16).padStart(23, "0");
 
 const porClave = (documentos, clave) => new Map(documentos.map((doc) => [doc[clave], doc]));
-const mismoId = (a, b) => String(a) === String(b);
+const mismoId = (unId, otroId) => String(unId) === String(otroId);
 
-export async function sembrar(d = datos) {
+export async function sembrar(datosASembrar = datos) {
   // Habilidades
   const habilidades = await HabilidadModel.create(
-    d.habilidades.map(([titulo, descripcion]) => new Habilidad(titulo, descripcion)),
+    datosASembrar.habilidades.map(([titulo, descripcion]) => new Habilidad(titulo, descripcion)),
   );
   const habilidadesPorCodigo = porClave(habilidades, "codigo");
   const idsHabilidades = (codigos) =>
@@ -84,17 +84,17 @@ export async function sembrar(d = datos) {
 
   // Colectivos
   const colectivos = await ColectivoModel.create(
-    d.colectivos.map((c, i) =>
+    datosASembrar.colectivos.map((colectivo, indice) =>
       Object.assign(
         new Colectivo(
-          c.nombre,
-          c.descripcion,
-          c.ubicacion,
-          c.tipo,
+          colectivo.nombre,
+          colectivo.descripcion,
+          colectivo.ubicacion,
+          colectivo.tipo,
           sinKeycloak,
-          c.redesSociales ?? [],
+          colectivo.redesSociales ?? [],
         ),
-        { _id: idFijo("c", i + 1) },
+        { _id: idFijo("c", indice + 1) },
       ),
     ),
   );
@@ -102,22 +102,22 @@ export async function sembrar(d = datos) {
 
   // Personas colaboradoras
   const colaboradoras = await PersonaColaboradoraModel.create(
-    d.colaboradoras.map((c, i) =>
+    datosASembrar.colaboradoras.map((colaboradora, indice) =>
       Object.assign(
         new PersonaColaboradora(
-          c.nombreFantasia,
-          c.git,
-          c.nombre,
-          c.apellido,
-          idsHabilidades(c.habilidades),
-          c.pronombres,
-          c.presentacion,
-          c.contactos ?? [],
-          c.bloquearMensajeInterno ?? false,
+          colaboradora.nombreFantasia,
+          colaboradora.git,
+          colaboradora.nombre,
+          colaboradora.apellido,
+          idsHabilidades(colaboradora.habilidades),
+          colaboradora.pronombres,
+          colaboradora.presentacion,
+          colaboradora.contactos ?? [],
+          colaboradora.bloquearMensajeInterno ?? false,
           sinKeycloak,
-          c.redesSociales ?? [],
+          colaboradora.redesSociales ?? [],
         ),
-        { _id: idFijo("a", i + 1) },
+        { _id: idFijo("a", indice + 1) },
       ),
     ),
   );
@@ -125,18 +125,24 @@ export async function sembrar(d = datos) {
 
   // Proyectos con perfiles y logros
   const proyectos = [];
-  for (const p of d.proyectos) {
-    const colectivo = buscar(colectivosPorNombre, p.colectivo, "un colectivo");
-    if (p.diasCierre < 0 && !p.finalizado) {
-      throw new Error(`"${p.titulo}" tiene la fecha de cierre vencida y no está finalizado`);
+  for (const datosProyecto of datosASembrar.proyectos) {
+    const colectivo = buscar(colectivosPorNombre, datosProyecto.colectivo, "un colectivo");
+    if (datosProyecto.diasCierre < 0 && !datosProyecto.finalizado) {
+      throw new Error(
+        `"${datosProyecto.titulo}" tiene la fecha de cierre vencida y no está finalizado`,
+      );
     }
-    const totalLogros = p.logros.reduce((total, [, porcentaje]) => total + porcentaje, 0);
-    if (totalLogros > 100) throw new Error(`Los logros de "${p.titulo}" suman ${totalLogros}%`);
+    const totalLogros = datosProyecto.logros.reduce(
+      (total, [, porcentaje]) => total + porcentaje,
+      0,
+    );
+    if (totalLogros > 100)
+      throw new Error(`Los logros de "${datosProyecto.titulo}" suman ${totalLogros}%`);
 
     const proyecto = new Proyecto(
-      p.titulo,
-      p.descripcion,
-      p.perfiles.map(
+      datosProyecto.titulo,
+      datosProyecto.descripcion,
+      datosProyecto.perfiles.map(
         (perfil) =>
           new Perfil(
             perfil.descripcion,
@@ -149,14 +155,16 @@ export async function sembrar(d = datos) {
           ),
       ),
       colectivo._id,
-      p.urlSistema,
-      enDias(p.diasCierre),
-      enDias(p.diasLimiteBusqueda),
-      p.urlDonaciones,
+      datosProyecto.urlSistema,
+      enDias(datosProyecto.diasCierre),
+      enDias(datosProyecto.diasLimiteBusqueda),
+      datosProyecto.urlDonaciones,
     );
-    proyecto.logros = p.logros.map(([desc, porcentaje, url]) => new Logro(desc, porcentaje, url));
-    proyecto.finalizado = p.finalizado ?? false;
-    proyecto.busquedaCerrada = p.busquedaCerrada ?? false;
+    proyecto.logros = datosProyecto.logros.map(
+      ([desc, porcentaje, url]) => new Logro(desc, porcentaje, url),
+    );
+    proyecto.finalizado = datosProyecto.finalizado ?? false;
+    proyecto.busquedaCerrada = datosProyecto.busquedaCerrada ?? false;
 
     const creado = await ProyectoModel.create(proyecto);
     await ColectivoModel.updateOne({ _id: colectivo._id }, { $push: { proyectos: creado._id } });
@@ -167,15 +175,22 @@ export async function sembrar(d = datos) {
   // Postulaciones; las aceptadas generan su colaboración
   const postulaciones = [];
   const colaboraciones = [];
-  for (const p of d.postulaciones) {
-    const persona = buscar(colaboradorasPorNombre, p.colaboradora, "una colaboradora");
-    const proyecto = buscar(proyectosPorTitulo, p.proyecto, "un proyecto");
-    const perfil = proyecto.perfiles.find((pf) => pf.descripcion === p.perfil);
-    if (!perfil) throw new Error(`"${p.proyecto}" no tiene el perfil "${p.perfil}"`);
+  for (const datosPostulacion of datosASembrar.postulaciones) {
+    const persona = buscar(
+      colaboradorasPorNombre,
+      datosPostulacion.colaboradora,
+      "una colaboradora",
+    );
+    const proyecto = buscar(proyectosPorTitulo, datosPostulacion.proyecto, "un proyecto");
+    const perfil = proyecto.perfiles.find((pf) => pf.descripcion === datosPostulacion.perfil);
+    if (!perfil)
+      throw new Error(
+        `"${datosPostulacion.proyecto}" no tiene el perfil "${datosPostulacion.perfil}"`,
+      );
 
-    const contexto = `${p.colaboradora} en "${p.proyecto}" / "${p.perfil}"`;
-    const tieneHabilidad = perfil.habilidadesRequeridas.some((h) =>
-      persona.habilidades.some((ph) => mismoId(ph, h)),
+    const contexto = `${datosPostulacion.colaboradora} en "${datosPostulacion.proyecto}" / "${datosPostulacion.perfil}"`;
+    const tieneHabilidad = perfil.habilidadesRequeridas.some((habilidadRequerida) =>
+      persona.habilidades.some((ph) => mismoId(ph, habilidadRequerida)),
     );
     if (!tieneHabilidad) {
       throw new Error(`${contexto}: no tiene ninguna habilidad requerida del perfil`);
@@ -184,7 +199,7 @@ export async function sembrar(d = datos) {
       !proyecto.finalizado &&
       !proyecto.busquedaCerrada &&
       (!proyecto.fechaLimiteBusqueda || proyecto.fechaLimiteBusqueda > new Date());
-    if (p.estado === EstadoPostulacion.PENDIENTE && !busquedaAbierta) {
+    if (datosPostulacion.estado === EstadoPostulacion.PENDIENTE && !busquedaAbierta) {
       throw new Error(`${contexto}: no puede quedar pendiente con la búsqueda cerrada`);
     }
 
@@ -193,28 +208,33 @@ export async function sembrar(d = datos) {
       proyecto.colectivo,
       proyecto._id,
       perfil._id,
-      p.anonima ?? false,
-      enDias(p.diasResolucion),
+      datosPostulacion.anonima ?? false,
+      enDias(datosPostulacion.diasResolucion),
     );
-    postulacion.estado = p.estado;
+    postulacion.estado = datosPostulacion.estado;
     postulaciones.push(await PostulacionModel.create(postulacion));
 
-    if (p.estado !== EstadoPostulacion.ACEPTADA) continue;
+    if (datosPostulacion.estado !== EstadoPostulacion.ACEPTADA) continue;
 
     if (perfil.cantidadMaxima) {
       const ocupados = colaboraciones.filter(
-        (c) => c.activo && mismoId(c.perfil, perfil._id),
+        (existente) => existente.activo && mismoId(existente.perfil, perfil._id),
       ).length;
       if (ocupados >= perfil.cantidadMaxima) {
         throw new Error(`${contexto}: el perfil ya tiene su cupo de ${perfil.cantidadMaxima}`);
       }
     }
 
-    const colaboracion = new Colaboracion(persona._id, proyecto._id, perfil._id, p.anonima);
-    if (p.baja) {
+    const colaboracion = new Colaboracion(
+      persona._id,
+      proyecto._id,
+      perfil._id,
+      datosPostulacion.anonima,
+    );
+    if (datosPostulacion.baja) {
       colaboracion.activo = false;
-      colaboracion.fechaBaja = enDias(p.baja.dias);
-      colaboracion.bajaPor = p.baja.por;
+      colaboracion.fechaBaja = enDias(datosPostulacion.baja.dias);
+      colaboracion.bajaPor = datosPostulacion.baja.por;
     }
     colaboraciones.push(await ColaboracionModel.create(colaboracion));
   }
@@ -223,7 +243,9 @@ export async function sembrar(d = datos) {
     const persona = buscar(colaboradorasPorNombre, colaboradora, "una colaboradora");
     const proy = buscar(proyectosPorTitulo, proyecto, "un proyecto");
     const colaboracion = colaboraciones.find(
-      (c) => mismoId(c.personaColaboradora, persona._id) && mismoId(c.proyecto, proy._id),
+      (existente) =>
+        mismoId(existente.personaColaboradora, persona._id) &&
+        mismoId(existente.proyecto, proy._id),
     );
     if (!colaboracion) {
       throw new Error(`No hay colaboración de ${colaboradora} en "${proyecto}"`);
@@ -233,17 +255,19 @@ export async function sembrar(d = datos) {
 
   // Valoraciones: solo sobre colaboraciones terminadas
   const valoraciones = await ValoracionModel.create(
-    d.valoraciones.map((v) => {
-      const { colaboracion, persona, proyecto } = buscarColaboracion(v);
+    datosASembrar.valoraciones.map((datosValoracion) => {
+      const { colaboracion, persona, proyecto } = buscarColaboracion(datosValoracion);
       if (colaboracion.activo && !proyecto.finalizado) {
-        throw new Error(`Valoración sobre una colaboración en curso: ${v.colaboradora}`);
+        throw new Error(
+          `Valoración sobre una colaboración en curso: ${datosValoracion.colaboradora}`,
+        );
       }
-      const deColectivo = v.evaluador === TipoEvaluador.COLECTIVO;
+      const deColectivo = datosValoracion.evaluador === TipoEvaluador.COLECTIVO;
       return new Valoracion(
         colaboracion._id,
-        v.evaluador,
-        v.puntaje,
-        v.comentario,
+        datosValoracion.evaluador,
+        datosValoracion.puntaje,
+        datosValoracion.comentario,
         deColectivo ? proyecto.colectivo : persona._id,
         deColectivo ? persona._id : proyecto.colectivo,
       );
@@ -251,7 +275,7 @@ export async function sembrar(d = datos) {
   );
 
   // Denuncias, embebidas en el colectivo del proyecto
-  for (const dn of d.denuncias) {
+  for (const dn of datosASembrar.denuncias) {
     const { colaboracion, proyecto } = buscarColaboracion(dn);
     const denuncia = new Denuncia(dn.descripcion, colaboracion._id);
     denuncia.estado = dn.estado;
@@ -261,44 +285,60 @@ export async function sembrar(d = datos) {
 
   // Mensajes internos
   const mensajes = await MensajeModel.create(
-    d.mensajes.map((m) => {
-      const colectivo = buscar(colectivosPorNombre, m.colectivo, "un colectivo");
-      const persona = buscar(colaboradorasPorNombre, m.colaboradora, "una colaboradora");
-      const proyecto = buscar(proyectosPorTitulo, m.proyecto, "un proyecto");
+    datosASembrar.mensajes.map((datosMensaje) => {
+      const colectivo = buscar(colectivosPorNombre, datosMensaje.colectivo, "un colectivo");
+      const persona = buscar(colaboradorasPorNombre, datosMensaje.colaboradora, "una colaboradora");
+      const proyecto = buscar(proyectosPorTitulo, datosMensaje.proyecto, "un proyecto");
       if (!mismoId(proyecto.colectivo, colectivo._id)) {
-        throw new Error(`El mensaje usa "${m.proyecto}", que no es de ${m.colectivo}`);
+        throw new Error(
+          `El mensaje usa "${datosMensaje.proyecto}", que no es de ${datosMensaje.colectivo}`,
+        );
       }
-      const mensaje = new Mensaje(colectivo._id, persona._id, proyecto._id, m.emisor, m.texto);
-      mensaje.date = enDias(m.dias);
-      mensaje.leido = m.leido ?? false;
+      const mensaje = new Mensaje(
+        colectivo._id,
+        persona._id,
+        proyecto._id,
+        datosMensaje.emisor,
+        datosMensaje.texto,
+      );
+      mensaje.date = enDias(datosMensaje.dias);
+      mensaje.leido = datosMensaje.leido ?? false;
       return mensaje;
     }),
   );
 
   // Notificaciones automáticas ya generadas
   const notificaciones = await NotificacionModel.create(
-    d.notificaciones.map((n) => {
-      const persona = buscar(colaboradorasPorNombre, n.colaboradora, "una colaboradora");
-      const proyecto = buscar(proyectosPorTitulo, n.proyecto, "un proyecto");
+    datosASembrar.notificaciones.map((datosNotificacion) => {
+      const persona = buscar(
+        colaboradorasPorNombre,
+        datosNotificacion.colaboradora,
+        "una colaboradora",
+      );
+      const proyecto = buscar(proyectosPorTitulo, datosNotificacion.proyecto, "un proyecto");
       return new Notificacion(
         persona._id,
         proyecto.colectivo,
         proyecto._id,
-        n.destinatario,
-        n.texto,
+        datosNotificacion.destinatario,
+        datosNotificacion.texto,
       );
     }),
   );
 
   // Bajas de cuentas, al final para que el historial de arriba se arme con los datos originales
-  const colectivosDadosDeBaja = d.colectivos.filter((c) => c.eliminado);
-  for (const c of colectivosDadosDeBaja) {
-    await new ColectivoRepository().eliminarColectivo(colectivosPorNombre.get(c.nombre)._id);
+  const colectivosDadosDeBaja = datosASembrar.colectivos.filter((colectivo) => colectivo.eliminado);
+  for (const colectivo of colectivosDadosDeBaja) {
+    await new ColectivoRepository().eliminarColectivo(
+      colectivosPorNombre.get(colectivo.nombre)._id,
+    );
   }
-  const colaboradorasEliminadas = d.colaboradoras.filter((c) => c.eliminada);
-  for (const c of colaboradorasEliminadas) {
+  const colaboradorasEliminadas = datosASembrar.colaboradoras.filter(
+    (colaboradora) => colaboradora.eliminada,
+  );
+  for (const colaboradora of colaboradorasEliminadas) {
     await new PersonaColaboradoraRepository().eliminar(
-      colaboradorasPorNombre.get(c.nombreFantasia)._id,
+      colaboradorasPorNombre.get(colaboradora.nombreFantasia)._id,
     );
   }
 
@@ -310,7 +350,7 @@ export async function sembrar(d = datos) {
     postulaciones: postulaciones.length,
     colaboraciones: colaboraciones.length,
     valoraciones: valoraciones.length,
-    denuncias: d.denuncias.length,
+    denuncias: datosASembrar.denuncias.length,
     mensajes: mensajes.length,
     notificaciones: notificaciones.length,
     colectivosDadosDeBaja: colectivosDadosDeBaja.length,

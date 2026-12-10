@@ -31,7 +31,7 @@ import {
   obtenerColaboradorasAcordes,
   obtenerProyectosDelColectivo,
 } from '../../api/organizacion.js';
-import s from './Organizacion.module.css';
+import estilos from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 import { fotoDe } from '../../datos/fotos.js';
 
@@ -112,8 +112,8 @@ export default function BuscarColaboradoras() {
   const filtrosDeshabilitados = perfilElegido !== 'todas';
 
   // Se ejecuta al cambiar el perfil: guarda el valor y vuelve a la página 1.
-  function alCambiarPerfil(e) {
-    setPerfilElegido(e.target.value);
+  function alCambiarPerfil(evento) {
+    setPerfilElegido(evento.target.value);
     setPagina(1);
   }
 
@@ -141,7 +141,7 @@ export default function BuscarColaboradoras() {
   let contenidoDeLaLista;
   if (cargando) {
     // Caso 1: está cargando, filas grises de relleno.
-    contenidoDeLaLista = <RowsSkeleton n={5} />;
+    contenidoDeLaLista = <RowsSkeleton cantidad={5} />;
   } else if (error) {
     // Caso 2: el pedido falló.
     contenidoDeLaLista = (
@@ -205,7 +205,7 @@ export default function BuscarColaboradoras() {
       <Heading level={1}>Buscar colaboradores</Heading>
 
       {/* BLOQUE: Filtro — todas o las acordes a un perfil de mis proyectos abiertos */}
-      <div className={s.buscar}>
+      <div className={estilos.buscar}>
         <Field
           as="select"
           label="Acordes al perfil"
@@ -222,14 +222,14 @@ export default function BuscarColaboradoras() {
           type="search"
           placeholder="Nombre o alias"
           value={filtros.busqueda}
-          onChange={(e) => cambiarFiltro('busqueda', e.target.value)}
+          onChange={(evento) => cambiarFiltro('busqueda', evento.target.value)}
           disabled={filtrosDeshabilitados}
         />
         <Field
           as="select"
           label="Habilidad"
           value={filtros.habilidad}
-          onChange={(e) => cambiarFiltro('habilidad', e.target.value)}
+          onChange={(evento) => cambiarFiltro('habilidad', evento.target.value)}
           disabled={filtrosDeshabilitados}
         >
           <option value="">Todas</option>
@@ -237,16 +237,16 @@ export default function BuscarColaboradoras() {
             <option key={habilidad.codigo} value={habilidad.codigo}>{habilidad.titulo}</option>
           ))}
         </Field>
-        <div className={s.buscarOpciones}>
+        <div className={estilos.buscarOpciones}>
           <Checkbox
             checked={filtros.aceptaMensajes}
-            onChange={(e) => cambiarFiltro('aceptaMensajes', e.target.checked)}
+            onChange={(evento) => cambiarFiltro('aceptaMensajes', evento.target.checked)}
             disabled={filtrosDeshabilitados}
           >
             Solo quienes aceptan mensajes
           </Checkbox>
           {filtrosDeshabilitados && (
-            <span className={s.nota}>Con un perfil elegido se muestran todas las personas acordes.</span>
+            <span className={estilos.nota}>Con un perfil elegido se muestran todas las personas acordes.</span>
           )}
         </div>
       </div>

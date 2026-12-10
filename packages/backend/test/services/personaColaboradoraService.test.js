@@ -66,7 +66,7 @@ describe("PersonaColaboradoraService", () => {
       // Validación
       expect(persona.id).toBeDefined();
       expect(persona).toMatchObject({ nombreFantasia: "ada", git: "github:ada", activo: true });
-      expect(persona.habilidades.map((h) => h.codigo)).toEqual(["node", "react"]);
+      expect(persona.habilidades.map((habilidad) => habilidad.codigo)).toEqual(["node", "react"]);
       const guardada = await PersonaColaboradoraModel.findById(persona.id)
         .select("+contactos")
         .lean();
@@ -134,7 +134,7 @@ describe("PersonaColaboradoraService", () => {
         await personaColaboradoraService.obtenerPersonasColaboradoras({ pagina: 1, limite: 20 });
 
       // Validación
-      expect(personas.map((p) => p.nombreFantasia).sort()).toEqual(["ada", "grace"]);
+      expect(personas.map((persona) => persona.nombreFantasia).sort()).toEqual(["ada", "grace"]);
       personas.forEach((persona) => expect(persona).not.toHaveProperty("contactos"));
     });
 
@@ -187,7 +187,7 @@ describe("PersonaColaboradoraService", () => {
       ]);
 
       // Validación
-      expect(personas.map((p) => p.nombreFantasia).sort()).toEqual(["ada", "linus"]);
+      expect(personas.map((persona) => persona.nombreFantasia).sort()).toEqual(["ada", "linus"]);
     });
 
     test("ocultarContactos quita los contactos y conserva el resto", () => {

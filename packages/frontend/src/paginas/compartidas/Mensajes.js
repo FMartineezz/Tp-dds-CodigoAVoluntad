@@ -46,7 +46,7 @@ import {
 import { obtenerColaboradora } from "../../api/organizacion.js";
 import { obtenerProyecto } from "../../api/proyectos.js";
 import { fotoDe } from "../../datos/fotos.js";
-import s from "./Mensajes.module.css";
+import estilos from "./Mensajes.module.css";
 import sh from "../../plantillas/disposicion.module.css";
 
 // Pide las conversaciones. Si la org llegó con ?persona=&proyecto= y todavía no hay
@@ -195,9 +195,9 @@ export default function Mensajes({ rol }) {
         setLeidos((anteriores) => new Set(anteriores).add(chatActual.id));
         window.dispatchEvent(new Event("cav-mensajes-actualizados"));
       })
-      .catch((e) => {
+      .catch((errorDelBackend) => {
         marcandoRef.current.delete(chatActual.id);
-        setErrorMensaje(mensajeDeError(e));
+        setErrorMensaje(mensajeDeError(errorDelBackend));
       });
   }, [chatActual, leidos, movilAbierto, rol]);
 
@@ -223,8 +223,8 @@ export default function Mensajes({ rol }) {
     return relacion === relaciones[1] ? "blue" : "sand";
   }
 
-  const claseOcultarSiChatAbierto = movilAbierto ? s.ocultoMovil : "";
-  const claseOcultarSiListaAbierta = movilAbierto ? "" : s.ocultoMovil;
+  const claseOcultarSiChatAbierto = movilAbierto ? estilos.ocultoMovil : "";
+  const claseOcultarSiListaAbierta = movilAbierto ? "" : estilos.ocultoMovil;
 
   // ───── 3. ACCIONES ─────
 
@@ -254,18 +254,18 @@ export default function Mensajes({ rol }) {
       setTextoMensaje("");
       setChatsEditados((previos) => {
         const base = previos ?? datos ?? [];
-        const actual = base.find((c) => c.id === chatActual.id) ?? chatActual;
+        const actual = base.find((chat) => chat.id === chatActual.id) ?? chatActual;
         const actualizado = {
           ...actual,
           msgs: [...actual.msgs, ["yo", texto]],
           hora: "Ahora",
           fecha: new Date().toISOString(),
         };
-        return [actualizado, ...base.filter((c) => c.id !== actual.id)];
+        return [actualizado, ...base.filter((chat) => chat.id !== actual.id)];
       });
-    } catch (e) {
+    } catch (errorDelBackend) {
       // Por ejemplo: la persona bloqueó los mensajes (ERR-EST-801).
-      setErrorMensaje(mensajeDeError(e));
+      setErrorMensaje(mensajeDeError(errorDelBackend));
     } finally {
       setEnviando(false);
     }
@@ -284,17 +284,17 @@ export default function Mensajes({ rol }) {
   // Contenido del recuadro de la conversación: espera, chat abierto o texto de ayuda.
   let contenidoDelChat;
   if (cargando) {
-    contenidoDelChat = <RowsSkeleton n={3} />;
+    contenidoDelChat = <RowsSkeleton cantidad={3} />;
   } else if (!chatActual) {
     contenidoDelChat = <Text>Elegí una conversación.</Text>;
   } else {
     contenidoDelChat = (
       <>
         {/* Cabecera: flecha de volver (solo se ve en celular), nombre y etiquetas */}
-        <header className={s.chatCabecera}>
+        <header className={estilos.chatCabecera}>
           <button
             type="button"
-            className={s.volver}
+            className={estilos.volver}
             onClick={() => setMovilAbierto(false)}
             aria-label="Volver a la lista de chats"
           >
@@ -303,16 +303,16 @@ export default function Mensajes({ rol }) {
           {/* Tocando la foto o el nombre se abre su ficha */}
           <button
             type="button"
-            className={s.chatInfo}
+            className={estilos.chatInfo}
             onClick={() => setFichaAbierta(true)}
             aria-label={`Ver la ficha de ${chatActual.con}`}
           >
             <Avatar nombre={chatActual.con} size={44} foto={fotoDe(idDeLaOtraParte(chatActual))} />
             {/* Como el «en línea» de WhatsApp: abajo del nombre, chiquito, la relación y el proyecto */}
-            <span className={s.chatNombre}>
+            <span className={estilos.chatNombre}>
               <b>{chatActual.con}</b>
-              <small className={s.chatDetalle}>
-                <span className={s.relacionChica} data-tono={tonoDeLaRelacion(chatActual.rel)}>
+              <small className={estilos.chatDetalle}>
+                <span className={estilos.relacionChica} data-tono={tonoDeLaRelacion(chatActual.rel)}>
                   {chatActual.rel}
                 </span>
                 {chatActual.proyecto}
@@ -329,7 +329,7 @@ export default function Mensajes({ rol }) {
           onConfirm={() => navegar(perfilDeLaOtraParte(chatActual))}
           onCancel={() => setFichaAbierta(false)}
         >
-          <div className={s.ficha}>
+          <div className={estilos.ficha}>
             <Avatar nombre={chatActual.con} size={120} square foto={fotoDe(idDeLaOtraParte(chatActual))} />
             <dl>
               <dt>Proyecto</dt>
@@ -341,12 +341,12 @@ export default function Mensajes({ rol }) {
         </ConfirmDialog>
 
         {/* Mensajes: cada uno es un par [quién, texto]; los propios ('yo') llevan s.propio */}
-        <div className={s.mensajes} ref={cajaDeMensajes}>
+        <div className={estilos.mensajes} ref={cajaDeMensajes}>
           {chatActual.msgs.length === 0 && (
             <Text variant="small">Todavía no hay mensajes. Escribí el primero.</Text>
           )}
           {chatActual.msgs.map(([quien, contenido], posicion) => (
-            <p key={posicion} className={`${s.mensaje} ${quien === "yo" ? s.propio : ""}`}>
+            <p key={posicion} className={`${estilos.mensaje} ${quien === "yo" ? estilos.propio : ""}`}>
               {contenido}
             </p>
           ))}
@@ -358,13 +358,13 @@ export default function Mensajes({ rol }) {
             Esta persona no recibe mensajes de organizaciones.
           </Alert>
         ) : (
-          <form className={s.redactar} onSubmit={alEnviarMensaje} noValidate>
+          <form className={estilos.redactar} onSubmit={alEnviarMensaje} noValidate>
             {errorMensaje && <Alert kind="error">{errorMensaje}</Alert>}
-            <div className={s.barraDeEscritura}>
+            <div className={estilos.barraDeEscritura}>
               <Field
                 as="textarea"
                 rows={1}
-                className={s.campoDeMensaje}
+                className={estilos.campoDeMensaje}
                 label="Tu mensaje"
                 placeholder="Escribí un mensaje"
                 value={textoMensaje}
@@ -373,7 +373,7 @@ export default function Mensajes({ rol }) {
               />
               <button
                 type="submit"
-                className={s.enviar}
+                className={estilos.enviar}
                 aria-label="Enviar mensaje"
                 aria-busy={enviando || undefined}
                 disabled={enviando}
@@ -390,7 +390,7 @@ export default function Mensajes({ rol }) {
   return (
     <div className={`container ${sh.page}`}>
       {/* BLOQUE: título — en celular se oculta mientras hay un chat abierto */}
-      <div className={`${s.top} ${claseOcultarSiChatAbierto}`}>
+      <div className={`${estilos.top} ${claseOcultarSiChatAbierto}`}>
         <Heading level={1}>Mensajes</Heading>
       </div>
 
@@ -402,7 +402,7 @@ export default function Mensajes({ rol }) {
       )}
 
       {/* BLOQUE: filtros — buscador por nombre, selector de proyecto y botones de relación */}
-      <div className={`${s.filtros} ${claseOcultarSiChatAbierto}`}>
+      <div className={`${estilos.filtros} ${claseOcultarSiChatAbierto}`}>
         <Field
           label="Buscar conversación"
           type="search"
@@ -421,7 +421,7 @@ export default function Mensajes({ rol }) {
             <option key={nombre}>{nombre}</option>
           ))}
         </Field>
-        <div className={s.relaciones} role="group" aria-label="Relación">
+        <div className={estilos.relaciones} role="group" aria-label="Relación">
           {/* Un botón por relación; aria-pressed marca cuál está activo (el filtro actual) */}
           {relaciones.map((relacion, posicion) => (
             <button
@@ -437,13 +437,13 @@ export default function Mensajes({ rol }) {
         </div>
       </div>
 
-      <div className={s.columnas}>
+      <div className={estilos.columnas}>
         {/* BLOQUE: lista de chats — en celular se oculta cuando hay un chat abierto */}
-        <ul className={`${s.lista} ${claseOcultarSiChatAbierto}`}>
+        <ul className={`${estilos.lista} ${claseOcultarSiChatAbierto}`}>
           {/* Mientras carga: filas grises de relleno */}
           {cargando && (
             <li>
-              <RowsSkeleton n={3} />
+              <RowsSkeleton cantidad={3} />
             </li>
           )}
           {/* Terminó de cargar pero ningún chat pasa los filtros (o no hay ninguno) */}
@@ -462,16 +462,16 @@ export default function Mensajes({ rol }) {
               <li key={chat.id}>
                 <button
                   type="button"
-                  className={`${s.conversacion} ${chat.id === chatActual?.id ? s.seleccionada : ""}`}
+                  className={`${estilos.conversacion} ${chat.id === chatActual?.id ? estilos.seleccionada : ""}`}
                   aria-current={chat.id === chatActual?.id}
                   onClick={() => abrirChat(chat)}
                 >
                   {/* Dos renglones como WhatsApp: foto (con la flechita de la relación),
                       nombre y hora arriba; último mensaje y burbuja de no leídos abajo */}
-                  <span className={s.fotoConMarca}>
+                  <span className={estilos.fotoConMarca}>
                     <Avatar nombre={chat.con} size={44} foto={fotoDe(idDeLaOtraParte(chat))} />
                     <span
-                      className={s.marcaRelacion}
+                      className={estilos.marcaRelacion}
                       data-tono={tonoDeLaRelacion(chat.rel)}
                       title={chat.rel}
                       aria-hidden="true"
@@ -479,16 +479,16 @@ export default function Mensajes({ rol }) {
                       {empezoYo(chat) ? "↗" : "↘"}
                     </span>
                   </span>
-                  <span className={s.lineaSuperior}>
+                  <span className={estilos.lineaSuperior}>
                     <b>{chat.con}</b>
-                    <small className={nuevosDe(chat) > 0 ? s.horaNueva : undefined}>{chat.hora}</small>
+                    <small className={nuevosDe(chat) > 0 ? estilos.horaNueva : undefined}>{chat.hora}</small>
                   </span>
-                  <span className={s.lineaInferior}>
-                    <span className={s.vistaPrevia}>
+                  <span className={estilos.lineaInferior}>
+                    <span className={estilos.vistaPrevia}>
                       {chat.msgs.length ? chat.msgs[chat.msgs.length - 1][1] : "Conversación nueva"}
                     </span>
                     {nuevosDe(chat) > 0 && (
-                      <span className={s.burbuja} aria-label={`${nuevosDe(chat)} sin leer`}>
+                      <span className={estilos.burbuja} aria-label={`${nuevosDe(chat)} sin leer`}>
                         {nuevosDe(chat)}
                       </span>
                     )}
@@ -502,7 +502,7 @@ export default function Mensajes({ rol }) {
 
         {/* BLOQUE: conversación — en celular se oculta mientras se ve la lista */}
         <section
-          className={`${s.chat} ${claseOcultarSiListaAbierta}`}
+          className={`${estilos.chat} ${claseOcultarSiListaAbierta}`}
           aria-label={chatActual ? `Conversación con ${chatActual.con}` : "Conversación"}
         >
           {contenidoDelChat}

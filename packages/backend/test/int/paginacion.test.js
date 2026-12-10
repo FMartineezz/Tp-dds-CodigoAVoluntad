@@ -119,8 +119,8 @@ describe("GET /colectivos/:colectivoId/proyectos", () => {
     expect(total).toBeGreaterThan(0);
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toMatchObject({ pagina: 1, limite: 2, total });
-    respuesta.body.resultados.forEach((p) =>
-      expect(p.colectivo).toEqual({ _id: String(colectivo._id), nombre: colectivo.nombre }),
+    respuesta.body.resultados.forEach((proyecto) =>
+      expect(proyecto.colectivo).toEqual({ _id: String(colectivo._id), nombre: colectivo.nombre }),
     );
   });
 
@@ -168,7 +168,7 @@ describe("búsquedas paginadas", () => {
   test("GET /proyectos/:id/perfiles/:id/colaboradoras-acordes pagina las coincidencias", async () => {
     // Preparación: el perfil de testing del Mapa de Huertas
     const proyecto = await ProyectoModel.findOne({ titulo: "Mapa de Huertas Urbanas" });
-    const perfil = proyecto.perfiles.find((p) => p.descripcion === "Tester");
+    const perfil = proyecto.perfiles.find((unPerfil) => unPerfil.descripcion === "Tester");
     const total = await PersonaColaboradoraModel.countDocuments({
       habilidades: { $in: perfil.habilidadesRequeridas },
     });
@@ -183,7 +183,9 @@ describe("búsquedas paginadas", () => {
     expect(primera.body).toMatchObject({ pagina: 1, limite: 3, total });
     expect(primera.body.resultados).toHaveLength(3);
     const idsPrimera = primera.body.resultados.map(idDe);
-    segunda.body.resultados.forEach((c) => expect(idsPrimera).not.toContain(idDe(c)));
+    segunda.body.resultados.forEach((colaboradora) =>
+      expect(idsPrimera).not.toContain(idDe(colaboradora)),
+    );
   });
 
   test("GET /colaboradoras/:id/proyectos-acordes pagina los que todavía buscan gente", async () => {
@@ -206,9 +208,9 @@ describe("búsquedas paginadas", () => {
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toMatchObject({ pagina: 1, limite: 4, total });
     expect(respuesta.body.resultados).toHaveLength(4);
-    respuesta.body.resultados.forEach((p) => {
-      expect(p.finalizado).toBe(false);
-      expect(p.busquedaCerrada).toBe(false);
+    respuesta.body.resultados.forEach((proyecto) => {
+      expect(proyecto.finalizado).toBe(false);
+      expect(proyecto.busquedaCerrada).toBe(false);
     });
   });
 

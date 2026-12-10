@@ -23,19 +23,19 @@ function crearAzar(semilla) {
   let estado = semilla >>> 0;
   const siguiente = () => {
     estado = (estado + 0x6d2b79f5) >>> 0;
-    let t = estado;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    let mezcla = estado;
+    mezcla = Math.imul(mezcla ^ (mezcla >>> 15), mezcla | 1);
+    mezcla ^= mezcla + Math.imul(mezcla ^ (mezcla >>> 7), mezcla | 61);
+    return ((mezcla ^ (mezcla >>> 14)) >>> 0) / 4294967296;
   };
   const entero = (min, max) => min + Math.floor(siguiente() * (max - min + 1));
   const elegir = (lista) => lista[Math.floor(siguiente() * lista.length)];
-  const probabilidad = (p) => siguiente() < p;
+  const probabilidad = (umbral) => siguiente() < umbral;
   const mezclar = (lista) => {
     const copia = [...lista];
-    for (let i = copia.length - 1; i > 0; i--) {
-      const j = Math.floor(siguiente() * (i + 1));
-      [copia[i], copia[j]] = [copia[j], copia[i]];
+    for (let posicion = copia.length - 1; posicion > 0; posicion--) {
+      const sorteada = Math.floor(siguiente() * (posicion + 1));
+      [copia[posicion], copia[sorteada]] = [copia[sorteada], copia[posicion]];
     }
     return copia;
   };
@@ -150,16 +150,16 @@ export function generarVolumen(habilidades, opciones = {}) {
 
   // Colectivos
   const colectivos = [];
-  for (let i = 0; i < cantidades.colectivos; i++) {
-    const tipo = tipos[i % tipos.length];
-    const nombre = `${PREFIJOS[tipo]} ${NOMBRES_COLECTIVO[i % NOMBRES_COLECTIVO.length]} ${i + 1}`;
+  for (let indice = 0; indice < cantidades.colectivos; indice++) {
+    const tipo = tipos[indice % tipos.length];
+    const nombre = `${PREFIJOS[tipo]} ${NOMBRES_COLECTIVO[indice % NOMBRES_COLECTIVO.length]} ${indice + 1}`;
     colectivos.push({
       nombre,
       descripcion: `Colectivo que trabaja por ${azar.elegir(CAUSAS)} en su comunidad.`,
       ubicacion: azar.elegir(ubicaciones),
       tipo,
       redesSociales: azar.probabilidad(0.5)
-        ? [{ tipo: TipoRedSocial.INSTAGRAM, url: `https://instagram.com/colectivo${i + 1}` }]
+        ? [{ tipo: TipoRedSocial.INSTAGRAM, url: `https://instagram.com/colectivo${indice + 1}` }]
         : [],
       eliminado: azar.probabilidad(0.08),
     });
@@ -167,15 +167,15 @@ export function generarVolumen(habilidades, opciones = {}) {
 
   // Personas colaboradoras
   const colaboradoras = [];
-  for (let i = 0; i < cantidades.colaboradoras; i++) {
-    const nombreFantasia = `${azar.elegir(ANIMALES)}${azar.elegir(ADJETIVOS)}${i + 1}`;
+  for (let indice = 0; indice < cantidades.colaboradoras; indice++) {
+    const nombreFantasia = `${azar.elegir(ANIMALES)}${azar.elegir(ADJETIVOS)}${indice + 1}`;
     const conNombre = azar.probabilidad(0.6);
     const contactos = [];
     if (azar.probabilidad(0.7)) {
-      contactos.push({ tipo: TipoMedioDeContacto.EMAIL, valor: `colab${i + 1}@mail.com` });
+      contactos.push({ tipo: TipoMedioDeContacto.EMAIL, valor: `colab${indice + 1}@mail.com` });
     }
     if (azar.probabilidad(0.3)) {
-      contactos.push({ tipo: TipoMedioDeContacto.WHATSAPP, valor: `11${50000000 + i}` });
+      contactos.push({ tipo: TipoMedioDeContacto.WHATSAPP, valor: `11${50000000 + indice}` });
     }
     colaboradoras.push({
       nombreFantasia,
@@ -198,13 +198,15 @@ export function generarVolumen(habilidades, opciones = {}) {
 
   // Proyectos
   const proyectos = [];
-  for (let i = 0; i < cantidades.proyectos; i++) {
-    const estado = ESTADOS_PROYECTO[i % ESTADOS_PROYECTO.length];
+  for (let indice = 0; indice < cantidades.proyectos; indice++) {
+    const estado = ESTADOS_PROYECTO[indice % ESTADOS_PROYECTO.length];
     const finalizado = estado === "finalizado" || estado === "cierreAutomatico";
     // Un colectivo dado de baja solo puede tener proyectos ya finalizados (historial)
-    const posibles = finalizado ? colectivos : colectivos.filter((c) => !c.eliminado);
-    const colectivo = posibles[i % posibles.length];
-    const titulo = `${azar.elegir(TIPOS_PROYECTO)} ${azar.elegir(TEMAS_PROYECTO)} #${i + 1}`;
+    const posibles = finalizado
+      ? colectivos
+      : colectivos.filter((unColectivo) => !unColectivo.eliminado);
+    const colectivo = posibles[indice % posibles.length];
+    const titulo = `${azar.elegir(TIPOS_PROYECTO)} ${azar.elegir(TEMAS_PROYECTO)} #${indice + 1}`;
 
     const perfiles = azar.algunos(PLANTILLAS_PERFIL, 1, 3).map(([desc, req, opc]) => ({
       descripcion: desc,
@@ -218,10 +220,12 @@ export function generarVolumen(habilidades, opciones = {}) {
 
     const logros = [];
     let restante = finalizado ? 100 : azar.entero(0, 90);
-    for (let n = 1; restante > 0 && n <= 4; n++) {
+    for (let numeroHito = 1; restante > 0 && numeroHito <= 4; numeroHito++) {
       const porcentaje =
-        n === 4 || azar.probabilidad(0.3) ? restante : azar.entero(Math.min(5, restante), restante);
-      logros.push([`Hito ${n}`, porcentaje, `https://github.com/proyecto-${i + 1}`]);
+        numeroHito === 4 || azar.probabilidad(0.3)
+          ? restante
+          : azar.entero(Math.min(5, restante), restante);
+      logros.push([`Hito ${numeroHito}`, porcentaje, `https://github.com/proyecto-${indice + 1}`]);
       restante -= porcentaje;
     }
 
@@ -229,8 +233,10 @@ export function generarVolumen(habilidades, opciones = {}) {
       titulo,
       descripcion: `Proyecto de ${colectivo.nombre} para mejorar la gestión de ${azar.elegir(TEMAS_PROYECTO)}.`,
       colectivo: colectivo.nombre,
-      urlSistema: `https://proyecto-${i + 1}.codigoavoluntad.org`,
-      urlDonaciones: azar.probabilidad(0.3) ? `https://cafecito.app/proyecto${i + 1}` : undefined,
+      urlSistema: `https://proyecto-${indice + 1}.codigoavoluntad.org`,
+      urlDonaciones: azar.probabilidad(0.3)
+        ? `https://cafecito.app/proyecto${indice + 1}`
+        : undefined,
       diasLimiteBusqueda: {
         abiertoConFecha: azar.entero(5, 60),
         fechaVencida: -azar.entero(1, 30),
@@ -253,8 +259,8 @@ export function generarVolumen(habilidades, opciones = {}) {
     const candidatas = azar.algunos(colaboradoras, 0, 16);
     for (const persona of candidatas) {
       // Una postulación por persona y proyecto, a un perfil que encaje con sus habilidades
-      const perfil = proyecto.perfiles.find((p) =>
-        p.requeridas.some((h) => persona.habilidades.includes(h)),
+      const perfil = proyecto.perfiles.find((unPerfil) =>
+        unPerfil.requeridas.some((habilidad) => persona.habilidades.includes(habilidad)),
       );
       if (!perfil) continue;
 
@@ -326,12 +332,14 @@ export function generarVolumen(habilidades, opciones = {}) {
     }));
 
   // Mensajes: el colectivo escribe por su proyecto; a veces la persona responde
-  const porNombre = new Map(colaboradoras.map((c) => [c.nombreFantasia, c]));
+  const porNombre = new Map(
+    colaboradoras.map((colaboradora) => [colaboradora.nombreFantasia, colaboradora]),
+  );
   const mensajes = [];
   for (const postulacion of postulaciones) {
     const persona = porNombre.get(postulacion.colaboradora);
     if (persona.eliminada || persona.bloquearMensajeInterno || !azar.probabilidad(0.25)) continue;
-    const proyecto = proyectos.find((p) => p.titulo === postulacion.proyecto);
+    const proyecto = proyectos.find((unProyecto) => unProyecto.titulo === postulacion.proyecto);
     const base = {
       colectivo: proyecto.colectivo,
       colaboradora: persona.nombreFantasia,
@@ -358,10 +366,12 @@ export function generarVolumen(habilidades, opciones = {}) {
 
   // Notificaciones automáticas: personas con habilidades acordes a proyectos abiertos
   const notificaciones = [];
-  for (const proyecto of proyectos.filter((p) => p._abierto)) {
-    const requeridas = proyecto.perfiles.flatMap((p) => p.requeridas);
+  for (const proyecto of proyectos.filter((unProyecto) => unProyecto._abierto)) {
+    const requeridas = proyecto.perfiles.flatMap((perfil) => perfil.requeridas);
     const acordes = colaboradoras.filter(
-      (c) => !c.eliminada && c.habilidades.some((h) => requeridas.includes(h)),
+      (colaboradora) =>
+        !colaboradora.eliminada &&
+        colaboradora.habilidades.some((habilidad) => requeridas.includes(habilidad)),
     );
     for (const persona of azar.algunos(acordes, 0, 3)) {
       notificaciones.push({

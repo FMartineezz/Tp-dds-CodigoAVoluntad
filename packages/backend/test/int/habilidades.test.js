@@ -77,7 +77,7 @@ describe("Habilidades (HTTP)", () => {
 
       // Validación
       expect(respuesta.status).toBe(200);
-      expect(respuesta.body.map((h) => h.codigo).sort()).toEqual(["node", "react"]);
+      expect(respuesta.body.map((habilidad) => habilidad.codigo).sort()).toEqual(["node", "react"]);
     });
   });
 

@@ -60,23 +60,23 @@ export function textoDeUbicacion(ubicacion) {
 
 // ADAPTADOR: colectivo como lo manda el backend → colectivo como lo esperan los componentes.
 // `??` significa «lo de la izquierda, y si es null o undefined, lo de la derecha».
-export function aColectivoDeLaVista(c) {
+export function aColectivoDeLaVista(colectivo) {
   return {
     // El GET trae `_id`; la respuesta del POST trae `id`.
-    id: c._id ?? c.id,
-    nombre: c.nombre,
+    id: colectivo._id ?? colectivo.id,
+    nombre: colectivo.nombre,
     // URL de la foto que subió (null si no subió: se usa la del seed o la inicial).
-    foto: urlDeFotoSubida('colectivos', c._id ?? c.id, c.fotoSubida),
-    descripcion: c.descripcion,
-    tipo: TIPOS[c.tipoDeColectivo] ?? c.tipoDeColectivo,
+    foto: urlDeFotoSubida('colectivos', colectivo._id ?? colectivo.id, colectivo.fotoSubida),
+    descripcion: colectivo.descripcion,
+    tipo: TIPOS[colectivo.tipoDeColectivo] ?? colectivo.tipoDeColectivo,
     // Valor del backend ('entre rios'), por si una pantalla lo necesita para editar.
-    ubicacion: c.ubicacion,
+    ubicacion: colectivo.ubicacion,
     // Nombre lindo para mostrar ('Entre Ríos').
-    ubicacionTexto: textoDeUbicacion(c.ubicacion),
+    ubicacionTexto: textoDeUbicacion(colectivo.ubicacion),
     // Lista de { tipo: 'instagram', url: 'https://…' }
-    redes: c.redesSociales ?? [],
+    redes: colectivo.redesSociales ?? [],
     // Ids de los proyectos que publicó (el backend los guarda en el colectivo).
-    proyectos: c.proyectos ?? [],
+    proyectos: colectivo.proyectos ?? [],
     // El backend todavía no tiene causas: lista vacía para que la pantalla no se rompa.
     causas: [],
   };
@@ -98,11 +98,11 @@ export async function obtenerColectivo(id) {
 // singular en la ruta). Por privacidad el backend no dice quién escribió cada una.
 export async function obtenerValoracionesDelColectivo(id) {
   const { data } = await api.get(`/colectivo/${id}/valoraciones`);
-  return data.map((v) => ({
-    id: v._id,
-    puntaje: v.puntaje,
-    comentario: v.comentario ?? '',
-    fecha: v.createdAt ? new Date(v.createdAt) : null,
+  return data.map((valoracion) => ({
+    id: valoracion._id,
+    puntaje: valoracion.puntaje,
+    comentario: valoracion.comentario ?? '',
+    fecha: valoracion.createdAt ? new Date(valoracion.createdAt) : null,
   }));
 }
 

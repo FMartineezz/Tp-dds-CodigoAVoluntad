@@ -20,7 +20,7 @@ import { fechaCorta, obtenerDenuncias, obtenerReportes } from '../../api/admin.j
 import { obtenerEstadisticas } from '../../api/estadisticas.js';
 import { TIPOS_DE_REPORTE } from '../../api/reportes.js';
 import { EstadoTag, PantallaCargando, PantallaDeError } from './auxiliares.js';
-import s from './Admin.module.css';
+import estilos from './Admin.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Cuántas filas se ven en cada lista de «lo último».
@@ -86,11 +86,11 @@ export default function PanelAdm() {
           {denunciasPendientes.length === 0 ? (
             <Text variant="small">No hay denuncias pendientes.</Text>
           ) : (
-            <ul className={s.lista}>
+            <ul className={estilos.lista}>
               {denunciasPendientes.slice(0, ULTIMAS).map((denuncia) => (
                 <li key={denuncia.id}>
                   <Link to={`/admin/denuncias/${denuncia.id}`}>{denuncia.colectivo}</Link>
-                  <span className={s.resumen}>{denuncia.descripcion}</span>
+                  <span className={estilos.resumen}>{denuncia.descripcion}</span>
                   <span className={sh.muted}>{fechaCorta(denuncia.fecha)}</span>
                 </li>
               ))}
@@ -107,13 +107,13 @@ export default function PanelAdm() {
           {reportesNuevos.length === 0 ? (
             <Text variant="small">No hay reportes nuevos.</Text>
           ) : (
-            <ul className={s.lista}>
+            <ul className={estilos.lista}>
               {reportesNuevos.slice(0, ULTIMAS).map((reporte) => (
                 <li key={reporte.id}>
                   <span>
                     <b>{TIPOS_DE_REPORTE[reporte.tipo]}</b> <EstadoTag estado={reporte.estado} />
                   </span>
-                  <span className={s.resumen}>{reporte.descripcion}</span>
+                  <span className={estilos.resumen}>{reporte.descripcion}</span>
                   <span className={sh.muted}>{fechaCorta(reporte.fecha)}</span>
                 </li>
               ))}

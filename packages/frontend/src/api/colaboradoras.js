@@ -12,13 +12,13 @@
 import { api } from './cliente.js';
 
 // ADAPTADOR (versión corta, lo que usan las pantallas públicas y de acceso).
-function aColaboradoraDeLaVista(c) {
+function aColaboradoraDeLaVista(colaboradora) {
   return {
     // El GET trae `_id`; la respuesta del POST trae `id`.
-    id: c._id ?? c.id,
-    nombreFantasia: c.nombreFantasia,
-    nombre: c.nombre ?? '',
-    apellido: c.apellido ?? '',
+    id: colaboradora._id ?? colaboradora.id,
+    nombreFantasia: colaboradora.nombreFantasia,
+    nombre: colaboradora.nombre ?? '',
+    apellido: colaboradora.apellido ?? '',
   };
 }
 

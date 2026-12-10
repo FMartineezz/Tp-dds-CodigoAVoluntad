@@ -45,8 +45,8 @@ const crearPersona = (nombreFantasia, habilidades) =>
     false,
   );
 
-const nombres = (personas) => personas.map((p) => p.nombreFantasia).sort();
-const titulos = (proyectos) => proyectos.map((p) => p.titulo).sort();
+const nombres = (personas) => personas.map((persona) => persona.nombreFantasia).sort();
+const titulos = (proyectos) => proyectos.map((proyecto) => proyecto.titulo).sort();
 
 describe("BusquedaService", () => {
   beforeEach(async () => {

@@ -32,27 +32,27 @@ export function obtenerEstadisticas() {
 
 // ADAPTADOR: la respuesta anidada del backend → cifras sueltas y listas [etiqueta, valor]
 // listas para el gráfico <Barras>.
-function aEstadisticasDeLaVista(e) {
-  const proyectos = e.estadisticasProyectos?.proyectos ?? {};
+function aEstadisticasDeLaVista(estadisticas) {
+  const proyectos = estadisticas.estadisticasProyectos?.proyectos ?? {};
   return {
     proyectos: proyectos.total ?? 0,
     activos: proyectos.activos ?? 0,
     finalizados: proyectos.finalizados ?? 0,
-    colectivos: e.estadisticasColectivos?.total ?? 0,
-    colaboradoras: e.estadisticasPersonasColaboradoras?.total ?? 0,
-    colaboraciones: e.estadisticasColaboraciones?.total ?? 0,
-    colectivosPorUbicacion: (e.estadisticasColectivos?.porUbicacion ?? []).map((u) => [
-      textoDeUbicacion(u.ubicacion),
-      u.cantidad,
+    colectivos: estadisticas.estadisticasColectivos?.total ?? 0,
+    colaboradoras: estadisticas.estadisticasPersonasColaboradoras?.total ?? 0,
+    colaboraciones: estadisticas.estadisticasColaboraciones?.total ?? 0,
+    colectivosPorUbicacion: (estadisticas.estadisticasColectivos?.porUbicacion ?? []).map((ubicacion) => [
+      textoDeUbicacion(ubicacion.ubicacion),
+      ubicacion.cantidad,
     ]),
     // Por proyecto, cuántas postulaciones terminaron aceptadas, pendientes o rechazadas
     // (para el gráfico de barras apiladas).
-    postulacionesPorProyecto: (e.estadisticasProyectos?.postulacionesPorProyecto ?? []).map((p) => ({
-      etiqueta: p.proyecto,
-      aceptadas: p.cantidadPostulacionesAceptadas ?? 0,
-      pendientes: p.cantidadPostulacionesPendientes ?? 0,
-      rechazadas: p.cantidadPostulacionesRechazadas ?? 0,
+    postulacionesPorProyecto: (estadisticas.estadisticasProyectos?.postulacionesPorProyecto ?? []).map((proyecto) => ({
+      etiqueta: proyecto.proyecto,
+      aceptadas: proyecto.cantidadPostulacionesAceptadas ?? 0,
+      pendientes: proyecto.cantidadPostulacionesPendientes ?? 0,
+      rechazadas: proyecto.cantidadPostulacionesRechazadas ?? 0,
     })),
-    crudo: e,
+    crudo: estadisticas,
   };
 }

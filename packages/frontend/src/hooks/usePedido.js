@@ -13,18 +13,18 @@
 import { useEffect, useState } from 'react';
 
 export function usePedido(pedir, dependencias) {
-  const [estado, setEstado] = useState({ cargando: true, datos: null, error: null });
+  const [estado, setEstado] = useState({ cargando: true, datos: null, error: null }); // arranca cargando
 
   useEffect(() => {
     // `vigente` pasa a false cuando la pantalla se va o cambian las dependencias:
     // así la respuesta de un pedido viejo no pisa la del pedido nuevo.
     let vigente = true;
-    setEstado({ cargando: true, datos: null, error: null });
+    setEstado({ cargando: true, datos: null, error: null }); // vuelve a cargando en cada pedido nuevo
     pedir()
-      .then((datos) => vigente && setEstado({ cargando: false, datos, error: null }))
-      .catch((error) => vigente && setEstado({ cargando: false, datos: null, error }));
+      .then((datos) => vigente && setEstado({ cargando: false, datos, error: null })) // salió bien
+      .catch((error) => vigente && setEstado({ cargando: false, datos: null, error })); // salió mal
     return () => {
-      vigente = false;
+      vigente = false; // este pedido ya no cuenta
     };
   }, dependencias);
 

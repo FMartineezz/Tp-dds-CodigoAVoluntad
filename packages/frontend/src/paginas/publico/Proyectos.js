@@ -32,7 +32,7 @@ import { MODALIDADES, obtenerProyectos } from '../../api/proyectos.js';
 import { obtenerHabilidades } from '../../api/habilidades.js';
 import { obtenerProyectosAcordes } from '../../api/colaboradora.js';
 import { mensajeDeError } from '../../api/errores.js';
-import s from './Proyectos.module.css';
+import estilos from './Proyectos.module.css';
 
 // Cuántas tarjetas de proyecto entran en cada página del listado (es el `limite` que se
 // le pide al backend).
@@ -122,18 +122,18 @@ export default function Proyectos() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${s.page}`}>
+    <div className={`container ${estilos.page}`}>
       <Crumbs items={[{ label: 'Proyectos' }]} />
 
       {/* BLOQUE: Encabezado — título de la página y frase de invitación */}
-      <header className={s.head}>
+      <header className={estilos.head}>
         <Heading level={1}>Proyectos</Heading>
         <Text variant="lead">Tu oficio puede sostener un comedor, una radio o una huerta. Elegí un proyecto y postulate: cada hora que donás cuenta.</Text>
       </header>
 
       {/* BLOQUE: Filtros — búsqueda, estado, modalidad y habilidad. La casilla de «encaje»
           aparece solo si quien mira es una colaboradora (rol 'col'). */}
-      <section className={s.filters} aria-label="Filtros">
+      <section className={estilos.filters} aria-label="Filtros">
         <Field
           label="Buscar"
           type="search"
@@ -160,7 +160,7 @@ export default function Proyectos() {
             <option key={habilidad.codigo} value={habilidad.codigo}>{habilidad.titulo}</option>
           ))}
         </Field>
-        <div className={s.encaje}>
+        <div className={estilos.encaje}>
           {rol === 'col' && (
             <Checkbox checked={soloQueEncajan} onChange={alCambiarEncaje}>
               Mostrar solo proyectos abiertos que encajan con mis habilidades
@@ -174,7 +174,7 @@ export default function Proyectos() {
       </section>
 
       {/* BLOQUE: Contador — «Cargando…» o cuántos proyectos hay en total */}
-      <p className={s.count} role="status">
+      <p className={estilos.count} role="status">
         {cargando ? 'Cargando…' : !error && textoContador}
       </p>
 
@@ -194,7 +194,7 @@ export default function Proyectos() {
         <>
           <Grid>
             {proyectos.map((proyecto) => (
-              <ProyectoCard key={proyecto.id} p={proyecto} />
+              <ProyectoCard key={proyecto.id} proyecto={proyecto} />
             ))}
           </Grid>
           <Pager page={pagina} pages={cantidadPaginas} onChange={setPagina} />
@@ -203,7 +203,7 @@ export default function Proyectos() {
 
       {/* Caso 4: llegó la página pero vino vacía → mensaje. */}
       {!cargando && !error && !hayResultados && (
-        <div className={s.empty}>
+        <div className={estilos.empty}>
           <Heading level={2} size="h3">No hay proyectos para mostrar</Heading>
           <Text>
             {usarAcordes

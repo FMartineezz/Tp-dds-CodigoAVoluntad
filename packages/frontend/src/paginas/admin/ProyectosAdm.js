@@ -55,7 +55,7 @@ export default function ProyectosAdm() {
   // ───── 4. LO QUE SE DIBUJA ─────
   let contenido;
   if (cargando) {
-    contenido = <RowsSkeleton n={4} />;
+    contenido = <RowsSkeleton cantidad={4} />;
   } else if (error) {
     contenido = <Alert kind="error" title="No pudimos cargar los proyectos">{mensajeDeError(error)}</Alert>;
   } else if (datos.resultados.length === 0) {

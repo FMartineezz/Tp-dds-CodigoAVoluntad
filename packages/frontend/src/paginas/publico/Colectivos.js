@@ -31,7 +31,7 @@ import { Alert, Pager, RowsSkeleton } from '../../moleculas';
 import { usePedido } from '../../hooks';
 import { obtenerColectivos } from '../../api/colectivos.js';
 import { mensajeDeError } from '../../api/errores.js';
-import s from './Colectivos.module.css';
+import estilos from './Colectivos.module.css';
 import { fotoDe } from '../../datos/fotos.js';
 
 // Cuántos colectivos entran en cada página del directorio (es el `limite` que se le pide
@@ -60,19 +60,19 @@ export default function Colectivos() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${s.page}`}>
+    <div className={`container ${estilos.page}`}>
       <Heading level={1}>Colectivos</Heading>
-      <div className={s.directorio}>
+      <div className={estilos.directorio}>
         {/* BLOQUE: Barra superior del directorio — contador */}
-        <div className={s.barra}>
-          <p className={s.count} role="status">
+        <div className={estilos.barra}>
+          <p className={estilos.count} role="status">
             {cargando ? 'Cargando…' : !error && textoContador}
           </p>
         </div>
 
         {/* BLOQUE: Listado — cuatro casos posibles, solo se ve uno a la vez */}
         {/* Caso 1: todavía cargando → 5 filas grises de relleno. */}
-        {cargando && <RowsSkeleton n={5} />}
+        {cargando && <RowsSkeleton cantidad={5} />}
 
         {/* Caso 2: el pedido falló → aviso con el motivo. */}
         {error && (
@@ -83,29 +83,29 @@ export default function Colectivos() {
 
         {/* Caso 3: llegó la página pero vino vacía → mensaje. */}
         {!cargando && !error && colectivos.length === 0 && (
-          <div className={s.empty}>
+          <div className={estilos.empty}>
             <Heading level={2} size="h3">Todavía no hay colectivos registrados</Heading>
           </div>
         )}
 
         {/* Caso 4: llegó la página con colectivos → la lista. */}
         {!cargando && !error && colectivos.length > 0 && (
-          <ul className={s.lista}>
+          <ul className={estilos.lista}>
             {/* Una fila por colectivo; `key` identifica cada una
                 (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key) */}
             {colectivos.map((colectivo) => (
               <li key={colectivo.id}>
                 {/* Cada colectivo es un enlace a su pantalla de detalle */}
-                <Link to={`/colectivos/${colectivo.id}`} className={s.row}>
+                <Link to={`/colectivos/${colectivo.id}`} className={estilos.row}>
                   <Avatar nombre={colectivo.nombre} size={56} square foto={colectivo.foto || fotoDe(colectivo.id)} />
-                  <span className={s.info}>
+                  <span className={estilos.info}>
                     <b>{colectivo.nombre}</b>
                     <small>
                       {colectivo.tipo} · {colectivo.ubicacionTexto}
                     </small>
                   </span>
                   {/* Cuántos proyectos publicó (en total: el backend no dice cuántos siguen abiertos) */}
-                  <span className={s.abiertos}>
+                  <span className={estilos.abiertos}>
                     <b>{colectivo.proyectos.length}</b>
                     <small>{colectivo.proyectos.length === 1 ? 'proyecto' : 'proyectos'}</small>
                   </span>

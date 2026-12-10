@@ -37,8 +37,8 @@ export const personaColaboradoraSchema = new mongoose.Schema(
       ],
       required: true,
       validate: {
-        validator: function (v) {
-          return Array.isArray(v) && v.length > 0;
+        validator: function (habilidades) {
+          return Array.isArray(habilidades) && habilidades.length > 0;
         },
       },
     },
@@ -98,10 +98,10 @@ export const personaColaboradoraSchema = new mongoose.Schema(
             type: String,
             required: true,
             validate: {
-              validator: function (v) {
-                if (typeof v !== "string" || !v.trim()) return false;
+              validator: function (url) {
+                if (typeof url !== "string" || !url.trim()) return false;
                 try {
-                  const parsed = new URL(v);
+                  const parsed = new URL(url);
                   return parsed.protocol === "http:" || parsed.protocol === "https:";
                 } catch {
                   return false;
@@ -118,7 +118,7 @@ export const personaColaboradoraSchema = new mongoose.Schema(
       validate: {
         validator: function (redes) {
           if (!Array.isArray(redes)) return true;
-          const tipos = redes.map((r) => (r.tipo?.toLowerCase ? r.tipo.toLowerCase() : r.tipo));
+          const tipos = redes.map((red) => (red.tipo?.toLowerCase ? red.tipo.toLowerCase() : red.tipo));
           return new Set(tipos).size === tipos.length;
         },
         message: "No se permiten tipos de redes sociales duplicados",

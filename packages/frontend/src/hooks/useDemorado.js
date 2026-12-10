@@ -8,12 +8,11 @@
 import { useEffect, useState } from 'react';
 
 export function useDemorado(valor, milisegundos = 300) {
-  const [demorado, setDemorado] = useState(valor);
+  const [demorado, setDemorado] = useState(valor); // el valor q se devuelve, con atraso
 
   useEffect(() => {
-    const temporizador = setTimeout(() => setDemorado(valor), milisegundos);
-    // Si cambia antes de que se cumpla el tiempo, se cancela y arranca de nuevo
-    return () => clearTimeout(temporizador);
+    const temporizador = setTimeout(() => setDemorado(valor), milisegundos); // lo actualizo pasado el tiempo
+    return () => clearTimeout(temporizador); // si cambia antes, se cancela y arranca de nuevo
   }, [valor, milisegundos]);
 
   return demorado;

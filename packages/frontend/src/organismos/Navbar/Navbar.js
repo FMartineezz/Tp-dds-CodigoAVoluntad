@@ -9,32 +9,32 @@
  *   Un botón más a la derecha: ponelo dentro de actions={…} en plantillas/LayoutPrincipal.js.
  */
 import { Children, useId, useState } from 'react';
-import s from './Navbar.module.css';
+import estilos from './Navbar.module.css';
 import { cx } from '../../utilidades/cx.js';
 
 export default function Navbar({ logo, actions, children }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   return (
-    <header className={s.bar}>
-      <div className={cx('container', s.inner)}>
+    <header className={estilos.bar}>
+      <div className={cx('container', estilos.inner)}>
         {logo}
         <button
           type="button"
-          className={s.toggle}
+          className={estilos.toggle}
           aria-expanded={open}
           aria-controls={menuId}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpen((abierto) => !abierto)}
         >
           {open ? 'Cerrar' : 'Menú'}
         </button>
-        <nav id={menuId} aria-label="Principal" className={cx(s.nav, open && s.open)}>
-          <ul className={s.list}>
-            {Children.map(children, (c) => (
-              <li>{c}</li>
+        <nav id={menuId} aria-label="Principal" className={cx(estilos.nav, open && estilos.open)}>
+          <ul className={estilos.list}>
+            {Children.map(children, (hijo) => (
+              <li>{hijo}</li>
             ))}
           </ul>
-          {actions && <div className={s.actions}>{actions}</div>}
+          {actions && <div className={estilos.actions}>{actions}</div>}
         </nav>
       </div>
     </header>

@@ -74,17 +74,17 @@ export const REDES_SOCIALES = [
 
 // ADAPTADOR: colectivo del backend → datos que usa el panel. Los valores quedan como los
 // guarda el backend (por ejemplo tipo 'fundacion') porque el formulario los vuelve a mandar.
-function aMiColectivo(c) {
+function aMiColectivo(colectivo) {
   return {
-    id: c._id,
-    nombre: c.nombre,
+    id: colectivo._id,
+    nombre: colectivo.nombre,
     // URL del logo que subió, o null.
-    foto: urlDeFotoSubida("colectivos", c._id, c.fotoSubida),
-    descripcion: c.descripcion ?? "",
-    tipo: c.tipoDeColectivo ?? "",
-    ubicacion: c.ubicacion ?? "",
-    redes: c.redesSociales ?? [],
-    proyectos: c.proyectos ?? [],
+    foto: urlDeFotoSubida("colectivos", colectivo._id, colectivo.fotoSubida),
+    descripcion: colectivo.descripcion ?? "",
+    tipo: colectivo.tipoDeColectivo ?? "",
+    ubicacion: colectivo.ubicacion ?? "",
+    redes: colectivo.redesSociales ?? [],
+    proyectos: colectivo.proyectos ?? [],
   };
 }
 
@@ -116,7 +116,7 @@ export async function obtenerProyectosDelColectivo(colectivoId) {
     const { data } = await api.get(`/colectivos/${colectivoId}/proyectos`, {
       params: { pagina, limite: 100 },
     });
-    proyectos.push(...data.resultados.map((p) => aProyectoDeLaVista(p, nombres)));
+    proyectos.push(...data.resultados.map((proyecto) => aProyectoDeLaVista(proyecto, nombres)));
     totalPaginas = data.totalPaginas;
     pagina += 1;
   } while (pagina <= totalPaginas);
@@ -170,7 +170,7 @@ export async function eliminarLogro(proyectoId, logroId) {
 // Devuelve un Map título → código armado con el catálogo (GET /habilidades).
 export async function codigosDeHabilidades() {
   const habilidades = await obtenerHabilidades();
-  return new Map(habilidades.map((h) => [h.titulo, h.codigo]));
+  return new Map(habilidades.map((habilidad) => [habilidad.titulo, habilidad.codigo]));
 }
 
 // ───── POSTULACIONES ─────
@@ -178,20 +178,20 @@ export async function codigosDeHabilidades() {
 // ADAPTADOR: postulación del backend → fila de la tabla.
 // El backend manda el TÍTULO del proyecto y la DESCRIPCIÓN del perfil (para mostrar) y
 // también proyectoId y perfilId (para filtrar y comparar).
-function aPostulacionDeLaVista(p) {
-  const persona = p.personaColaboradora ?? {};
+function aPostulacionDeLaVista(postulacion) {
+  const persona = postulacion.personaColaboradora ?? {};
   return {
-    id: p.id ?? p._id,
-    estado: p.estado,
-    proyecto: p.proyecto,
-    proyectoId: p.proyectoId,
-    perfil: p.perfil,
-    perfilId: p.perfilId,
+    id: postulacion.id ?? postulacion._id,
+    estado: postulacion.estado,
+    proyecto: postulacion.proyecto,
+    proyectoId: postulacion.proyectoId,
+    perfil: postulacion.perfil,
+    perfilId: postulacion.perfilId,
     persona: {
       id: persona.id ?? persona._id,
       nombre: persona.nombreFantasia ?? "Colaboradora",
       foto: urlDeFotoSubida("colaboradoras", persona.id ?? persona._id, persona.fotoSubida) ?? persona.foto ?? null,
-      habilidades: (persona.habilidades ?? []).map((h) => h.titulo),
+      habilidades: (persona.habilidades ?? []).map((habilidad) => habilidad.titulo),
       presentacion: persona.presentacion ?? "",
     },
   };
@@ -220,12 +220,12 @@ export async function resolverPostulacion(postulacionId, estado) {
 export async function obtenerEquipoDelProyecto(proyectoId) {
   const { data } = await api.get(`/proyectos/${proyectoId}/colaboraciones`);
   return data
-    .filter((c) => c.activo)
-    .map((c) => ({
-      id: c._id,
-      perfilId: c.perfil,
-      anonima: Boolean(c.anonima),
-      persona: c.personaColaboradora ? aColaboradoraDeLaVista(c.personaColaboradora) : null,
+    .filter((colaboracion) => colaboracion.activo)
+    .map((colaboracion) => ({
+      id: colaboracion._id,
+      perfilId: colaboracion.perfil,
+      anonima: Boolean(colaboracion.anonima),
+      persona: colaboracion.personaColaboradora ? aColaboradoraDeLaVista(colaboracion.personaColaboradora) : null,
     }));
 }
 
@@ -254,18 +254,18 @@ export async function colaboracionesYaValoradas(colectivoId) {
   const { data } = await api.get(`/colectivo/${colectivoId}/valoraciones`, {
     params: { direccion: "emitidas" },
   });
-  return new Set(data.map((v) => String(v.colaboracion)));
+  return new Set(data.map((valoracion) => String(valoracion.colaboracion)));
 }
 
 // GET /personaColaboradora/:id/valoraciones → las que recibió de los colectivos.
 // El backend no dice QUÉ colectivo la escribió (no expone el autor).
 export async function obtenerValoracionesDeColaboradora(personaId) {
   const { data } = await api.get(`/personaColaboradora/${personaId}/valoraciones`);
-  return data.map((v) => ({
-    id: v._id,
-    puntaje: v.puntaje,
-    texto: v.comentario ?? "",
-    fecha: v.createdAt,
+  return data.map((valoracion) => ({
+    id: valoracion._id,
+    puntaje: valoracion.puntaje,
+    texto: valoracion.comentario ?? "",
+    fecha: valoracion.createdAt,
   }));
 }
 
@@ -274,26 +274,26 @@ export async function obtenerValoracionesDeColaboradora(personaId) {
 // ADAPTADOR: persona colaboradora del backend → forma de la vista.
 // `nombres` (opcional) es el Map id → título de habilidades para traducirlas.
 // Si el backend ya trae las habilidades como objetos { titulo }, se usan esos títulos.
-export function aColaboradoraDeLaVista(p, nombres) {
-  const completo = [p.nombre, p.apellido].filter(Boolean).join(" ");
-  const habilidades = (p.habilidades ?? []).map((h) =>
-    typeof h === "object" && h?.titulo ? h.titulo : nombres ? titulos([h], nombres)[0] : null,
+export function aColaboradoraDeLaVista(persona, nombres) {
+  const completo = [persona.nombre, persona.apellido].filter(Boolean).join(" ");
+  const habilidades = (persona.habilidades ?? []).map((habilidad) =>
+    typeof habilidad === "object" && habilidad?.titulo ? habilidad.titulo : nombres ? titulos([habilidad], nombres)[0] : null,
   );
   return {
-    id: p._id ?? p.id,
-    alias: p.nombreFantasia ?? "",
+    id: persona._id ?? persona.id,
+    alias: persona.nombreFantasia ?? "",
     // Lo que se muestra como nombre: nombre y apellido si los cargó; si no, su alias.
-    nombre: completo || p.nombreFantasia || "Colaboradora",
-    pronombres: Array.isArray(p.pronombres) ? p.pronombres.join("/") : (p.pronombres ?? ""),
-    bio: p.presentacion ?? "",
-    git: p.git ?? "",
-    redes: p.redesSociales ?? [],
+    nombre: completo || persona.nombreFantasia || "Colaboradora",
+    pronombres: Array.isArray(persona.pronombres) ? persona.pronombres.join("/") : (persona.pronombres ?? ""),
+    bio: persona.presentacion ?? "",
+    git: persona.git ?? "",
+    redes: persona.redesSociales ?? [],
     // La foto subida; si no subió, el enlace que haya pegado; si no, null.
-    foto: urlDeFotoSubida("colaboradoras", p._id ?? p.id, p.fotoSubida) ?? p.foto ?? null,
-    sitioWeb: p.sitioWeb ?? null,
+    foto: urlDeFotoSubida("colaboradoras", persona._id ?? persona.id, persona.fotoSubida) ?? persona.foto ?? null,
+    sitioWeb: persona.sitioWeb ?? null,
     habilidades: habilidades.filter(Boolean),
     // true = acepta mensajes internos de los colectivos.
-    mensajes: !p.bloquearMensajeInterno,
+    mensajes: !persona.bloquearMensajeInterno,
   };
 }
 
@@ -303,7 +303,7 @@ async function paginaDeColaboradoras(ruta, { pagina, limite, ...filtros }) {
     api.get(ruta, { params: sinVacios({ pagina, limite, ...filtros }) }),
     nombresDeHabilidades(),
   ]);
-  return { ...data, resultados: data.resultados.map((p) => aColaboradoraDeLaVista(p, nombres)) };
+  return { ...data, resultados: data.resultados.map((persona) => aColaboradoraDeLaVista(persona, nombres)) };
 }
 
 // GET /colaboradoras?pagina=&limite= y filtros opcionales: busqueda (nombre o alias),
@@ -342,7 +342,7 @@ export async function obtenerContactosDeColaboradora(personaId, colectivoId) {
     const { data } = await api.get(`/colaboradoras/${personaId}/contactos`, {
       params: { colectivoId },
     });
-    return data.map((c) => ({ tipo: NOMBRES_DE_CONTACTO[c.tipo] ?? c.tipo, valor: c.valor }));
+    return data.map((contacto) => ({ tipo: NOMBRES_DE_CONTACTO[contacto.tipo] ?? contacto.tipo, valor: contacto.valor }));
   } catch (error) {
     if (esError(error, 403)) return null;
     throw error;
@@ -354,5 +354,5 @@ export async function obtenerContactosDeColaboradora(personaId, colectivoId) {
 // GET /colectivos/:colectivoId/notificaciones → [{ id, texto, cuando }] para la campana.
 export async function obtenerNotificacionesDelColectivo(colectivoId) {
   const { data } = await api.get(`/colectivos/${colectivoId}/notificaciones`);
-  return data.map((n) => ({ id: n._id, texto: n.texto, cuando: textoDeCuando(n.createdAt) }));
+  return data.map((notificacion) => ({ id: notificacion._id, texto: notificacion.texto, cuando: textoDeCuando(notificacion.createdAt) }));
 }

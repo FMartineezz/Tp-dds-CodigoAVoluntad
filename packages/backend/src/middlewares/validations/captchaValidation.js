@@ -22,11 +22,11 @@ export const validarCaptcha = async (req, res, next) => {
     body: params,
   });
 
-  const j = await respuesta.json();
+  const cuerpo = await respuesta.json();
 
-  console.log("hcaptcha: ", j);
+  console.log("hcaptcha: ", cuerpo);
 
-  if (!j.success) {
+  if (!cuerpo.success) {
     throw new AppError(ErrorCatalog.CAPTCHA_INVALIDO, 400);
   }
 

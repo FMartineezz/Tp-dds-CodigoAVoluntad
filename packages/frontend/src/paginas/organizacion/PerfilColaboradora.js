@@ -33,7 +33,7 @@ import {
 } from '../../api/organizacion.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import { esNoEncontrado } from './auxiliares.js';
-import s from './Organizacion.module.css';
+import estilos from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 import { fotoDe } from '../../datos/fotos.js';
 
@@ -69,7 +69,7 @@ export default function PerfilColaboradora() {
   if (cargando) {
     return (
       <div className={`container ${sh.page}`}>
-        <RowsSkeleton n={4} />
+        <RowsSkeleton cantidad={4} />
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function PerfilColaboradora() {
   const abiertos = proyectos.filter((proyecto) => proyecto.estado === 'abierto');
   // Promedio de estrellas con un decimal (null si no tiene valoraciones).
   const promedio = valoraciones.length
-    ? (valoraciones.reduce((suma, v) => suma + v.puntaje, 0) / valoraciones.length).toFixed(1).replace('.', ',')
+    ? (valoraciones.reduce((suma, valoracion) => suma + valoracion.puntaje, 0) / valoraciones.length).toFixed(1).replace('.', ',')
     : null;
 
   // Si todavía no se eligió ninguno, se usa el primero (si hay).
@@ -123,7 +123,7 @@ export default function PerfilColaboradora() {
           as="select"
           label="Desde el proyecto"
           value={proyectoParaEscribir}
-          onChange={(e) => setProyectoElegido(e.target.value)}
+          onChange={(evento) => setProyectoElegido(evento.target.value)}
         >
           {abiertos.map((proyecto) => (
             <option key={proyecto.id} value={proyecto.id}>{proyecto.titulo}</option>
@@ -148,22 +148,22 @@ export default function PerfilColaboradora() {
 
       {/* BLOQUE: Credencial — banda de puntos, foto, nombre, números, bio, habilidades,
           redes y cómo escribirle. Todo lo que hace falta para decidir, en una tarjeta. */}
-      <header className={s.credencial}>
-        <div className={s.credencialBanda} aria-hidden="true" />
-        <div className={s.credencialCabeza}>
+      <header className={estilos.credencial}>
+        <div className={estilos.credencialBanda} aria-hidden="true" />
+        <div className={estilos.credencialCabeza}>
           <Avatar nombre={colaboradora.nombre} size={128} square foto={colaboradora.foto || fotoDe(colaboradora.id)} />
           <div>
             <Heading level={1} size="h2">
               {colaboradora.nombre}{' '}
               {/* Los pronombres se muestran solo si los cargó. */}
-              {colaboradora.pronombres && <small className={s.pronombres}>({colaboradora.pronombres})</small>}
+              {colaboradora.pronombres && <small className={estilos.pronombres}>({colaboradora.pronombres})</small>}
             </Heading>
             {colaboradora.alias && <Text variant="small">@{colaboradora.alias}</Text>}
           </div>
         </div>
 
         {/* Números que salen de lo que ya tenemos: valoraciones y habilidades */}
-        <dl className={s.credencialNumeros}>
+        <dl className={estilos.credencialNumeros}>
           <div>
             <dt>Valoraciones</dt>
             <dd>{valoraciones.length}</dd>
@@ -185,7 +185,7 @@ export default function PerfilColaboradora() {
           ))}
         </span>
         {/* Enlaces: su cuenta de GitHub/GitLab y una por cada red social cargada. */}
-        <div className={s.redes}>
+        <div className={estilos.redes}>
           {colaboradora.git && (
             <a href={colaboradora.git} target="_blank" rel="noopener noreferrer">Repositorios</a>
           )}
@@ -198,7 +198,7 @@ export default function PerfilColaboradora() {
         </div>
 
         {/* Escribirle: va en la misma tarjeta para no tener que bajar a buscarlo */}
-        <div className={s.credencialMensaje}>{contenidoDeMensajes}</div>
+        <div className={estilos.credencialMensaje}>{contenidoDeMensajes}</div>
       </header>
 
       {/* BLOQUE: Contactos — privados: solo si colabora en algún proyecto mío (si no, null) */}
@@ -209,7 +209,7 @@ export default function PerfilColaboradora() {
         )}
         {contactos?.length === 0 && <Text variant="small">No cargó medios de contacto.</Text>}
         {contactos?.length > 0 && (
-          <ul className={s.contactos}>
+          <ul className={estilos.contactos}>
             {contactos.map((contacto) => (
               <li key={`${contacto.tipo}-${contacto.valor}`}>
                 <b>{contacto.tipo}</b>
@@ -225,7 +225,7 @@ export default function PerfilColaboradora() {
         <Heading level={2} size="h3" id="vals">Valoraciones</Heading>
         {valoraciones.length === 0 && <Text variant="small">Todavía no recibió valoraciones.</Text>}
         {valoraciones.map((valoracion) => (
-          <div key={valoracion.id} className={s.valoracion}>
+          <div key={valoracion.id} className={estilos.valoracion}>
             <div className={sh.row}>
               {/* El backend no dice qué colectivo la escribió: se muestra la fecha. */}
               <b>{new Date(valoracion.fecha).toLocaleDateString('es-AR')}</b>

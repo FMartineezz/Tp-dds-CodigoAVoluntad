@@ -7,9 +7,9 @@
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Tono nuevo: clase en Tag.module.css + valor en la lista de tones de este comentario.
  */
-import s from './Tag.module.css';
+import estilos from './Tag.module.css';
 import { cx } from '../../utilidades/cx.js';
 
 export default function Tag({ tone = 'outline', children }) {
-  return <span className={cx(s.tag, s[tone])}>{children}</span>;
+  return <span className={cx(estilos.tag, estilos[tone])}>{children}</span>;
 }

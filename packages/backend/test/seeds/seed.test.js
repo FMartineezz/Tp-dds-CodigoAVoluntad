@@ -36,14 +36,17 @@ describe("Seed", () => {
       colaboradoras: datos.colaboradoras.length,
       proyectos: datos.proyectos.length,
       postulaciones: datos.postulaciones.length,
-      colaboraciones: datos.postulaciones.filter((p) => p.estado === EstadoPostulacion.ACEPTADA)
-        .length,
+      colaboraciones: datos.postulaciones.filter(
+        (postulacion) => postulacion.estado === EstadoPostulacion.ACEPTADA,
+      ).length,
       valoraciones: datos.valoraciones.length,
       denuncias: datos.denuncias.length,
       mensajes: datos.mensajes.length,
       notificaciones: datos.notificaciones.length,
-      colectivosDadosDeBaja: datos.colectivos.filter((c) => c.eliminado).length,
-      colaboradorasEliminadas: datos.colaboradoras.filter((c) => c.eliminada).length,
+      colectivosDadosDeBaja: datos.colectivos.filter((unColectivo) => unColectivo.eliminado).length,
+      colaboradorasEliminadas: datos.colaboradoras.filter(
+        (unaColaboradora) => unaColaboradora.eliminada,
+      ).length,
     });
   });
 
@@ -83,7 +86,7 @@ describe("Seed", () => {
       for (const [ruta, cantidad] of [
         ["/habilidades", datos.habilidades.length],
         // Los colectivos dados de baja no se listan
-        ["/colectivos", datos.colectivos.filter((c) => !c.eliminado).length],
+        ["/colectivos", datos.colectivos.filter((unColectivo) => !unColectivo.eliminado).length],
         ["/colaboradoras", datos.colaboradoras.length],
         ["/proyectos", datos.proyectos.length],
       ]) {
@@ -102,7 +105,7 @@ describe("Seed", () => {
 
       // Validación
       expect(respuesta.status).toBe(200);
-      expect(respuesta.body.perfiles.map((p) => p.cantidadMaxima)).toEqual([2, 1]);
+      expect(respuesta.body.perfiles.map((perfil) => perfil.cantidadMaxima)).toEqual([2, 1]);
       expect(respuesta.body.urlDonaciones).toBe("https://cafecito.app/colectivoambiental");
       expect(new Date(respuesta.body.fechaLimiteBusqueda).getTime()).toBeGreaterThan(Date.now());
       expect(respuesta.body.logros).toHaveLength(2);
@@ -147,7 +150,9 @@ describe("Seed", () => {
       // Preparación: backend de Donaciones tiene cupo 1 y ya lo ocupa BackendBeto.
       // Se borra la postulación rechazada de FullstackFer para que pueda volver a postularse.
       const donaciones = await proyecto("Plataforma de Donaciones Comunitarias");
-      const backend = donaciones.perfiles.find((p) => p.descripcion === "Desarrollo backend");
+      const backend = donaciones.perfiles.find(
+        (perfil) => perfil.descripcion === "Desarrollo backend",
+      );
       const fer = await colaboradora("FullstackFer");
       await PostulacionModel.deleteMany({ personaColaboradora: fer._id, perfil: backend._id });
       const postulacion = await request(app)
@@ -189,7 +194,7 @@ describe("Seed", () => {
       // Preparación
       const dataSol = await colaboradora("DataSol");
       const huertas = await proyecto("Mapa de Huertas Urbanas");
-      const tester = huertas.perfiles.find((p) => p.descripcion === "Tester");
+      const tester = huertas.perfiles.find((perfil) => perfil.descripcion === "Tester");
 
       // Ejecución
       const proyectos = await request(app).get(`/colaboradoras/${dataSol._id}/proyectos-acordes`);
@@ -199,9 +204,13 @@ describe("Seed", () => {
 
       // Validación
       expect(proyectos.status).toBe(200);
-      expect(proyectos.body.resultados.map((p) => p.titulo)).toContain("Mapa de Huertas Urbanas");
+      expect(proyectos.body.resultados.map((unProyecto) => unProyecto.titulo)).toContain(
+        "Mapa de Huertas Urbanas",
+      );
       expect(colaboradoras.status).toBe(200);
-      expect(colaboradoras.body.resultados.map((c) => c.nombreFantasia)).toContain("QA Tincho");
+      expect(
+        colaboradoras.body.resultados.map((unaColaboradora) => unaColaboradora.nombreFantasia),
+      ).toContain("QA Tincho");
     });
 
     test("hay mensajes en ambas direcciones y notificaciones para las dos partes", async () => {
@@ -217,7 +226,7 @@ describe("Seed", () => {
 
       // Validación
       expect(mensajes.status).toBe(200);
-      expect(new Set(mensajes.body.map((m) => m.emisor))).toEqual(
+      expect(new Set(mensajes.body.map((mensaje) => mensaje.emisor))).toEqual(
         new Set(["colectivo", "persona"]),
       );
       expect(notifPersona.status).toBe(200);
@@ -228,8 +237,11 @@ describe("Seed", () => {
 
     test("hay colaboraciones dadas de baja por cada parte", async () => {
       const bajas = await ColaboracionModel.find({ activo: false });
-      expect(bajas.map((c) => c.bajaPor).sort()).toEqual(["colectivo", "persona"]);
-      bajas.forEach((c) => expect(c.fechaBaja).toBeInstanceOf(Date));
+      expect(bajas.map((colaboracion) => colaboracion.bajaPor).sort()).toEqual([
+        "colectivo",
+        "persona",
+      ]);
+      bajas.forEach((colaboracion) => expect(colaboracion.fechaBaja).toBeInstanceOf(Date));
     });
 
     test("las valoraciones y la denuncia se ven desde la API", async () => {
@@ -272,27 +284,49 @@ describe("Seed", () => {
       expect({ [descripcion]: proyectos.some(condicion) }).toEqual({ [descripcion]: true });
 
     existe(
-      (p) => !p.finalizado && !p.busquedaCerrada && !p.fechaLimiteBusqueda,
+      (unProyecto) =>
+        !unProyecto.finalizado && !unProyecto.busquedaCerrada && !unProyecto.fechaLimiteBusqueda,
       "abierto sin fecha",
     );
-    existe((p) => !p.finalizado && p.fechaLimiteBusqueda > ahora, "abierto hasta una fecha");
-    existe((p) => !p.finalizado && p.fechaLimiteBusqueda < ahora, "fecha límite vencida");
-    existe((p) => !p.finalizado && p.busquedaCerrada, "búsqueda cerrada");
-    existe((p) => p.finalizado && !p.fechaCierre, "finalizado a mano");
-    existe((p) => p.finalizado && p.fechaCierre < ahora, "finalizado por cierre automático");
-    existe((p) => !p.finalizado && p.fechaCierre > ahora, "con cierre automático programado");
-    existe((p) => p.urlDonaciones, "con link de donaciones");
-    existe((p) => !p.urlDonaciones, "sin link de donaciones");
-    existe((p) => p.logros.length === 0, "sin logros");
-    existe((p) => p.logros.reduce((t, l) => t + l.porcentaje, 0) === 100, "logros al 100%");
+    existe(
+      (unProyecto) => !unProyecto.finalizado && unProyecto.fechaLimiteBusqueda > ahora,
+      "abierto hasta una fecha",
+    );
+    existe(
+      (unProyecto) => !unProyecto.finalizado && unProyecto.fechaLimiteBusqueda < ahora,
+      "fecha límite vencida",
+    );
+    existe(
+      (unProyecto) => !unProyecto.finalizado && unProyecto.busquedaCerrada,
+      "búsqueda cerrada",
+    );
+    existe((unProyecto) => unProyecto.finalizado && !unProyecto.fechaCierre, "finalizado a mano");
+    existe(
+      (unProyecto) => unProyecto.finalizado && unProyecto.fechaCierre < ahora,
+      "finalizado por cierre automático",
+    );
+    existe(
+      (unProyecto) => !unProyecto.finalizado && unProyecto.fechaCierre > ahora,
+      "con cierre automático programado",
+    );
+    existe((unProyecto) => unProyecto.urlDonaciones, "con link de donaciones");
+    existe((unProyecto) => !unProyecto.urlDonaciones, "sin link de donaciones");
+    existe((unProyecto) => unProyecto.logros.length === 0, "sin logros");
+    existe(
+      (unProyecto) =>
+        unProyecto.logros.reduce((total, logro) => total + logro.porcentaje, 0) === 100,
+      "logros al 100%",
+    );
 
-    const perfiles = proyectos.flatMap((p) => p.perfiles);
-    expect(perfiles.some((p) => p.cantidadMaxima == null)).toBe(true);
+    const perfiles = proyectos.flatMap((unProyecto) => unProyecto.perfiles);
+    expect(perfiles.some((perfil) => perfil.cantidadMaxima == null)).toBe(true);
     const ocupados = async (perfil) =>
       ColaboracionModel.countDocuments({ perfil: perfil._id, activo: true });
-    const conCupo = perfiles.filter((p) => p.cantidadMaxima != null);
+    const conCupo = perfiles.filter((perfil) => perfil.cantidadMaxima != null);
     const estadosDeCupo = await Promise.all(
-      conCupo.map(async (p) => ((await ocupados(p)) >= p.cantidadMaxima ? "lleno" : "libre")),
+      conCupo.map(async (perfil) =>
+        (await ocupados(perfil)) >= perfil.cantidadMaxima ? "lleno" : "libre",
+      ),
     );
     expect(new Set(estadosDeCupo)).toEqual(new Set(["lleno", "libre"]));
 
@@ -313,19 +347,25 @@ describe("Seed", () => {
     );
 
     const colectivos = await ColectivoModel.find().select("+activo +denuncias").lean();
-    expect(colectivos.some((c) => c.activo === false)).toBe(true);
-    expect(colectivos.some((c) => c.proyectos.length === 0)).toBe(true);
-    const estadosDenuncia = new Set(colectivos.flatMap((c) => c.denuncias.map((d) => d.estado)));
+    expect(colectivos.some((unColectivo) => unColectivo.activo === false)).toBe(true);
+    expect(colectivos.some((unColectivo) => unColectivo.proyectos.length === 0)).toBe(true);
+    const estadosDenuncia = new Set(
+      colectivos.flatMap((unColectivo) => unColectivo.denuncias.map((denuncia) => denuncia.estado)),
+    );
     expect(estadosDenuncia).toEqual(
       new Set(["pendiente", "en_revision", "resuelta", "descartada"]),
     );
 
     const personas = await PersonaColaboradoraModel.find().select("+activo +contactos").lean();
-    expect(personas.some((p) => p.activo === false && p.nombreFantasia === "UserEliminado")).toBe(
-      true,
-    );
-    expect(personas.some((p) => p.bloquearMensajeInterno)).toBe(true);
-    expect(personas.some((p) => p.activo !== false && p.contactos.length === 0)).toBe(true);
+    expect(
+      personas.some(
+        (persona) => persona.activo === false && persona.nombreFantasia === "UserEliminado",
+      ),
+    ).toBe(true);
+    expect(personas.some((persona) => persona.bloquearMensajeInterno)).toBe(true);
+    expect(
+      personas.some((persona) => persona.activo !== false && persona.contactos.length === 0),
+    ).toBe(true);
   }
 
   describe("modo demo", () => {
@@ -352,7 +392,9 @@ describe("Seed", () => {
 
       // Validación
       expect(huellas.activo).toBe(false);
-      expect(listado.body.resultados.map((c) => c.nombre)).not.toContain("Fundación Huellas");
+      expect(listado.body.resultados.map((unColectivo) => unColectivo.nombre)).not.toContain(
+        "Fundación Huellas",
+      );
       expect(proyectoDelColectivo.status).toBe(200);
       expect(anonimizada.nombreFantasia).toBe("UserEliminado");
       expect(anonimizada.contactos).toHaveLength(0);

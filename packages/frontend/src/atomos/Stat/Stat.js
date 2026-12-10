@@ -7,21 +7,21 @@
  */
 import { useConteo } from '../../hooks/useConteo.js';
 import { Icon } from '../Icon/Icon.js';
-import s from './Stat.module.css';
+import estilos from './Stat.module.css';
 
 export default function Stat({ value, label, icon }) {
   const mostrado = useConteo(value);
   return (
-    <p className={s.stat}>
+    <p className={estilos.stat}>
       {icon && (
-        <span className={s.icon}>
+        <span className={estilos.icon}>
           <Icon name={icon} size={28} />
         </span>
       )}
       {/* El lector de pantalla lee el número final, no cada paso de la cuenta */}
-      <b className={s.value} aria-hidden="true">{mostrado}</b>
+      <b className={estilos.value} aria-hidden="true">{mostrado}</b>
       <span className="sr-only">{value}</span>
-      <span className={s.label}>{label}</span>
+      <span className={estilos.label}>{label}</span>
     </p>
   );
 }

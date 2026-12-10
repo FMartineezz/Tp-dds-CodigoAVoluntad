@@ -7,7 +7,10 @@
 import { useEffect, useState } from 'react';
 
 export function useLoading(ms = 550) {
-  const [cargando, setCargando] = useState(true);
-  useEffect(() => { const t = setTimeout(() => setCargando(false), ms); return () => clearTimeout(t); }, [ms]);
+  const [cargando, setCargando] = useState(true); // arranca cargando
+  useEffect(() => {
+    const temporizador = setTimeout(() => setCargando(false), ms); // pasado el tiempo, "llegaron" los datos
+    return () => clearTimeout(temporizador); // si se va antes, cancelamos
+  }, [ms]);
   return cargando;
 }

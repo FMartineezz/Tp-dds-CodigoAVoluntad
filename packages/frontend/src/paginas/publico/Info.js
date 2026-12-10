@@ -23,7 +23,7 @@ import { useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
 import { obtenerEstadisticas } from '../../api/estadisticas.js';
 import { mensajeDeError } from '../../api/errores.js';
-import s from './Info.module.css';
+import estilos from './Info.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Fecha de la última vez que cambiaron los términos. Actualizala si cambiás una cláusula.
@@ -99,8 +99,8 @@ function Terminos() {
   return (
     <>
       <Heading level={1}>Términos y condiciones</Heading>
-      <div className={s.documento}>
-        <nav className={s.indice} aria-label="Índice de los términos">
+      <div className={estilos.documento}>
+        <nav className={estilos.indice} aria-label="Índice de los términos">
           <ol>
             {CLAUSULAS.map((clausula) => (
               <li key={clausula.id}>
@@ -109,10 +109,10 @@ function Terminos() {
             ))}
           </ol>
         </nav>
-        <div className={s.clausulas}>
+        <div className={estilos.clausulas}>
           {CLAUSULAS.map((clausula, posicion) => (
-            <section key={clausula.id} id={clausula.id} className={s.clausula}>
-              <b className={s.numero} aria-hidden="true">{posicion + 1}</b>
+            <section key={clausula.id} id={clausula.id} className={estilos.clausula}>
+              <b className={estilos.numero} aria-hidden="true">{posicion + 1}</b>
               <div>
                 <Heading level={2} size="h3">{clausula.titulo}</Heading>
                 <Text>{clausula.texto}</Text>
@@ -137,16 +137,16 @@ function ApiDeEstadisticas() {
       <Heading level={1}>API pública de estadísticas</Heading>
 
       {/* BLOQUE: Para qué sirve */}
-      <section className={s.intro} aria-labelledby="h-para-que">
+      <section className={estilos.intro} aria-labelledby="h-para-que">
         <Text variant="lead">
           Números globales de la plataforma, sin datos personales, para usarlos donde quieras.
           No hace falta crear una cuenta ni pedir permiso.
         </Text>
         <Heading level={2} size="h3" id="h-para-que">¿Para qué sirve?</Heading>
-        <ul className={s.usos}>
+        <ul className={estilos.usos}>
           {USOS_DE_LA_API.map((uso) => (
             <li key={uso.texto}>
-              <span className={s.usoIcono}><Icon name={uso.icono} size={22} /></span>
+              <span className={estilos.usoIcono}><Icon name={uso.icono} size={22} /></span>
               {uso.texto}
             </li>
           ))}
@@ -154,15 +154,15 @@ function ApiDeEstadisticas() {
       </section>
 
       {/* BLOQUE: Referencia — endpoint, límite y qué es cada campo */}
-      <section className={s.referencia} aria-labelledby="h-referencia">
+      <section className={estilos.referencia} aria-labelledby="h-referencia">
         <Heading level={2} size="h3" id="h-referencia">Cómo se usa</Heading>
-        <p className={s.endpoint}>
-          <span className={s.metodo}>GET</span>
+        <p className={estilos.endpoint}>
+          <span className={estilos.metodo}>GET</span>
           <code>/estadisticas</code>
-          <span className={s.limite}>5 pedidos cada 20 minutos</span>
+          <span className={estilos.limite}>5 pedidos cada 20 minutos</span>
         </p>
         <Text>Devuelve los totales de la plataforma en este momento, en formato JSON.</Text>
-        <div className={s.tablaConScroll}>
+        <div className={estilos.tablaConScroll}>
           <table className={sh.table}>
             <thead>
               <tr>
@@ -173,7 +173,7 @@ function ApiDeEstadisticas() {
             <tbody>
               {CAMPOS_DE_LA_API.map(([campo, explicacion]) => (
                 <tr key={campo}>
-                  <td><code className={s.campo}>{campo}</code></td>
+                  <td><code className={estilos.campo}>{campo}</code></td>
                   <td>{explicacion}</td>
                 </tr>
               ))}
@@ -194,8 +194,8 @@ function ApiDeEstadisticas() {
           value={pestana}
           onChange={setPestana}
         >
-          {pestana === 'curl' && <pre className={s.codigo}><code>{EJEMPLO_CURL}</code></pre>}
-          {pestana === 'js' && <pre className={s.codigo}><code>{EJEMPLO_JS}</code></pre>}
+          {pestana === 'curl' && <pre className={estilos.codigo}><code>{EJEMPLO_CURL}</code></pre>}
+          {pestana === 'js' && <pre className={estilos.codigo}><code>{EJEMPLO_JS}</code></pre>}
           {pestana === 'vivo' && <EstadisticasEnVivo />}
         </Tabs>
       </section>
@@ -210,7 +210,7 @@ function ApiDeEstadisticas() {
 function EstadisticasEnVivo() {
   const { cargando, datos: estadisticas, error } = usePedido(() => obtenerEstadisticas(), []);
 
-  if (cargando) return <RowsSkeleton n={4} />;
+  if (cargando) return <RowsSkeleton cantidad={4} />;
   if (error) {
     return (
       <Alert kind="error" title="No pudimos traer las estadísticas">
@@ -221,7 +221,7 @@ function EstadisticasEnVivo() {
   // `crudo` es la respuesta del backend sin adaptar; JSON.stringify(…, null, 2) la indenta.
   const json = JSON.stringify(estadisticas.crudo, null, 2);
   return (
-    <pre className={s.codigo}>
+    <pre className={estilos.codigo}>
       <code>GET {URL_DE_LA_API}{'\n\n'}{json}</code>
     </pre>
   );

@@ -21,7 +21,10 @@ describe("GET /admin/colectivos/bajas", () => {
 
     // Validación
     expect(respuesta.status).toBe(200);
-    expect(respuesta.body.map((c) => c.nombre)).toEqual(["Baja nueva", "Baja vieja"]);
+    expect(respuesta.body.map((colectivo) => colectivo.nombre)).toEqual([
+      "Baja nueva",
+      "Baja vieja",
+    ]);
     expect(respuesta.body[0].updatedAt).toBeDefined();
   });
 

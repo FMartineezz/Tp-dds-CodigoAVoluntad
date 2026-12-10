@@ -35,8 +35,8 @@ import { obtenerProyectosDeColectivo } from '../../api/proyectos.js';
 import { denunciarColaboracion, obtenerColaboracionesDePersona } from '../../api/denuncias.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
-import s from './Colectivos.module.css';
-import d from './DetalleColectivo.module.css';
+import estilos from './Colectivos.module.css';
+import estilosDetalle from './DetalleColectivo.module.css';
 import { fotoDe } from '../../datos/fotos.js';
 
 // Cuántas tarjetas de proyecto se piden por página.
@@ -84,8 +84,8 @@ export default function DetalleColectivo() {
   // Caso 1: todavía no llegó la respuesta → filas grises de relleno.
   if (cargando) {
     return (
-      <div className={`container ${s.page}`}>
-        <RowsSkeleton n={3} />
+      <div className={`container ${estilos.page}`}>
+        <RowsSkeleton cantidad={3} />
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function DetalleColectivo() {
   // Caso 3: cualquier otro error (backend apagado, error 500, sin internet…) → aviso.
   if (error) {
     return (
-      <div className={`container ${s.page}`}>
+      <div className={`container ${estilos.page}`}>
         <Alert kind="error" title="No pudimos cargar el colectivo">
           {mensajeDeError(error)}
         </Alert>
@@ -161,7 +161,7 @@ export default function DetalleColectivo() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${s.page}`}>
+    <div className={`container ${estilos.page}`}>
       <Crumbs items={[{ label: 'Colectivos', to: '/colectivos' }, { label: colectivo.nombre }]} />
 
       {/* Avisos de la denuncia: verde si salió bien, rojo con el motivo si no (`&&`: si es
@@ -178,11 +178,11 @@ export default function DetalleColectivo() {
       )}
 
       {/* BLOQUE: Cabecera — nombre, descripción, etiquetas, enlaces, acciones y avatar */}
-      <header className={d.head}>
-        <div className={d.info}>
+      <header className={estilosDetalle.head}>
+        <div className={estilosDetalle.info}>
           <Heading level={1} size="h2">{colectivo.nombre}</Heading>
           <Text variant="prose">{colectivo.descripcion}</Text>
-          <div className={d.tags}>
+          <div className={estilosDetalle.tags}>
             <Tag>{colectivo.tipo}</Tag>
             {colectivo.ubicacionTexto && <Tag>{colectivo.ubicacionTexto}</Tag>}
             {/* PENDIENTE (backend): el colectivo no tiene «causas» todavía; cuando las tenga,
@@ -191,7 +191,7 @@ export default function DetalleColectivo() {
           {/* Un enlace por cada red social que cargó el colectivo; si no cargó ninguna,
               no se dibuja el bloque */}
           {colectivo.redes.length > 0 && (
-            <div className={d.links}>
+            <div className={estilosDetalle.links}>
               {colectivo.redes.map((red) => (
                 <a key={red.tipo} href={red.url} target="_blank" rel="noopener noreferrer">
                   {red.tipo}
@@ -203,7 +203,7 @@ export default function DetalleColectivo() {
               tiene enlace de donaciones propio (solo los proyectos tienen urlDonaciones). */}
           {/* «Denunciar» aparece solo si es una colaboradora que participa con este colectivo */}
           {puedeDenunciar && (
-            <div className={d.acciones}>
+            <div className={estilosDetalle.acciones}>
               <Button variant="link" disabled={enviando} onClick={alTocarDenunciar}>Denunciar</Button>
             </div>
           )}
@@ -215,7 +215,7 @@ export default function DetalleColectivo() {
       <Heading level={2}>Sus proyectos</Heading>
       {/* Cuatro casos, solo se ve uno: cargando → tarjetas grises; falló → aviso; tiene
           proyectos → sus tarjetas y paginador; no tiene ninguno → mensaje y enlace al listado. */}
-      {pedidoDeProyectos.cargando && <CardsSkeleton n={2} />}
+      {pedidoDeProyectos.cargando && <CardsSkeleton cantidad={2} />}
 
       {pedidoDeProyectos.error && (
         <Alert kind="error" title="No pudimos cargar sus proyectos">
@@ -227,7 +227,7 @@ export default function DetalleColectivo() {
         <>
           <Grid>
             {proyectosDelColectivo.map((proyecto) => (
-              <ProyectoCard key={proyecto.id} p={proyecto} />
+              <ProyectoCard key={proyecto.id} proyecto={proyecto} />
             ))}
           </Grid>
           <Pager page={paginaDeProyectos} pages={paginasDeProyectos} onChange={setPaginaDeProyectos} />
@@ -235,7 +235,7 @@ export default function DetalleColectivo() {
       )}
 
       {!pedidoDeProyectos.cargando && !pedidoDeProyectos.error && proyectosDelColectivo.length === 0 && (
-        <div className={s.empty}>
+        <div className={estilos.empty}>
           <Heading level={2} size="h3">Todavía no publicó proyectos</Heading>
           <Button as={Link} to="/proyectos" variant="secondary">Ver otros proyectos</Button>
         </div>
@@ -244,12 +244,12 @@ export default function DetalleColectivo() {
       {/* BLOQUE: Valoraciones — opiniones recibidas; se ve solo si hay al menos una.
           Por privacidad el backend no dice quién escribió cada valoración. */}
       {valoraciones.length > 0 && (
-        <section aria-labelledby="vals" className={d.valoraciones}>
+        <section aria-labelledby="vals" className={estilosDetalle.valoraciones}>
           <Heading level={2} id="vals">Valoraciones</Heading>
           <ul>
             {valoraciones.map((valoracion) => (
               <li key={valoracion.id}>
-                <div className={d.valoracionCabecera}>
+                <div className={estilosDetalle.valoracionCabecera}>
                   <b>
                     Una colaboradora
                     {valoracion.fecha && ` · ${valoracion.fecha.toLocaleDateString('es-AR')}`}
@@ -272,7 +272,7 @@ export default function DetalleColectivo() {
       {/* BLOQUE: Ventana de denuncia — se ve solo cuando `denunciaAbierta` es true */}
       <DenunciaDialog
         open={denunciaAbierta}
-        a={colectivo.nombre}
+        nombre={colectivo.nombre}
         onCancel={alCancelarDenuncia}
         onConfirm={alConfirmarDenuncia}
       />

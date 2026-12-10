@@ -10,17 +10,17 @@ usarBaseDeDatos();
 
 // Colaboración ya finalizada por baja lógica (requisito para valorar).
 async function colaboracionDadaDeBaja(opciones) {
-  const e = await armarEscenario();
-  const { colaboracionId } = await crearColaboracion(e, opciones);
+  const escenario = await armarEscenario();
+  const { colaboracionId } = await crearColaboracion(escenario, opciones);
   await colaboracionService.desactivarColaboracion(colaboracionId);
-  return { e, colaboracionId };
+  return { escenario, colaboracionId };
 }
 
 describe("ValoracionService", () => {
   describe("crearValoracion", () => {
     test("el colectivo valora a la persona en una colaboración dada de baja", async () => {
       // Preparación
-      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+      const { escenario, colaboracionId } = await colaboracionDadaDeBaja();
 
       // Ejecución
       const valoracion = await valoracionService.crearValoracion(
@@ -38,12 +38,12 @@ describe("ValoracionService", () => {
         comentario: "Excelente trabajo",
       });
       expect(guardada.colaboracion.toString()).toBe(colaboracionId);
-      expect(guardada.autor.toString()).toBe(e.colectivoId);
-      expect(guardada.destinatario.toString()).toBe(e.personaId);
+      expect(guardada.autor.toString()).toBe(escenario.colectivoId);
+      expect(guardada.destinatario.toString()).toBe(escenario.personaId);
     });
 
     test("la persona valora al colectivo (autor y destinatario invertidos)", async () => {
-      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+      const { escenario, colaboracionId } = await colaboracionDadaDeBaja();
 
       const valoracion = await valoracionService.crearValoracion(
         colaboracionId,
@@ -52,14 +52,14 @@ describe("ValoracionService", () => {
       );
 
       const guardada = await ValoracionModel.findById(valoracion._id).lean();
-      expect(guardada.autor.toString()).toBe(e.personaId);
-      expect(guardada.destinatario.toString()).toBe(e.colectivoId);
+      expect(guardada.autor.toString()).toBe(escenario.personaId);
+      expect(guardada.destinatario.toString()).toBe(escenario.colectivoId);
     });
 
     test("se puede valorar si el proyecto finalizó aunque la colaboración siga activa", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
-      await proyectoService.finalizarProyecto(e.proyectoId);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
+      await proyectoService.finalizarProyecto(escenario.proyectoId);
 
       const valoracion = await valoracionService.crearValoracion(
         colaboracionId,
@@ -71,7 +71,7 @@ describe("ValoracionService", () => {
     });
 
     test("se puede valorar una colaboración anónima", async () => {
-      const { e, colaboracionId } = await colaboracionDadaDeBaja({ anonima: true });
+      const { escenario, colaboracionId } = await colaboracionDadaDeBaja({ anonima: true });
 
       const valoracion = await valoracionService.crearValoracion(
         colaboracionId,
@@ -79,12 +79,12 @@ describe("ValoracionService", () => {
         4,
       );
 
-      expect(valoracion.destinatario.toString()).toBe(e.personaId);
+      expect(valoracion.destinatario.toString()).toBe(escenario.personaId);
     });
 
     test("no se puede valorar una colaboración activa de un proyecto en curso", async () => {
-      const e = await armarEscenario();
-      const { colaboracionId } = await crearColaboracion(e);
+      const escenario = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(escenario);
 
       await esperarAppError(
         valoracionService.crearValoracion(colaboracionId, TipoEvaluador.COLECTIVO, 5),
@@ -128,7 +128,7 @@ describe("ValoracionService", () => {
 
   describe("listados", () => {
     async function conValoracionesCruzadas() {
-      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+      const { escenario, colaboracionId } = await colaboracionDadaDeBaja();
       await valoracionService.crearValoracion(
         colaboracionId,
         TipoEvaluador.COLECTIVO,
@@ -141,37 +141,37 @@ describe("ValoracionService", () => {
         2,
         "De la persona",
       );
-      return e;
+      return escenario;
     }
 
     test("la persona ve por defecto las recibidas y puede pedir las emitidas", async () => {
-      const e = await conValoracionesCruzadas();
+      const escenario = await conValoracionesCruzadas();
 
-      const recibidas = await valoracionService.obtenerValoracionesPersona(e.personaId);
-      const emitidas = await valoracionService.obtenerValoracionesPersona(e.personaId, {
+      const recibidas = await valoracionService.obtenerValoracionesPersona(escenario.personaId);
+      const emitidas = await valoracionService.obtenerValoracionesPersona(escenario.personaId, {
         direccion: "emitidas",
       });
 
-      expect(recibidas.map((v) => v.comentario)).toEqual(["Del colectivo"]);
-      expect(emitidas.map((v) => v.comentario)).toEqual(["De la persona"]);
+      expect(recibidas.map((valoracion) => valoracion.comentario)).toEqual(["Del colectivo"]);
+      expect(emitidas.map((valoracion) => valoracion.comentario)).toEqual(["De la persona"]);
     });
 
     test("el colectivo ve por defecto las recibidas y puede pedir las emitidas", async () => {
-      const e = await conValoracionesCruzadas();
+      const escenario = await conValoracionesCruzadas();
 
-      const recibidas = await valoracionService.obtenerValoracionesColectivo(e.colectivoId);
-      const emitidas = await valoracionService.obtenerValoracionesColectivo(e.colectivoId, {
+      const recibidas = await valoracionService.obtenerValoracionesColectivo(escenario.colectivoId);
+      const emitidas = await valoracionService.obtenerValoracionesColectivo(escenario.colectivoId, {
         direccion: "emitidas",
       });
 
-      expect(recibidas.map((v) => v.puntaje)).toEqual([2]);
-      expect(emitidas.map((v) => v.puntaje)).toEqual([5]);
+      expect(recibidas.map((valoracion) => valoracion.puntaje)).toEqual([2]);
+      expect(emitidas.map((valoracion) => valoracion.puntaje)).toEqual([5]);
     });
 
     test("las vistas no exponen autor ni destinatario", async () => {
-      const e = await conValoracionesCruzadas();
+      const escenario = await conValoracionesCruzadas();
 
-      const [valoracion] = await valoracionService.obtenerValoracionesPersona(e.personaId);
+      const [valoracion] = await valoracionService.obtenerValoracionesPersona(escenario.personaId);
 
       expect(valoracion.autor).toBeUndefined();
       expect(valoracion.destinatario).toBeUndefined();

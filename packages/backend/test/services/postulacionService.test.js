@@ -23,13 +23,13 @@ describe("PostulacionService", () => {
   describe("crearPostulacion", () => {
     test("una colaboradora con una habilidad requerida queda postulada en estado pendiente", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       // Ejecución
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
       );
 
       // Validación
@@ -37,22 +37,22 @@ describe("PostulacionService", () => {
       expect(postulacion.estado).toBe(EstadoPostulacion.PENDIENTE);
       const guardada = await PostulacionModel.findById(postulacion.id).lean();
       expect(guardada.estado).toBe(EstadoPostulacion.PENDIENTE);
-      expect(guardada.personaColaboradora.toString()).toBe(e.personaId);
-      expect(guardada.proyecto.toString()).toBe(e.proyectoId);
-      expect(guardada.perfil.toString()).toBe(e.perfilId);
-      expect(guardada.colectivo.toString()).toBe(e.colectivoId);
+      expect(guardada.personaColaboradora.toString()).toBe(escenario.personaId);
+      expect(guardada.proyecto.toString()).toBe(escenario.proyectoId);
+      expect(guardada.perfil.toString()).toBe(escenario.perfilId);
+      expect(guardada.colectivo.toString()).toBe(escenario.colectivoId);
       expect(guardada.anonima).toBe(false);
     });
 
     test("respeta el pedido de postulación anónima", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       // Ejecución
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
         true,
       );
 
@@ -63,13 +63,13 @@ describe("PostulacionService", () => {
 
     test("con una fecha límite de búsqueda futura la postulación se acepta", async () => {
       // Preparación
-      const e = await armarEscenario({ fechaLimiteBusqueda: maniana() });
+      const escenario = await armarEscenario({ fechaLimiteBusqueda: maniana() });
 
       // Ejecución
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
       );
 
       // Validación
@@ -78,12 +78,20 @@ describe("PostulacionService", () => {
 
     test("no permite postularse dos veces al mismo perfil", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
+      const escenario = await armarEscenario();
+      await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
+      );
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          escenario.perfilId,
+          escenario.personaId,
+        ),
         ErrorCatalog.POSTULACION_DUPLICADA,
         409,
       );
@@ -92,12 +100,16 @@ describe("PostulacionService", () => {
 
     test("no permite postularse a un proyecto finalizado", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await proyectoService.finalizarProyecto(e.proyectoId);
+      const escenario = await armarEscenario();
+      await proyectoService.finalizarProyecto(escenario.proyectoId);
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          escenario.perfilId,
+          escenario.personaId,
+        ),
         ErrorCatalog.POSTULACION_PROYECTO_FINALIZADO,
         409,
       );
@@ -105,12 +117,16 @@ describe("PostulacionService", () => {
 
     test("no permite postularse si la búsqueda del proyecto está cerrada", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await ProyectoModel.updateOne({ _id: e.proyectoId }, { busquedaCerrada: true });
+      const escenario = await armarEscenario();
+      await ProyectoModel.updateOne({ _id: escenario.proyectoId }, { busquedaCerrada: true });
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          escenario.perfilId,
+          escenario.personaId,
+        ),
         ErrorCatalog.POSTULACION_BUSQUEDA_CERRADA,
         409,
       );
@@ -118,11 +134,15 @@ describe("PostulacionService", () => {
 
     test("no permite postularse si la fecha límite de búsqueda ya pasó", async () => {
       // Preparación
-      const e = await armarEscenario({ fechaLimiteBusqueda: ayer() });
+      const escenario = await armarEscenario({ fechaLimiteBusqueda: ayer() });
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          escenario.perfilId,
+          escenario.personaId,
+        ),
         ErrorCatalog.POSTULACION_BUSQUEDA_CERRADA,
         409,
       );
@@ -130,13 +150,17 @@ describe("PostulacionService", () => {
 
     test("no permite postularse sin ninguna de las habilidades requeridas del perfil", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const otraHabilidad = await crearHabilidad();
       const sinHabilidad = await crearColaboradora({ habilidades: [otraHabilidad.codigo] });
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, sinHabilidad.id),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          escenario.perfilId,
+          sinHabilidad.id,
+        ),
         ErrorCatalog.POSTULACION_HABILIDAD_REQUERIDA,
         400,
       );
@@ -145,21 +169,33 @@ describe("PostulacionService", () => {
 
     test("falla con 404 si la colaboradora, el proyecto o el perfil no existen", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, idInexistente()),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          escenario.perfilId,
+          idInexistente(),
+        ),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );
       await esperarAppError(
-        postulacionService.crearPostulacion(idInexistente(), e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          idInexistente(),
+          escenario.perfilId,
+          escenario.personaId,
+        ),
         ErrorCatalog.PROYECTO_NO_ENCONTRADO,
         404,
       );
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, idInexistente(), e.personaId),
+        postulacionService.crearPostulacion(
+          escenario.proyectoId,
+          idInexistente(),
+          escenario.personaId,
+        ),
         ErrorCatalog.PERFIL_NO_ENCONTRADO,
         404,
       );
@@ -169,20 +205,24 @@ describe("PostulacionService", () => {
   describe("listados", () => {
     test("obtenerDeColectivo lista las postulaciones del colectivo y filtra por estado", async () => {
       // Preparación
-      const e = await armarEscenario();
-      const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
-      const p1 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, otra.id);
+      const escenario = await armarEscenario();
+      const otra = await crearColaboradora({ habilidades: [escenario.habilidad.codigo] });
+      const p1 = await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
+      );
+      await postulacionService.crearPostulacion(escenario.proyectoId, escenario.perfilId, otra.id);
       await postulacionService.actualizarEstado(p1.id, EstadoPostulacion.RECHAZADA);
 
       // Ejecución
-      const todas = await postulacionService.obtenerDeColectivo(e.colectivoId);
+      const todas = await postulacionService.obtenerDeColectivo(escenario.colectivoId);
       const pendientes = await postulacionService.obtenerDeColectivo(
-        e.colectivoId,
+        escenario.colectivoId,
         EstadoPostulacion.PENDIENTE,
       );
       const rechazadas = await postulacionService.obtenerDeColectivo(
-        e.colectivoId,
+        escenario.colectivoId,
         EstadoPostulacion.RECHAZADA,
       );
 
@@ -190,8 +230,8 @@ describe("PostulacionService", () => {
       expect(todas).toHaveLength(2);
       expect(pendientes).toHaveLength(1);
       expect(pendientes[0].personaColaboradora.nombreFantasia).toBe(otra.nombreFantasia);
-      expect(pendientes[0].proyecto).toBe(e.proyecto.titulo);
-      expect(pendientes[0].perfil).toBe(e.perfil.descripcion);
+      expect(pendientes[0].proyecto).toBe(escenario.proyecto.titulo);
+      expect(pendientes[0].perfil).toBe(escenario.perfil.descripcion);
       expect(rechazadas).toHaveLength(1);
       expect(rechazadas[0].id.toString()).toBe(p1.id);
     });
@@ -221,17 +261,22 @@ describe("PostulacionService", () => {
 
     test("obtenerDePersona lista las postulaciones propias con proyecto, perfil y estado", async () => {
       // Preparación
-      const e = await armarEscenario();
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId, true);
+      const escenario = await armarEscenario();
+      await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
+        true,
+      );
 
       // Ejecución
-      const postulaciones = await postulacionService.obtenerDePersona(e.personaId);
+      const postulaciones = await postulacionService.obtenerDePersona(escenario.personaId);
 
       // Validación
       expect(postulaciones).toHaveLength(1);
       expect(postulaciones[0]).toMatchObject({
-        proyecto: e.proyecto.titulo,
-        perfil: e.perfil.descripcion,
+        proyecto: escenario.proyecto.titulo,
+        perfil: escenario.perfil.descripcion,
         estado: EstadoPostulacion.PENDIENTE,
         anonima: true,
       });
@@ -249,11 +294,11 @@ describe("PostulacionService", () => {
   describe("actualizarEstado", () => {
     test("aceptar una postulación la marca aceptada y crea la colaboración", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
         true,
       );
 
@@ -268,18 +313,18 @@ describe("PostulacionService", () => {
       const colaboraciones = await ColaboracionModel.find().lean();
       expect(colaboraciones).toHaveLength(1);
       expect(colaboraciones[0]).toMatchObject({ activo: true, anonima: true });
-      expect(colaboraciones[0].personaColaboradora.toString()).toBe(e.personaId);
-      expect(colaboraciones[0].proyecto.toString()).toBe(e.proyectoId);
-      expect(colaboraciones[0].perfil.toString()).toBe(e.perfilId);
+      expect(colaboraciones[0].personaColaboradora.toString()).toBe(escenario.personaId);
+      expect(colaboraciones[0].proyecto.toString()).toBe(escenario.proyectoId);
+      expect(colaboraciones[0].perfil.toString()).toBe(escenario.perfilId);
     });
 
     test("rechazar una postulación no crea colaboración", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
       );
 
       // Ejecución
@@ -295,11 +340,11 @@ describe("PostulacionService", () => {
 
     test("una postulación ya resuelta no puede volver a resolverse", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
       );
       await postulacionService.actualizarEstado(postulacion.id, EstadoPostulacion.RECHAZADA);
 
@@ -322,10 +367,18 @@ describe("PostulacionService", () => {
 
     test("con el cupo (cantidadMaxima) completo no se pueden aceptar más postulaciones", async () => {
       // Preparación
-      const e = await armarEscenario({ cantidadMaxima: 1 });
-      const segunda = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
-      const p1 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
-      const p2 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, segunda.id);
+      const escenario = await armarEscenario({ cantidadMaxima: 1 });
+      const segunda = await crearColaboradora({ habilidades: [escenario.habilidad.codigo] });
+      const p1 = await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
+      );
+      const p2 = await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        segunda.id,
+      );
       await postulacionService.actualizarEstado(p1.id, EstadoPostulacion.ACEPTADA);
 
       // Ejecución y Validación
@@ -341,10 +394,18 @@ describe("PostulacionService", () => {
 
     test("al dar de baja una colaboración se libera el cupo y se puede aceptar otra", async () => {
       // Preparación
-      const e = await armarEscenario({ cantidadMaxima: 1 });
-      const segunda = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
-      const p1 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
-      const p2 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, segunda.id);
+      const escenario = await armarEscenario({ cantidadMaxima: 1 });
+      const segunda = await crearColaboradora({ habilidades: [escenario.habilidad.codigo] });
+      const p1 = await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
+      );
+      const p2 = await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        segunda.id,
+      );
       await postulacionService.actualizarEstado(p1.id, EstadoPostulacion.ACEPTADA);
       const colaboracion = await ColaboracionModel.findOne().lean();
       await colaboracionService.desactivarColaboracion(colaboracion._id.toString());
@@ -364,20 +425,20 @@ describe("PostulacionService", () => {
   describe("cierre de proyectos", () => {
     test("al finalizar un proyecto se rechazan sus postulaciones pendientes", async () => {
       // Preparación
-      const e = await armarEscenario();
+      const escenario = await armarEscenario();
       const postulacion = await postulacionService.crearPostulacion(
-        e.proyectoId,
-        e.perfilId,
-        e.personaId,
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
       );
 
       // Ejecución
-      await proyectoService.finalizarProyecto(e.proyectoId);
+      await proyectoService.finalizarProyecto(escenario.proyectoId);
 
       // Validación
       const guardada = await esperarHasta(async () => {
-        const p = await PostulacionModel.findById(postulacion.id).lean();
-        return p.estado === EstadoPostulacion.RECHAZADA ? p : null;
+        const postulacionActual = await PostulacionModel.findById(postulacion.id).lean();
+        return postulacionActual.estado === EstadoPostulacion.RECHAZADA ? postulacionActual : null;
       });
       expect(guardada.fechaResolucion).toBeInstanceOf(Date);
     });
@@ -388,11 +449,15 @@ describe("PostulacionService", () => {
 
     test("mientras la postulación está pendiente el colectivo no ve los datos de contacto", async () => {
       // Preparación
-      const e = await armarEscenario({ contactos });
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
+      const escenario = await armarEscenario({ contactos });
+      await postulacionService.crearPostulacion(
+        escenario.proyectoId,
+        escenario.perfilId,
+        escenario.personaId,
+      );
 
       // Ejecución
-      const [vista] = await postulacionService.obtenerDeColectivo(e.colectivoId);
+      const [vista] = await postulacionService.obtenerDeColectivo(escenario.colectivoId);
 
       // Validación
       expect(vista.personaColaboradora.contactos).toBeUndefined();
@@ -406,17 +471,17 @@ describe("PostulacionService", () => {
       "al aceptar la postulación el colectivo puede ver los datos de contacto",
       async () => {
         // Preparación
-        const e = await armarEscenario({ contactos });
+        const escenario = await armarEscenario({ contactos });
         const postulacion = await postulacionService.crearPostulacion(
-          e.proyectoId,
-          e.perfilId,
-          e.personaId,
+          escenario.proyectoId,
+          escenario.perfilId,
+          escenario.personaId,
         );
         await postulacionService.actualizarEstado(postulacion.id, EstadoPostulacion.ACEPTADA);
 
         // Ejecución
         const [vista] = await postulacionService.obtenerDeColectivo(
-          e.colectivoId,
+          escenario.colectivoId,
           EstadoPostulacion.ACEPTADA,
         );
 

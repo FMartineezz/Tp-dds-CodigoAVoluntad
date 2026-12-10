@@ -45,7 +45,7 @@ import { guardarPerfil, obtenerMisContactos, obtenerPerfil } from '../../api/col
 import { obtenerHabilidades } from '../../api/habilidades.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { llevarAlPrimerError } from '../../utilidades/llevarAlPrimerError.js';
-import s from './Colaboradora.module.css';
+import estilos from './Colaboradora.module.css';
 import sh from '../../plantillas/disposicion.module.css'; // sh = layout común (.page, .form…)
 import { fotoDe } from '../../datos/fotos.js';
 
@@ -71,7 +71,7 @@ export default function PerfilCol() {
   if (cargando) {
     return (
       <div className={`container ${sh.page}`}>
-        <RowsSkeleton n={5} />
+        <RowsSkeleton cantidad={5} />
       </div>
     );
   }
@@ -195,8 +195,8 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
       // Lo que devuelve el backend pasa a ser el nuevo punto de partida del formulario.
       setDatos(guardado);
       setMensajeOk('Cambios guardados.');
-    } catch (e) {
-      setErrorAlGuardar(e);
+    } catch (error) {
+      setErrorAlGuardar(error);
     } finally {
       // `finally` corre siempre, haya salido bien o mal.
       setGuardando(false);
@@ -223,8 +223,8 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
           ocupa el alto de las 4 filas) */}
       <div className={sh.form}>
         <div>
-          <span className={s.etiqueta}>Foto</span>
-          <div className={s.foto}>
+          <span className={estilos.etiqueta}>Foto</span>
+          <div className={estilos.foto}>
             {/* Si no subió foto, se ve al momento el enlace que pega (o la del seed, o la inicial) */}
             <SubirFoto
               recurso="colaboradoras"
@@ -259,7 +259,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
           onChange={alCambiarCampo('fantasia')}
           error={errores.fantasia}
         />
-        <div className={s.habilidades}>
+        <div className={estilos.habilidades}>
           <TagPicker
             label="Habilidades"
             value={datos.habilidades}
@@ -289,7 +289,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
         />
       </div>
 
-      <hr className={s.separador} />
+      <hr className={estilos.separador} />
 
       {/* BLOQUE: redes — LinkedIn, la cuenta de código y el sitio web */}
       <div className={sh.form}>
@@ -318,7 +318,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
         />
       </div>
 
-      <hr className={s.separador} />
+      <hr className={estilos.separador} />
 
       {/* BLOQUE: contacto — medios privados y, en la misma fila del título, si acepta mensajes */}
       <div>
@@ -336,7 +336,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
         </Text>
       </div>
 
-      <hr className={s.separador} />
+      <hr className={estilos.separador} />
 
       {/* BLOQUE: botones finales — guardar (con «cargando» mientras guarda) o cancelar */}
       <div className={sh.formActions}>

@@ -74,7 +74,7 @@ describe("HabilidadService", () => {
       const habilidades = await habilidadService.obtenerHabilidades();
 
       // Validación
-      expect(habilidades.map((h) => h.codigo).sort()).toEqual(["node", "react"]);
+      expect(habilidades.map((habilidad) => habilidad.codigo).sort()).toEqual(["node", "react"]);
     });
   });
 

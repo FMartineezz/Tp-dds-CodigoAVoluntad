@@ -333,7 +333,7 @@ export class ProyectoRepository {
       return null;
     }
 
-    return proyecto.logros.find((l) => l._id.toString() === logroId.toString()) ?? null;
+    return proyecto.logros.find((logro) => logro._id.toString() === logroId.toString()) ?? null;
   }
 
   /**
@@ -364,7 +364,7 @@ export class ProyectoRepository {
       )
       .lean();
 
-    return proyecto?.logros.find((l) => String(l._id) === String(logroId)) ?? null;
+    return proyecto?.logros.find((logro) => String(logro._id) === String(logroId)) ?? null;
   }
 
   /**
@@ -404,7 +404,7 @@ export class ProyectoRepository {
       )
       .lean();
 
-    const ids = proyectosACerrar.map((p) => p._id);
+    const ids = proyectosACerrar.map((proyecto) => proyecto._id);
 
     if (ids.length > 0) {
       await this.model.updateMany({ _id: { $in: ids } }, { $set: { finalizado: true } });

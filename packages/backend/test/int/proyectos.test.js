@@ -74,7 +74,7 @@ describe("POST /proyectos", () => {
     expect(respuesta.body.perfiles[1].cantidadMaxima).toBeUndefined();
 
     const guardado = await ProyectoModel.findById(respuesta.body._id).lean();
-    expect(guardado.perfiles.map((p) => p.descripcion)).toEqual([
+    expect(guardado.perfiles.map((perfil) => perfil.descripcion)).toEqual([
       "Desarrollo backend",
       "Diseño UX",
     ]);
@@ -197,7 +197,10 @@ describe("GET /proyectos", () => {
 
     // Validación
     expect(respuesta.status).toBe(200);
-    expect(respuesta.body.resultados.map((p) => p.titulo).sort()).toEqual(["Dos", "Uno"]);
+    expect(respuesta.body.resultados.map((proyecto) => proyecto.titulo).sort()).toEqual([
+      "Dos",
+      "Uno",
+    ]);
   });
 
   test("devuelve una lista vacía si no hay proyectos", async () => {
