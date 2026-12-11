@@ -21,7 +21,7 @@ import s from './Como.module.css';
 // ═════ COMPONENTE AUXILIAR: Pregunta ═════
 // Una pregunta frecuente tipo acordeón: se ve la pregunta y, al tocarla, aparece la respuesta.
 // Props: `q` (texto de la pregunta) y `a` (texto de la respuesta). Las llaves { } de abajo
-// sacan esas dos piezas del objeto de props (ver packages/frontend/docs/GLOSARIO.md → Props y Desestructurar).
+// sacan esas dos piezas del objeto de props.
 function Pregunta({ q, a }) {
   // ───── 1. DATOS Y ESTADO ─────
   // true = la respuesta está a la vista; false = está oculta. Empieza oculta
@@ -42,12 +42,12 @@ function Pregunta({ q, a }) {
       <h3>
         <button type="button" aria-expanded={abierta} onClick={alTocarPregunta}>
           <span>{q}</span>
-          {/* Ícono «x» si la respuesta está abierta, ícono «más» si está cerrada */}
+          {/* Ícono "x" si la respuesta está abierta, ícono "más" si está cerrada */}
           <Icon name={abierta ? 'x' : 'mas'} size={14} />
         </button>
       </h3>
       {/* BLOQUE: Respuesta — se ve solo cuando `abierta` es true
-          (`&&`: si es verdadero se dibuja; ver packages/frontend/docs/GLOSARIO.md → Renderizado condicional) */}
+          (`&&`: si es verdadero se dibuja) */}
       {abierta && <Text variant="prose">{a}</Text>}
     </div>
   );
@@ -102,9 +102,8 @@ export default function ComoFunciona() {
       <section aria-labelledby="c-faq" className={s.faqs}>
         <Heading level={2} id="c-faq">Preguntas frecuentes</Heading>
         {/* Cada fila de FAQ es un par [pregunta, respuesta]; los corchetes del parámetro
-            lo separan en dos variables con nombre (ver packages/frontend/docs/GLOSARIO.md → Desestructurar).
-            `key` ayuda a React a distinguir cada pregunta
-            (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key). */}
+            lo separan en dos variables con nombre.
+            `key` ayuda a React a distinguir cada pregunta. */}
         {FAQ.map(([pregunta, respuesta]) => (
           <Pregunta key={pregunta} q={pregunta} a={respuesta} />
         ))}

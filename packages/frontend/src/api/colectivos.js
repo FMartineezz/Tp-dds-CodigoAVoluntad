@@ -8,6 +8,7 @@
  *   const valoraciones = await obtenerValoracionesDelColectivo(id);
  *   (Los proyectos de un colectivo están en api/proyectos.js → obtenerProyectosDeColectivo.)
  *   const creado = await crearColectivo({ nombre, descripcion, tipoDeColectivo, ubicacion });
+ *   await darDeBajaColectivo(id);
  * Cada función devuelve los datos YA TRADUCIDOS a la forma que usan los componentes
  * (ver aColectivoDeLaVista). Si el backend cambia un nombre, se arregla solo acá.
  */
@@ -59,7 +60,7 @@ export function textoDeUbicacion(ubicacion) {
 }
 
 // ADAPTADOR: colectivo como lo manda el backend → colectivo como lo esperan los componentes.
-// `??` significa «lo de la izquierda, y si es null o undefined, lo de la derecha».
+// `??` significa "lo de la izquierda, y si es null o undefined, lo de la derecha".
 export function aColectivoDeLaVista(c) {
   return {
     // El GET trae `_id`; la respuesta del POST trae `id`.
@@ -94,7 +95,7 @@ export async function obtenerColectivo(id) {
   return aColectivoDeLaVista(data);
 }
 
-// GET /colectivo/:colectivoId/valoraciones → valoraciones que recibió (ojo: «colectivo» en
+// GET /colectivo/:colectivoId/valoraciones → valoraciones que recibió (ojo: "colectivo" en
 // singular en la ruta). Por privacidad el backend no dice quién escribió cada una.
 export async function obtenerValoracionesDelColectivo(id) {
   const { data } = await api.get(`/colectivo/${id}/valoraciones`);
@@ -114,6 +115,8 @@ export async function crearColectivo(datos) {
   return aColectivoDeLaVista(data);
 }
 
-export async function eliminarColectivo(id) {
+// DELETE /colectivos/:id → baja lógica: deja de listarse y se borran sus contactos.
+// La usan el propio colectivo (PerfilOrg) y el equipo admin.
+export async function darDeBajaColectivo(id) {
   await api.delete(`/colectivos/${id}`);
 }

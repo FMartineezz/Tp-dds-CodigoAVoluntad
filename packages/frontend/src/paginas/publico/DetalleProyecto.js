@@ -21,7 +21,7 @@
  *                        sesión, los pedidos al backend y lo que la pantalla recuerda:
  *                        pestaña abierta, perfiles a los que se postuló, ventanas y avisos.
  *      ESPERA Y ERRORES → mientras llega la respuesta, filas grises; si el backend dice 404,
- *                        la pantalla de «no existe»; ante cualquier otro error, un aviso.
+ *                        la pantalla de "no existe"; ante cualquier otro error, un aviso.
  *   2. CÁLCULOS        → si la búsqueda sigue abierta, quiénes ocupan cada perfil y
  *                        qué perfiles todavía tienen lugar.
  *   3. ACCIONES        → funciones para postularse, confirmar la postulación, denunciar
@@ -62,7 +62,7 @@ function fechaDeCreacion(id) {
 // ═════ PEDIDOS QUE SE JUNTAN ═════
 // Pide el proyecto y, con el id de su colectivo, el nombre del colectivo y quiénes
 // ocupan cada perfil. Si el proyecto no existe, el 404 sale de acá y la pantalla lo muestra.
-// Si fallan los pedidos «de adorno» (colectivo, equipo) se sigue igual: `.catch(() => …)`
+// Si fallan los pedidos "de adorno" (colectivo, equipo) se sigue igual: `.catch(() => …)`
 // los reemplaza por un valor vacío para no tirar abajo toda la pantalla.
 async function cargarProyecto(id) {
   const proyecto = await obtenerProyecto(id);
@@ -97,7 +97,6 @@ async function cargarSesion(rol, idCuenta) {
 export default function DetalleProyecto() {
   // ───── 1. DATOS Y ESTADO ─────
   // `id` es la parte variable de la dirección: en /proyectos/6afe… vale '6afe…' (siempre texto).
-  // (ver packages/frontend/docs/GLOSARIO.md → useParams y Desestructurar)
   const { id } = useParams();
   // Rol de la sesión ('col', 'org' o null) y el id real de esa cuenta en el backend.
   const { rol, id: idCuenta } = useAuth();
@@ -108,7 +107,7 @@ export default function DetalleProyecto() {
   // Perfiles a los que se postuló EN ESTA VISITA (los anteriores salen de `sesion`).
   // Objeto con el id del perfil como clave, ej. { '6afe…': true }. Lo cambia alConfirmarPostulacion.
   const [perfilesPostulados, setPerfilesPostulados] = useState({});
-  // Id del perfil preseleccionado en la ventana «Postularme». null = ventana cerrada.
+  // Id del perfil preseleccionado en la ventana "Postularme". null = ventana cerrada.
   const [perfilParaPostular, setPerfilParaPostular] = useState(null);
   // true mientras viaja un pedido al backend (postulación o denuncia): deshabilita botones.
   const [enviando, setEnviando] = useState(false);
@@ -117,7 +116,7 @@ export default function DetalleProyecto() {
   // Error del backend si rechazó la postulación o la denuncia (null = no hay). Se guarda
   // entero, no solo el texto, para poder mirar su código (ver CODIGO_SIN_HABILIDADES).
   const [errorDeEnvio, setErrorDeEnvio] = useState(null);
-  // true = la ventana «Denunciar al colectivo» está abierta. La abre el botón «Denunciar».
+  // true = la ventana "Denunciar al colectivo" está abierta. La abre el botón "Denunciar".
   const [denunciaAbierta, setDenunciaAbierta] = useState(false);
   // true si denunció en ESTA visita (las de antes vienen marcadas desde el backend).
   const [denuncioRecien, setDenuncioRecien] = useState(false);
@@ -194,10 +193,10 @@ export default function DetalleProyecto() {
     (colaboracion) => String(colaboracion.proyectoId) === String(proyecto.id)
   );
   const puedeDenunciar = rol === 'col' && Boolean(miColaboracion);
-  // El backend acepta una sola denuncia por colaboración: después el botón queda «Ya denunciado».
+  // El backend acepta una sola denuncia por colaboración: después el botón queda "Ya denunciado".
   const yaDenuncio = denuncioRecien || Boolean(miColaboracion?.denunciada);
 
-  // Segunda línea de «Creado» en la ficha: en qué anda la búsqueda y, si hay, su fecha.
+  // Segunda línea de "Creado" en la ficha: en qué anda la búsqueda y, si hay, su fecha.
   // (El backend no guarda cuándo se finalizó: si fue por cierre automático, es esa fecha.)
   let estadoDeLaFicha;
   if (proyecto.finalizado) {
@@ -216,7 +215,7 @@ export default function DetalleProyecto() {
     if (rol === 'org') {
       return null;
     }
-    // Si ya se postuló a este perfil, se ve la etiqueta «pendiente».
+    // Si ya se postuló a este perfil, se ve la etiqueta "pendiente".
     if (yaSePostuloA(perfil)) {
       return <StatusBadge status="pendiente" />;
     }
@@ -251,16 +250,16 @@ export default function DetalleProyecto() {
     try {
       await postularmeAPerfil(proyecto.id, perfilId, { anonima: !publica });
       // Salió bien: se marca el perfil como postulado. `...anteriores` copia lo que había y
-      // `[perfilId]: true` agrega este (ver packages/frontend/docs/GLOSARIO.md → Copiar con cambios).
+      // `[perfilId]: true` agrega este.
       setPerfilesPostulados((anteriores) => ({ ...anteriores, [perfilId]: true }));
       const perfil = proyecto.perfiles.find((candidato) => candidato.id === perfilId);
       const fraseAnonima = publica ? '' : 'Tu contribución será anónima. ';
       setAviso(
-        `Postulación enviada al perfil «${perfil?.descripcion}». ${fraseAnonima}La organización la va a revisar.`
+        `Postulación enviada al perfil "${perfil?.descripcion}". ${fraseAnonima}La organización la va a revisar.`
       );
     } catch (errorDelBackend) {
-      // El backend explica el motivo: «no tenés ninguna habilidad requerida», «la búsqueda
-      // está cerrada», «ya te postulaste»… Se muestra tal cual.
+      // El backend explica el motivo: "no tenés ninguna habilidad requerida", "la búsqueda
+      // está cerrada", "ya te postulaste"… Se muestra tal cual.
       setErrorDeEnvio(errorDelBackend);
     } finally {
       // `finally` corre siempre, haya salido bien o mal.
@@ -300,13 +299,13 @@ export default function DetalleProyecto() {
   function tarjetaDePerfil(perfil) {
     const ocupantesDelPerfil = ocupantesDe(perfil);
     const perfilCompleto = !tieneLugar(perfil);
-    // Lugares: «1 de 2 ocupados» si el perfil tiene cupo; si no, solo cuántos hay.
+    // Lugares: "1 de 2 ocupados" si el perfil tiene cupo; si no, solo cuántos hay.
     const textoDeLugares =
       perfil.cantidadMaxima == null
         ? `${ocupantesDelPerfil.length} en el equipo · sin cupo máximo`
         : `${ocupantesDelPerfil.length} de ${perfil.cantidadMaxima} lugares ocupados`;
 
-    // El botón (o la etiqueta «cerrado») que va al lado del nombre del perfil.
+    // El botón (o la etiqueta "cerrado") que va al lado del nombre del perfil.
     const accion = perfilCompleto ? <StatusBadge status="cerrado" /> : accionDelPerfil(perfil);
     // Los perfiles que ya no reciben gente van plegados: se ve el nombre y se despliega el resto.
     const cerrado = perfilCompleto || !busquedaAbierta;
@@ -400,7 +399,7 @@ export default function DetalleProyecto() {
                 <Avatar nombre={proyecto.colectivo} size={32} square foto={proyecto.colectivoFoto} />
                 {proyecto.colectivo}
               </Link>
-              {/* «Denunciar al colectivo» aparece solo si es una colaboradora que participa */}
+              {/* "Denunciar al colectivo" aparece solo si es una colaboradora que participa */}
               {puedeDenunciar && (
                 <Button
                   variant="link"

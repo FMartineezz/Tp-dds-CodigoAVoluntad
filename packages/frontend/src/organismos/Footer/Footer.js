@@ -12,7 +12,7 @@ import s from './Footer.module.css';
 
 export function Footer({ enlaces }) {
   const { pathname } = useLocation();
-  // Algunos enlaces (ej. «Reportar un problema») llevan la pantalla actual en ?desde=
+  // Algunos enlaces (ej. "Reportar un problema") llevan la pantalla actual en ?desde=
   // (salvo que ya estés en esa pantalla: no tiene sentido decir que el problema fue ahí).
   const destino = (enlace) =>
     enlace.conPantallaActual && pathname !== enlace.to

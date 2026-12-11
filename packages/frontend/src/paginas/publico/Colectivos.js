@@ -12,7 +12,7 @@
  *   el contador y el paginador quedarían mintiendo. Se sacaron hasta que el backend acepte,
  *   por ejemplo: GET /colectivos?nombre=&tipo=ong,asamblea&ubicacion=caba,cordoba&orden=az
  *   &pagina=&limite=  (las causas además no existen todavía en el modelo de colectivo, y
- *   «proyectos abiertos» tampoco: hoy solo se sabe cuántos proyectos publicó en total).
+ *   "proyectos abiertos" tampoco: hoy solo se sabe cuántos proyectos publicó en total).
  *   Para sumar uno cuando exista: un useState para el valor, pasarlo a obtenerColectivos (y
  *   agregarlo a la lista de dependencias de usePedido) y su <Field> o <Checkbox>.
  *
@@ -54,7 +54,7 @@ export default function Colectivos() {
   // `total` cuenta los colectivos de TODAS las páginas.
   const total = respuesta?.total ?? 0;
   const cantidadPaginas = respuesta?.totalPaginas ?? 1;
-  // Texto del contador, con singular o plural: «1 colectivo», «41 colectivos».
+  // Texto del contador, con singular o plural: "1 colectivo", "41 colectivos".
   const textoContador = `${total} ${total === 1 ? 'colectivo' : 'colectivos'}`;
 
   // ───── 4. LO QUE SE DIBUJA ─────
@@ -90,8 +90,7 @@ export default function Colectivos() {
         {/* Caso 4: llegó la página con colectivos → la lista. */}
         {!cargando && !error && colectivos.length > 0 && (
           <ul className={s.lista}>
-            {/* Una fila por colectivo; `key` identifica cada una
-                (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key) */}
+            {/* Una fila por colectivo; `key` identifica cada una */}
             {colectivos.map((colectivo) => (
               <li key={colectivo.id}>
                 {/* Cada colectivo es un enlace a su pantalla de detalle */}

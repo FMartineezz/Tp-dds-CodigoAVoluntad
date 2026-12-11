@@ -6,10 +6,9 @@
  *   internos, captcha y términos.
  * Adónde van los datos: POST /colaboradoras (ver api/colaboradoras.js). Las habilidades
  *   salen del catálogo real (GET /habilidades) y viajan como CÓDIGOS. Si el backend rechaza
- *   algo, su mensaje se ve arriba del formulario. Si sale bien, se abre la sesión con la
- *   cuenta recién creada y se va al panel.
- *   PENDIENTE (backend): correo y contraseña todavía no se guardan en ningún lado (no hay
- *   login real / Keycloak); se piden y validan para que el formulario quede listo.
+ *   algo, su mensaje se ve arriba del formulario. Si sale bien, se recarga el perfil de la
+ *   sesión y se va al panel.
+ *   Correo y contraseña no se piden acá: son de la cuenta de Keycloak, q ya existe.
  * Para modificarla: un campo nuevo = un <Field> más dentro de la grilla .form
  *   (y su regla en useForm si es obligatorio).
  *
@@ -22,7 +21,7 @@
  *   4. LO QUE SE DIBUJA: el formulario completo.
  *
  * Cómo se validan los campos: al salir de un campo (onBlur) se muestra su error; al
- * apretar «Crear cuenta» se muestran todos y aparece el resumen rojo arriba
+ * apretar "Crear cuenta" se muestran todos y aparece el resumen rojo arriba
  * (la explicación completa está en acceso/auxiliares.js → useForm).
  */
 
@@ -30,7 +29,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button, Checkbox, Field, Heading } from "../../atomos";
-import { Alert, CaptchaMock, ContactosEditor, TagPicker, Captcha } from "../../moleculas";
+import { Alert, ContactosEditor, TagPicker, Captcha } from "../../moleculas";
 import { useAuth } from "../../contexto";
 import { usePedido } from "../../hooks";
 import { obtenerHabilidades } from "../../api/habilidades.js";
@@ -51,7 +50,6 @@ export default function RegistroColaboradora() {
   // Todos los campos simples del formulario juntos en un objeto: texto para los
   // campos, true/false para las casillas (mensajes, terminos, captcha).
   // Empiezan vacíos (mensajes empieza tildado); los cambia alCambiarCampo y el captcha.
-  // (ver packages/frontend/docs/GLOSARIO.md → useState)
   const [datos, setDatos] = useState({
     fantasia: "",
     nombre: "",
@@ -87,8 +85,8 @@ export default function RegistroColaboradora() {
   // El segundo parámetro es la función que manda el alta al backend (enviarAlBackend, abajo).
   const formulario = useForm(validarDatos, enviarAlBackend);
 
-  // Para abrir la sesión con la cuenta creada y para ir al panel después.
-  const { entrar } = useAuth();
+  // Para q el contexto vea el perfil nuevo y para ir al panel después
+  const { recargarPerfil } = useAuth();
   const navegar = useNavigate();
 
   // ───── 2. CÁLCULOS ─────
@@ -117,26 +115,25 @@ export default function RegistroColaboradora() {
     return erroresDelFormulario;
   }
 
-  // Errores que se muestran AHORA: los de campos ya «tocados» o, si ya se intentó
+  // Errores que se muestran AHORA: los de campos ya "tocados" o, si ya se intentó
   // enviar, los de todos. Se recalcula en cada dibujado.
   const errores = formulario.errores(datos);
 
   // ───── 3. ACCIONES ─────
 
-  // Devuelve el manejador onChange de un campo: `alCambiarCampo('mail')` se ejecuta
-  // cuando la persona escribe en «mail» (o tilda/destilda una casilla).
+  // Arma el onChange de un campo: `alCambiarCampo('nombre')` corre cada vez q se escribe
+  // en "nombre" (o se tilda o destilda una casilla)
   // Casillas: se guarda `checked` (true/false); campos de texto: se guarda `value`.
   function alCambiarCampo(campo) {
     return function (evento) {
       const esCasilla = evento.target.type === "checkbox";
       const nuevoValor = esCasilla ? evento.target.checked : evento.target.value;
-      // `...datos` copia todo lo que había y `[campo]: nuevoValor` cambia solo ese campo
-      // (ver packages/frontend/docs/GLOSARIO.md → Copiar con cambios).
+      // `...datos` copia todo lo que había y `[campo]: nuevoValor` cambia solo ese campo.
       setDatos({ ...datos, [campo]: nuevoValor });
     };
   }
 
-  // Se ejecuta cuando la persona tilda el captcha de prueba (recibe true o false).
+  // Corre cuando hCaptcha valida (llega el token) o cuando vence o falla (llega '')
   function alCambiarCaptcha(token) {
     setDatos((previos) => ({ ...previos, captcha: token }));
   }
@@ -155,7 +152,6 @@ export default function RegistroColaboradora() {
         apellido: previos.apellido || d.apellido || "",
         bio: previos.bio || d.bio || "",
         github: previos.github || d.github || "",
-        mail: previos.mail || d.mail || "",
       }));
 
       // Habilidades: solo las que existen en TU catálogo (comparando sin mayúsculas).
@@ -188,19 +184,19 @@ export default function RegistroColaboradora() {
         const valor = tipoDelBackend === "email" ? dato : dato.replace(/[\s\-()]/g, "");
         return { tipo: tipoDelBackend, valor };
       });
-      // Pronombres: «ella, elle» → ['ella', 'elle'] (el backend guarda una lista).
+      // Pronombres: "ella, elle" → ['ella', 'elle'] (el backend guarda una lista).
       const pronombres = valores.pronombres
         .split(",")
         .map((pronombre) => pronombre.trim())
         .filter(Boolean);
 
-      const creada = await crearColaboradora({
+      await crearColaboradora({
         nombreFantasia: valores.fantasia.trim(),
         git: valores.github.trim(),
         presentacion: valores.bio.trim(),
         habilidades: codigos,
         contactos: contactosParaElBackend,
-        // La casilla dice «permitir mensajes»; el backend guarda lo contrario: «bloquear».
+        // La casilla dice "permitir mensajes"; el backend guarda lo contrario: "bloquear".
         bloquearMensajeInterno: !valores.mensajes,
         // Los opcionales se mandan solo si se completaron (`...(cond && {…})` agrega o no la clave).
         ...(valores.nombre.trim() && { nombre: valores.nombre.trim() }),
@@ -208,8 +204,9 @@ export default function RegistroColaboradora() {
         ...(pronombres.length > 0 && { pronombres }),
         captcha: valores.captcha,
       });
-      // Salió bien: sesión abierta con la cuenta nueva y al panel.
-      entrar("col", creada.id);
+      // Salió bien: la sesión de Keycloak ya estaba abierta, solo falta q el contexto
+      // se entere del perfil nuevo (si no, Privada la manda de vuelta a /registro)
+      await recargarPerfil();
       navegar("/panel");
     } catch (error) {
       captchaRef.current?.resetCaptcha();
@@ -220,7 +217,7 @@ export default function RegistroColaboradora() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    // onSubmit: al enviar, formulario.enviar(datos) valida y simula el envío
+    // onSubmit: formulario.enviar(datos) valida y, si está todo bien, manda el alta
     <form className={`container ${sh.page}`} onSubmit={formulario.enviar(datos)} noValidate>
       <Heading level={1}>Crear cuenta · Colaboradora</Heading>
 
@@ -325,7 +322,7 @@ export default function RegistroColaboradora() {
           <ContactosEditor value={contactos} onChange={setContactos} />
         </div>
         <div className={sh.fullWidth}>
-          <Captcha ok={datos.captcha} onChange={alCambiarCaptcha} error={errores.captcha} />
+          <Captcha ref={captchaRef} onChange={alCambiarCaptcha} error={errores.captcha} />
         </div>
         <div className={sh.fullWidth}>
           <Checkbox
@@ -340,7 +337,7 @@ export default function RegistroColaboradora() {
         </div>
       </div>
 
-      {/* BLOQUE: botón de envío — muestra «cargando» mientras espera al backend */}
+      {/* BLOQUE: botón de envío — muestra "cargando" mientras espera al backend */}
       <div className={sh.formActions}>
         <Button type="submit" loading={formulario.cargando}>
           Crear cuenta

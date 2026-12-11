@@ -10,12 +10,12 @@
  * Filtros (como en LinkedIn): búsqueda, estado, modalidad y habilidad. Los resuelve el
  *   backend (GET /proyectos?busqueda=&estado=&modalidad=&habilidad=), así el contador y el
  *   paginador cuentan solo lo filtrado. Para sumar uno: un campo más en FILTROS_VACIOS,
- *   un <Field> en la sección «Filtros» y que el backend lo acepte.
- *   Con «solo los que encajan» se usa el endpoint de acordes, que no tiene filtros: por eso
+ *   un <Field> en la sección "Filtros" y que el backend lo acepte.
+ *   Con "solo los que encajan" se usa el endpoint de acordes, que no tiene filtros: por eso
  *   los filtros se deshabilitan mientras esa casilla está tildada.
  *
  * ANATOMÍA DE ESTE ARCHIVO:
- *   1. DATOS Y ESTADO  → página actual y casilla «solo los que encajan» (useState), la sesión,
+ *   1. DATOS Y ESTADO  → página actual y casilla "solo los que encajan" (useState), la sesión,
  *                        y el pedido al backend (usePedido) que depende de esas dos cosas.
  *   2. CÁLCULOS        → textos del contador a partir de lo que respondió el backend.
  *   3. ACCIONES        → qué pasa al tildar la casilla.
@@ -23,8 +23,8 @@
  *                        carga, aviso si falló, mensaje si no hay proyectos o las tarjetas.
  */
 import { useState } from 'react';
-import { Button, Checkbox, Field, Heading, Text } from '../../atomos';
-import { Alert, CardsSkeleton, Crumbs, Grid, Pager } from '../../moleculas';
+import { Button, Checkbox, Field, Grid, Heading, Text } from '../../atomos';
+import { Alert, CardsSkeleton, Crumbs, Pager } from '../../moleculas';
 import { ProyectoCard } from '../../organismos';
 import { useAuth } from '../../contexto';
 import { useDemorado, usePedido } from '../../hooks';
@@ -38,7 +38,7 @@ import s from './Proyectos.module.css';
 // le pide al backend).
 const POR_PAGINA = 6;
 
-// Filtros sin completar: '' en un filtro significa «todos» (no viaja al backend).
+// Filtros sin completar: '' en un filtro significa "todos" (no viaja al backend).
 const FILTROS_VACIOS = { busqueda: '', estado: '', modalidad: '', habilidad: '' };
 
 // Opciones del filtro de estado: valor que entiende el backend → texto que se ve.
@@ -61,14 +61,14 @@ export default function Proyectos() {
 
   // Rol e id de la sesión: rol 'col' (colaboradora), 'org' (organización) o null (visitante);
   // id = el _id real de esa cuenta en el backend.
-  // Las llaves { } sacan solo las piezas que necesitamos (ver packages/frontend/docs/GLOSARIO.md → Desestructurar).
+  // Las llaves { } sacan solo las piezas que necesitamos.
   const { rol, id } = useAuth();
-  // ¿Se usa el endpoint de «acordes»? Solo si es colaboradora y tildó la casilla.
+  // ¿Se usa el endpoint de "acordes"? Solo si es colaboradora y tildó la casilla.
   const usarAcordes = rol === 'col' && soloQueEncajan;
 
   // Pide UNA página al backend. Se vuelve a pedir cada vez que cambia algo de la lista
   // de dependencias (por ejemplo, al tocar el paginador o cambiar un filtro).
-  // `datos: respuesta` = «lo que viene en `datos` guardalo con el nombre `respuesta`».
+  // `datos: respuesta` = "lo que viene en `datos` guardalo con el nombre `respuesta`".
   // La respuesta es { resultados: [proyectos…], pagina, limite, total, totalPaginas }.
   const { cargando, datos: respuesta, error } = usePedido(
     () =>
@@ -87,19 +87,19 @@ export default function Proyectos() {
 
   // ───── 2. CÁLCULOS ─────
   // Mientras carga (o si falló) `respuesta` es null: `?.` corta sin romper y `??` pone
-  // un valor por defecto (ver packages/frontend/docs/GLOSARIO.md → Operadores).
+  // un valor por defecto.
   const proyectos = respuesta?.resultados ?? [];
   // `total` es la cantidad de proyectos en TODAS las páginas, no solo en esta.
   const total = respuesta?.total ?? 0;
   const cantidadPaginas = respuesta?.totalPaginas ?? 1;
   const hayResultados = proyectos.length > 0;
-  // Texto del contador, con singular o plural: «1 proyecto», «66 proyectos».
+  // Texto del contador, con singular o plural: "1 proyecto", "66 proyectos".
   const textoContador = `${total} ${total === 1 ? 'proyecto' : 'proyectos'}`;
-  // ¿Tocó algún filtro? (para el botón «Limpiar» y el mensaje de lista vacía)
+  // ¿Tocó algún filtro? (para el botón "Limpiar" y el mensaje de lista vacía)
   const hayFiltros = Object.values(filtros).some((valor) => valor !== '');
 
   // ───── 3. ACCIONES ─────
-  // Se ejecuta al tildar o destildar «solo proyectos que encajan con mis habilidades».
+  // Se ejecuta al tildar o destildar "solo proyectos que encajan con mis habilidades".
   // `evento.target.checked` es true o false según quedó la casilla. Vuelve a la página 1.
   function alCambiarEncaje(evento) {
     setSoloQueEncajan(evento.target.checked);
@@ -131,7 +131,7 @@ export default function Proyectos() {
         <Text variant="lead">Tu oficio puede sostener un comedor, una radio o una huerta. Elegí un proyecto y postulate: cada hora que donás cuenta.</Text>
       </header>
 
-      {/* BLOQUE: Filtros — búsqueda, estado, modalidad y habilidad. La casilla de «encaje»
+      {/* BLOQUE: Filtros — búsqueda, estado, modalidad y habilidad. La casilla de "encaje"
           aparece solo si quien mira es una colaboradora (rol 'col'). */}
       <section className={s.filters} aria-label="Filtros">
         <Field
@@ -173,7 +173,7 @@ export default function Proyectos() {
         </div>
       </section>
 
-      {/* BLOQUE: Contador — «Cargando…» o cuántos proyectos hay en total */}
+      {/* BLOQUE: Contador — "Cargando…" o cuántos proyectos hay en total */}
       <p className={s.count} role="status">
         {cargando ? 'Cargando…' : !error && textoContador}
       </p>

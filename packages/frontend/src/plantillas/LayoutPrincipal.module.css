@@ -1,4 +1,7 @@
 /* Estructura de todas las páginas: Navbar + contenido + Footer (+ barra inferior móvil con sesión). */
-.pronto { display: grid; gap: var(--space-5); justify-items: start; padding-block: var(--space-9); }
-.badge { margin-left: var(--space-2); min-width: 1.3rem; height: 1.3rem; display: inline-grid; place-items: center; padding: 0 4px; background: var(--red-700); color: var(--paper-100); border-radius: 99px; font-size: 0.75rem; font-weight: 700; line-height: 1; }
+.badge { margin-left: var(--space-2); min-width: 1.3rem; height: 1.3rem; display: inline-grid; place-items: center; padding: 0 4px; background: var(--color-notification); color: var(--color-on-strong); border-radius: 99px; font-size: 0.75rem; font-weight: 700; line-height: 1; }
 @media (max-width: 800px) { .conBarraInferior { padding-bottom: 4rem; } }
+
+/* EsqueletoDeLaApp: el lugar del botón de la derecha y el aire de una pantalla (como sh.page) */
+.accionesCargando { width: 8rem; }
+.paginaCargando { padding-block: var(--space-7); }

@@ -18,16 +18,17 @@ import { urlDeFotoSubida } from "./fotos.js";
 // Quién escribe cada mensaje, como lo nombra el backend (campo `emisor`).
 const EMISOR = { org: "colectivo", col: "persona" };
 
-// Relaciones para el filtro de la pantalla: la primera es «sin filtro».
-// «Se postuló / Me postulé» = la persona tiene una postulación a ese proyecto;
+// Relaciones para el filtro de la pantalla: la primera es "sin filtro".
+// "Se postuló / Me postulé" = la persona tiene una postulación a ese proyecto;
 // si no, la conversación la empezó el colectivo por su cuenta.
 export const RELACIONES = {
   org: ["Todos", "Se postuló", "La contacté"],
   col: ["Todos", "Me postulé", "Me contactaron"],
 };
 
-// «Ahora», «Hace 5 min», «Hace 3 h», «Ayer» o la fecha corta (12/11).
-// La usan también las notificaciones (api/organizacion.js).
+// "Ahora", "Hace 5 min", "Hace 3 h", "Ayer" o la fecha corta (12/11).
+// La usan también las notificaciones de colectivos y colaboradoras (api/organizacion.js y
+// api/colaboradora.js), así el tiempo se ve igual en todo el sitio.
 export function textoDeCuando(fecha) {
   if (!fecha) return "";
   const minutos = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000);

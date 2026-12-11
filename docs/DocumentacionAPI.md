@@ -1330,7 +1330,7 @@ Permite que una persona que haya participado en un proyecto con una organizació
 
 ### POST `/colaboraciones/:id/denuncia`
 
-Registra una denuncia contra el colectivo responsable del proyecto en el cual se participó. El colectivo no se selecciona libremente sino que se deduce automáticamente a partir de la colaboración (`Colaboración -> Proyecto -> Colectivo`).
+Registra una denuncia contra el colectivo responsable del proyecto en el cual se participó. El colectivo no se selecciona libremente sino que se deduce automáticamente a partir de la colaboración (`Colaboración → Proyecto → Colectivo`).
 
 **Body:**
 
@@ -1575,7 +1575,7 @@ Obtiene el historial público de valoraciones recibidas por el colectivo (califi
 
 ## Reportes
 
-Cualquier persona, con o sin cuenta, puede reportar un problema de la plataforma desde el formulario «Reportar un problema» del pie del sitio. Los reportes quedan guardados con estado `nuevo` para que los revise el equipo administrativo.
+Cualquier persona, con o sin cuenta, puede reportar un problema de la plataforma desde el formulario "Reportar un problema" del pie del sitio. Los reportes quedan guardados con estado `nuevo` para que los revise el equipo administrativo.
 
 ### POST `/reportes`
 

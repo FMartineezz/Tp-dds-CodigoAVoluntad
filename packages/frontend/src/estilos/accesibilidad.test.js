@@ -16,7 +16,7 @@ import {
   obtenerPreferenciasAccesibilidad,
 } from '../api/preferencias.js';
 
-// El menú «Mi cuenta» necesita una sesión: simulamos una cuenta de colectivo
+// El menú "Mi cuenta" necesita una sesión: simulamos una cuenta de colectivo
 vi.mock('../contexto', async (original) => ({
   ...(await original()),
   useAuth: () => ({ rol: 'org', salir: () => {} }),
@@ -84,7 +84,7 @@ describe('toggle de accesibilidad', () => {
     expect(cssAccesibilidad).not.toMatch(/data-accesibilidad~='texto|--escala-texto/);
   });
 
-  test('«Reducir animaciones» también frena los movimientos hechos con JS', () => {
+  test('"Reducir animaciones" también frena los movimientos hechos con JS', () => {
     renderConToggleYPantalla();
     expect(sinAnimaciones()).toBe(false);
 
@@ -121,12 +121,12 @@ describe('toggle de accesibilidad', () => {
     expect(mejorasEnHtml()).toBe('');
   });
 
-  test('«Seleccionar todas» activa y desactiva todo solo al marcarla explícitamente, y refleja cambios individuales', () => {
+  test('"Seleccionar todas" activa y desactiva todo solo al marcarla explícitamente, y refleja cambios individuales', () => {
     renderConToggleYPantalla();
     fireEvent.click(boton());
     const lista = within(menu());
 
-    // Al marcar «Seleccionar todas» se activan todas las mejoras
+    // Al marcar "Seleccionar todas" se activan todas las mejoras
     fireEvent.click(lista.getByRole('checkbox', { name: /^seleccionar todas/i }));
     expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
     expect(boton()).toHaveAccessibleName(/activadas/i);
@@ -134,21 +134,21 @@ describe('toggle de accesibilidad', () => {
     expect(deseleccionar).toBeChecked();
     expect(deseleccionar.indeterminate).toBe(false);
 
-    // Al apagar una individual, «Seleccionar todas» queda a medias y la mejora sale de <html>
+    // Al apagar una individual, "Seleccionar todas" queda a medias y la mejora sale de <html>
     fireEvent.click(lista.getByRole('checkbox', { name: /errores y estados con íconos/i }));
     expect(mejorasEnHtml()).toBe(ordenadas('graficos bordes animaciones'));
     const aMedias = lista.getByRole('checkbox', { name: /^seleccionar todas/i });
     expect(aMedias).not.toBeChecked();
     expect(aMedias.indeterminate).toBe(true);
 
-    // Al volver a marcar la opción individual faltante, «Seleccionar todas» pasa a marcada
+    // Al volver a marcar la opción individual faltante, "Seleccionar todas" pasa a marcada
     fireEvent.click(lista.getByRole('checkbox', { name: /errores y estados con íconos/i }));
     expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
     const todasOtraVez = lista.getByRole('checkbox', { name: /deseleccionar todas/i });
     expect(todasOtraVez).toBeChecked();
     expect(todasOtraVez.indeterminate).toBe(false);
 
-    // «Deseleccionar todas» apaga todo
+    // "Deseleccionar todas" apaga todo
     fireEvent.click(todasOtraVez);
     expect(mejorasEnHtml()).toBe('');
     expect(boton()).toHaveAccessibleName('Accesibilidad');
@@ -157,7 +157,7 @@ describe('toggle de accesibilidad', () => {
     expect(todasApagadas.indeterminate).toBe(false);
   });
 
-  test('muestra solo las cuatro mejoras sin descripciones y sin «Texto más grande»', () => {
+  test('muestra solo las cuatro mejoras sin descripciones y sin "Texto más grande"', () => {
     renderConToggleYPantalla();
     fireEvent.click(boton());
     const lista = within(menu());
@@ -213,7 +213,7 @@ describe('toggle de accesibilidad', () => {
     expect(mejorasEnHtml()).toBe('');
   });
 
-  test('«Mi cuenta» es un menú de enlaces: lleva a la pantalla de accesibilidad, sin casillas', () => {
+  test('"Mi cuenta" es un menú de enlaces: lleva a la pantalla de accesibilidad, sin casillas', () => {
     render(<MemoryRouter><MenuUsuario /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /mi cuenta/i }));
     expect(screen.getByRole('link', { name: 'Opciones de accesibilidad' })).toHaveAttribute('href', '/accesibilidad');
@@ -285,7 +285,7 @@ describe('pantalla /accesibilidad con sesión', () => {
     );
   const guardarBoton = () => screen.getByRole('button', { name: 'Guardar preferencias' });
 
-  test('arranca con todo apagado, sin el párrafo del toggle ni «Volver al inicio»', () => {
+  test('arranca con todo apagado, sin el párrafo del toggle ni "Volver al inicio"', () => {
     renderPantalla();
     expect(screen.getAllByRole('checkbox').every((casilla) => !casilla.checked)).toBe(true);
     expect(screen.queryByText(/Además, estas opciones/)).toBeNull();
@@ -293,7 +293,7 @@ describe('pantalla /accesibilidad con sesión', () => {
     expect(guardarBoton()).toHaveAttribute('aria-disabled', 'true'); // nada que guardar todavía
   });
 
-  test('las casillas no cambian nada hasta «Guardar preferencias», que las guarda en la cuenta', async () => {
+  test('las casillas no cambian nada hasta "Guardar preferencias", que las guarda en la cuenta', async () => {
     renderPantalla();
     fireEvent.click(screen.getByRole('checkbox', { name: /bordes distintivos/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: /reducir animaciones/i }));

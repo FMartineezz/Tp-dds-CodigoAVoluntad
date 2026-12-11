@@ -7,13 +7,13 @@
  *   GET /colaboradoras/:id/contactos (el backend responde 403 si no colabora conmigo) y mis
  *   proyectos (GET /colectivos/:id/proyectos) para elegir desde cuál escribirle
  *   (ver api/organizacion.js).
- *   PENDIENTE (backend): no hay «logros» de la persona ni el nombre del colectivo que
+ *   PENDIENTE (backend): no hay "logros" de la persona ni el nombre del colectivo que
  *   escribió cada valoración.
  *
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: la persona, sus valoraciones, sus contactos y mis proyectos (del backend) y el
  *      proyecto elegido para escribirle.
- *      ESPERA Y ERRORES: cargando, «no existe» (404) o aviso de error.
+ *      ESPERA Y ERRORES: cargando, "no existe" (404) o aviso de error.
  *   2. CÁLCULOS: los proyectos abiertos (para el desplegable).
  *   3. ACCIONES: no hay (el botón es un enlace a Mensajes).
  *   4. LO QUE SE DIBUJA: migas, credencial (con cómo escribirle), contactos y valoraciones.
@@ -28,7 +28,7 @@ import { mensajeDeError } from '../../api/errores.js';
 import {
   obtenerColaboradora,
   obtenerContactosDeColaboradora,
-  obtenerProyectosDelColectivo,
+  obtenerTodosLosProyectosDelColectivo,
   obtenerValoracionesDeColaboradora,
 } from '../../api/organizacion.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
@@ -42,8 +42,8 @@ async function cargarPerfil(personaId, colectivoId) {
   const [colaboradora, valoraciones, contactos, proyectos] = await Promise.all([
     obtenerColaboradora(personaId),
     obtenerValoracionesDeColaboradora(personaId),
-    obtenerContactosDeColaboradora(personaId, colectivoId),
-    obtenerProyectosDelColectivo(colectivoId),
+    obtenerContactosDeColaboradora(personaId),
+    obtenerTodosLosProyectosDelColectivo(colectivoId),
   ]);
   return { colaboradora, valoraciones, contactos, proyectos };
 }
@@ -52,7 +52,6 @@ export default function PerfilColaboradora() {
   // ───── 1. DATOS Y ESTADO ─────
 
   // Lee la parte variable de la dirección: /org/colaboradoras/a000… → id = 'a000…'
-  // (ver packages/frontend/docs/GLOSARIO.md → useParams)
   const { id } = useParams();
   const { id: idColectivo } = useAuth();
 
@@ -100,7 +99,7 @@ export default function PerfilColaboradora() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
 
-  // BLOQUE «Mensajes»: tres casos posibles.
+  // BLOQUE "Mensajes": tres casos posibles.
   let contenidoDeMensajes;
   if (!colaboradora.mensajes) {
     // Caso 1: la persona desactivó los mensajes de organizaciones.

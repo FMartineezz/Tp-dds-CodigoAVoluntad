@@ -72,7 +72,7 @@ export function LayoutPrincipal() {
         logo={<Logo as={Link} to="/" />}
         actions={
           <>
-            {/* Con sesión, las opciones de accesibilidad están en «Mi cuenta» */}
+            {/* Con sesión, las opciones de accesibilidad están en "Mi cuenta" */}
             {!rol && <ToggleAccesibilidad />}
             {rol ? (
               <>

@@ -128,7 +128,7 @@ Todo corre en un único servidor con `docker compose` (`docker-compose.yml`):
 | `certbot` | Renueva el certificado de Let's Encrypt. |
 | `backend` | La API (Express), en la red interna. |
 | `mongodb` | La base, con un usuario propio para la app (`deploy/mongo-init`). |
-| `keycloak` + `keycloak-db` | Login (todavía no integrado con el front). |
+| `keycloak` + `keycloak-db` | Login. El front lo usa con `keycloak-js` y nginx lo expone en `/auth/`. |
 
 Primer despliegue en el servidor:
 

@@ -1,5 +1,7 @@
 # paginas/ · Páginas
 
-Las 34 pantallas. Cada archivo empieza con un comentario: ruta, quién la ve, qué muestra y cómo modificarla.
+Una pantalla por archivo, agrupadas por área: `publico`, `acceso`, `sistema`, `compartidas` (Mensajes), `colaboradora`, `organizacion` y `admin` (rol `adm`). `auxiliares.js` guarda lo que comparten varias pantallas de una carpeta.
 
-Carpetas: `publico`, `acceso`, `sistema`, `compartidas` (Mensajes), `colaboradora`, `organizacion`, `admin` (equipo administrativo, rol `adm`: se entra con admin@demo.org). `auxiliares.js` guarda lo que comparten varias pantallas de una carpeta.
+Cada archivo empieza con un comentario que indica la ruta, quién la ve, qué muestra y de dónde salen los datos. Las rutas se declaran en `App.js`.
+
+Detalle de cada pantalla en `docs/PANTALLAS.md`.

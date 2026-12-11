@@ -17,7 +17,7 @@
  *   2. CÁLCULOS        → se eligen los 3 primeros proyectos abiertos para mostrar como
  *                        tarjetas y se recortan los datos de los gráficos.
  *   4. LO QUE SE DIBUJA → seis bloques apilados: hero, cinta de habilidades, cifras,
- *                         proyectos abiertos, gráficos y «Cómo funciona».
+ *                         proyectos abiertos, gráficos y "Cómo funciona".
  *   (No hay sección 3 · ACCIONES: esta pantalla no tiene botones que cambien datos;
  *   los botones y enlaces solo llevan a otras rutas.)
  */
@@ -25,12 +25,12 @@ import { Link } from "react-router-dom";
 import {
   Button,
   Eyebrow,
+  Grid,
   Heading,
   Highlight,
   Icon,
   Overprint,
   Stamp,
-  Stat,
   StatusBadge,
   Tag,
   Text,
@@ -40,8 +40,8 @@ import {
   Barras,
   BarrasApiladas,
   CardsSkeleton,
-  Grid,
   Marquee,
+  Stat,
   Ticket,
   TicketRow,
 } from "../../moleculas";
@@ -53,7 +53,7 @@ import { obtenerHabilidades } from "../../api/habilidades.js";
 import { mensajeDeError } from "../../api/errores.js";
 import s from "./Inicio.module.css";
 
-// Los tres pasos de «Cómo funciona». Son texto fijo: nunca cambian mientras se usa la página.
+// Los tres pasos de "Cómo funciona". Son texto fijo: nunca cambian mientras se usa la página.
 // Cada paso es un objeto con su número, su ícono (ver atomos/Icon), su título y su explicación.
 const PASOS = [
   {
@@ -79,14 +79,14 @@ const PASOS = [
 export default function Inicio() {
   // ───── 1. DATOS Y ESTADO ─────
   // Tres pedidos independientes: si uno falla, los otros bloques se ven igual.
-  // El `[]` del final significa «pedilo una sola vez, al entrar».
-  // `datos: estadisticas` = «lo que viene en `datos` guardalo con el nombre `estadisticas`».
+  // El `[]` del final significa "pedilo una sola vez, al entrar".
+  // `datos: estadisticas` = "lo que viene en `datos` guardalo con el nombre `estadisticas`".
   const {
     cargando: cargandoCifras,
     datos: estadisticas,
     error: errorCifras,
   } = usePedido(() => obtenerEstadisticas(), []);
-  // Proyectos para «Proyectos abiertos»: la primera página (los 20 más nuevos).
+  // Proyectos para "Proyectos abiertos": la primera página (los 20 más nuevos).
   const {
     cargando: cargandoProyectos,
     datos: paginaDeProyectos,
@@ -96,15 +96,15 @@ export default function Inicio() {
   const { datos: habilidades } = usePedido(() => obtenerHabilidades(), []);
 
   // ───── 2. CÁLCULOS ─────
-  // Los proyectos que se muestran en «Proyectos abiertos»: de los 20 más nuevos, los de
-  // estado «abierto» y, de esos, únicamente los 3 primeros (.filter se queda con los que
-  // cumplen, .slice(0, 3) corta la lista; ver packages/frontend/docs/GLOSARIO.md → Métodos de arrays).
-  // Es una selección de «destacados», no un filtro del listado: por eso alcanza con mirar
+  // Los proyectos que se muestran en "Proyectos abiertos": de los 20 más nuevos, los de
+  // estado "abierto" y, de esos, únicamente los 3 primeros (.filter se queda con los que
+  // cumplen, .slice(0, 3) corta la lista).
+  // Es una selección de "destacados", no un filtro del listado: por eso alcanza con mirar
   // la primera página. PENDIENTE (backend): GET /proyectos?estado=abierto lo haría exacto.
   const proyectosAbiertos = (paginaDeProyectos?.resultados ?? [])
     .filter((proyecto) => proyecto.estado === "abierto")
     .slice(0, 3);
-  // El primero de esos va en el «ticket» grande del hero (undefined si no hay ninguno).
+  // El primero de esos va en el "ticket" grande del hero (undefined si no hay ninguno).
   const proyectoDelHero = proyectosAbiertos[0];
   // Solo los títulos de las habilidades, para la cinta.
   const titulosDeHabilidades = (habilidades ?? []).map((habilidad) => habilidad.titulo);
@@ -143,7 +143,7 @@ export default function Inicio() {
             </div>
           </div>
 
-          {/* Columna derecha: decoración + un «ticket» de ejemplo de proyecto (texto fijo) */}
+          {/* Columna derecha: decoración + un "ticket" de ejemplo de proyecto (texto fijo) */}
           <div className={s.stage}>
             <div className={s.sun} aria-hidden="true" />
             <div className={s.dot} aria-hidden="true" />
@@ -198,7 +198,7 @@ export default function Inicio() {
       {titulosDeHabilidades.length > 0 && <Marquee items={titulosDeHabilidades} />}
 
       {/* BLOQUE: Cifras — tres números globales de la plataforma (GET /estadisticas).
-          Mientras cargan se ve «…»; si fallaron (por ejemplo, el límite de pedidos), un aviso. */}
+          Mientras cargan se ve "…"; si fallaron (por ejemplo, el límite de pedidos), un aviso. */}
       <section className={`container ${s.stats}`} aria-label="Cifras de la plataforma">
         {errorCifras ? (
           <Alert kind="info" title="Las cifras no están disponibles ahora">
@@ -255,8 +255,8 @@ export default function Inicio() {
 
       {/* BLOQUE: La plataforma en números — dos gráficos de barras con datos de
           GET /estadisticas. Se ve solo si llegaron las estadísticas.
-          PENDIENTE (backend): los gráficos de la maqueta («Proyectos publicados por mes» y
-          «Colaboraciones por perfil») no tienen datos en /estadisticas; se reemplazaron por
+          PENDIENTE (backend): los gráficos de la maqueta ("Proyectos publicados por mes" y
+          "Colaboraciones por perfil") no tienen datos en /estadisticas; se reemplazaron por
           los que sí hay: colectivos por ubicación y postulaciones por proyecto. */}
       {estadisticas && (
         <section className={`container ${s.seccion}`} aria-labelledby="h-num">
@@ -288,8 +288,7 @@ export default function Inicio() {
           Cómo funciona
         </Heading>
         <ol className={s.pasos}>
-          {/* .map dibuja un <li> por cada paso; `key` ayuda a React a distinguirlos
-              (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key) */}
+          {/* .map dibuja un <li> por cada paso; `key` ayuda a React a distinguirlos */}
           {PASOS.map((paso) => (
             <li key={paso.numero} className={s.paso}>
               <span className={s.pasoIcono}>

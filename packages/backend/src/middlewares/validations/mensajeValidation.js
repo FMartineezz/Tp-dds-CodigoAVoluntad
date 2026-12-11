@@ -3,7 +3,7 @@ import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
 
 const mensajeSchema = zod.object({
-  // zod.any().refine(...) -> "requerido" va adentro del refine porque zod.any() acepta undefined
+  // zod.any().refine(...) → "requerido" va adentro del refine porque zod.any() acepta undefined
   colectivoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
     message: "MENSAJE_COLECTIVO_REQUERIDO",
   }),

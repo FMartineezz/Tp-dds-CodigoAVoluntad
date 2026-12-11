@@ -5,11 +5,11 @@
 .lista li { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); background: var(--color-surface); border: var(--border-thin); border-radius: var(--radius); }
 .lista a { font-weight: 600; }
 
-/* texto largo cortado en una línea con «…» */
+/* texto largo cortado en una línea con "…" */
 .resumen { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .celdaTexto { min-width: 14rem; max-width: 28rem; }
 
-/* detalle de una denuncia: pares «Dato: valor» */
+/* detalle de una denuncia: pares "Dato: valor" */
 .datos { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
 .datos dt { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
 .datos dd { margin: 0; }

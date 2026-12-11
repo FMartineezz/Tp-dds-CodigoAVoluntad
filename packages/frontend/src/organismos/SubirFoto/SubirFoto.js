@@ -1,6 +1,6 @@
 /**
  * Foto de perfil con los botones para subirla, cambiarla o quitarla. La sube apenas se
- * elige el archivo (no espera al «Guardar» del formulario).
+ * elige el archivo (no espera al "Guardar" del formulario).
  *
  * USO: <SubirFoto recurso="colectivos" id={id} nombre={datos.nombre} square
  *        foto={fotoSubida} fotoDeRespaldo={enlace} alCambiar={setFotoSubida} />

@@ -22,7 +22,7 @@ export const MODALIDADES = {
   contratacion_eventual: 'Posible contratación',
 };
 
-// «3 h por semana» a partir de un perfil del backend.
+// "3 h por semana" a partir de un perfil del backend.
 export function textoDeTiempo(perfil) {
   if (!perfil?.horas) return 'A convenir';
   return `${perfil.horas} h ${COMPROMISOS[perfil.tipoDeCompromiso] ?? ''}`.trim();
@@ -116,7 +116,7 @@ export async function obtenerProyectosDeColectivo(colectivoId, { pagina = 1, lim
 }
 
 // POST /proyectos/:proyectoId/perfiles/:perfilId/postulaciones → la colaboradora se postula a
-// un perfil. Nace «pendiente» hasta que el colectivo la acepte o rechace.
+// un perfil. Nace "pendiente" hasta que el colectivo la acepte o rechace.
 // `anonima: true` = si la aceptan, la colaboración figura sin su nombre.
 // Quién se postula lo sabe el backend por la cuenta logueada.
 // Si el backend la rechaza (no tiene las habilidades, búsqueda cerrada, ya se postuló…),

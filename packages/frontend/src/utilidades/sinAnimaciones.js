@@ -1,6 +1,6 @@
 /**
  * Dice si hay que evitar animaciones: por la preferencia del sistema
- * o porque la persona prendió «Reducir animaciones» en el toggle.
+ * o porque la persona prendió "Reducir animaciones" en el toggle.
  *
  * USO: el.scrollIntoView({ behavior: sinAnimaciones() ? 'auto' : 'smooth' });
  */

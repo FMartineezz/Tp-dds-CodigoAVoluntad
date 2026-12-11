@@ -1,5 +1,5 @@
 # datos/ · Datos
 
-Textos fijos de la interfaz (FAQ, motivos de denuncia) y datos de prueba que quedaron del prototipo. Las pantallas piden los datos reales al backend (`src/api/`). Cada `export` es una lista u objeto.
+Textos fijos de la interfaz que no vienen del backend: `FAQ` (preguntas frecuentes) y `MOTIVOS_DENUNCIA`.
 
-Reemplazar por llamadas a la API.
+Los datos reales se piden al backend desde `src/api/`.

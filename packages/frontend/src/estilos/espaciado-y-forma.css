@@ -5,7 +5,7 @@
    --radius*     redondeo de esquinas: --radius (tarjetas, botones), --radius-sm (etiquetas).
                  Poné 0 para volver a esquinas rectas.
    --border      borde fuerte (2px) · --border-thin borde fino (1px, para tablas y paneles).
-   --shadow-print sombra dura "de impresión". Se calcula desde la tinta: cambia con --ink-900.
+   --shadow-print sombra dura "de impresión". Su color es --color-shadow (tinta al 14%).
    --tap-target  alto mínimo de botones y campos (≥ 44px por accesibilidad).
    --container   ancho máximo del contenido · --gutter margen lateral. */
 
@@ -25,7 +25,7 @@
   --border-w: 2px;
   --border: var(--border-w) solid var(--color-border);
   --border-thin: 1px solid var(--color-border);
-  --shadow-print: 4px 5px 0 color-mix(in srgb, var(--ink-900) 14%, transparent);
+  --shadow-print: 4px 5px 0 var(--color-shadow);
   --tap-target: 3rem;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -2,8 +2,10 @@
 .desplegable { position: relative; display: inline-flex; }
 
 .boton { width: var(--tap-target); height: var(--tap-target); display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
-.boton img { display: block; transition: transform var(--dur-fast) var(--ease); }
-.boton:hover img { transform: scale(1.08); }
+.icono { display: block; transition: transform var(--dur-fast) var(--ease); }
+.boton:hover .icono { transform: scale(1.08); }
+.iconoFondo { fill: var(--color-inverse-bg); }
+.iconoFigura { fill: var(--color-inverse-text); }
 
 /* Activado: doble aro de tinta alrededor del ícono y una marca chiquita, no solo un color */
 .activo { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text); position: relative; }
@@ -28,7 +30,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boton img { transition: none; }
-  .boton:hover img { transform: none; }
+  .icono { transition: none; }
+  .boton:hover .icono { transform: none; }
 }
-:global(:root[data-accesibilidad~='animaciones']) .boton:hover img { transform: none; }
+:global(:root[data-accesibilidad~='animaciones']) .boton:hover .icono { transform: none; }

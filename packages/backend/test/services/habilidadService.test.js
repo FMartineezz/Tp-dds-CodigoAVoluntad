@@ -41,7 +41,7 @@ describe("HabilidadService", () => {
     });
 
     // BUG: crearHabilidad solo busca duplicados por título, pero el índice único es por código.
-    // Dos títulos distintos con el mismo código ("Node JS" y "node-js" -> "node_js") pasan el chequeo
+    // Dos títulos distintos con el mismo código ("Node JS" y "node-js" → "node_js") pasan el chequeo
     // y el save explota con un E11000 de Mongo (un error que no es AppError, termina en 500).
     test.failing(
       "rechaza con 409 una habilidad cuyo título genera un código ya existente",

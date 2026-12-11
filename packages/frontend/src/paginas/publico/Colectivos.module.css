@@ -8,7 +8,7 @@
 .grupo legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; font-size: var(--text-small); }
 .directorio { display: grid; gap: var(--space-5); }
 .count { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
-.letra { font: 900 3rem / 1 var(--font-display); font-stretch: 70%; color: var(--red-500); margin-bottom: var(--space-3); border-bottom: var(--border); padding-bottom: var(--space-2); }
+.letra { font: 900 3rem / 1 var(--font-display); font-stretch: 70%; color: var(--color-print); margin-bottom: var(--space-3); border-bottom: var(--border); padding-bottom: var(--space-2); }
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .row { display: grid; grid-template-columns: auto 1fr auto auto; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); background: var(--color-surface); border: var(--border-thin); border-radius: var(--radius); color: var(--color-text); text-decoration: none; transition: background-color var(--dur-fast); }
 .row:hover { background: var(--color-hover); }

@@ -49,7 +49,7 @@ import s from "./Mensajes.module.css";
 import sh from "../../plantillas/disposicion.module.css";
 
 // Pide las conversaciones. Si la org llegó con ?persona=&proyecto= y todavía no hay
-// conversación con esa persona en ese proyecto, arma un chat vacío («borrador»).
+// conversación con esa persona en ese proyecto, arma un chat vacío ("borrador").
 async function cargarMensajes(rol, idCuenta, personaId, proyectoId) {
   const chats = await obtenerConversaciones(rol, idCuenta);
   if (rol !== "org" || !personaId || !proyectoId) return chats;
@@ -87,7 +87,7 @@ export default function Mensajes({ rol }) {
   // Id de la cuenta con sesión (colectivo o colaboradora, según el rol).
   const { id } = useAuth();
 
-  // Parámetros de la dirección (lo que va después del «?»): ?persona=…&proyecto=…
+  // Parámetros de la dirección (lo que va después del "?"): ?persona=…&proyecto=…
   const [parametros] = useSearchParams();
   const personaPedida = parametros.get("persona");
   const proyectoPedido = parametros.get("proyecto");
@@ -147,20 +147,19 @@ export default function Mensajes({ rol }) {
 
   const relaciones = RELACIONES[rol];
 
-  // Nombres de proyecto sin repetir, para las opciones del selector «Proyecto».
+  // Nombres de proyecto sin repetir, para las opciones del selector "Proyecto".
   // `new Set(...)` descarta repetidos y `[...]` lo vuelve a convertir en array.
   const nombresDeProyectos = [...new Set(chats.map((chat) => chat.proyecto))];
 
-  // «Nuevos» de un chat: 0 si ya se marcó como leído en esta visita.
+  // "Nuevos" de un chat: 0 si ya se marcó como leído en esta visita.
   const nuevosDe = (chat) => (leidos.has(chat.id) ? 0 : chat.nuevos);
 
   // Chats que pasan los tres filtros a la vez (relación, proyecto y búsqueda por nombre).
-  // useMemo guarda el resultado y solo lo recalcula si cambia algo de la lista del final
-  // (ver packages/frontend/docs/GLOSARIO.md → useMemo).
+  // useMemo guarda el resultado y solo lo recalcula si cambia algo de la lista del final.
   const chatsVisibles = useMemo(() => {
     const textoBuscado = busqueda.trim().toLowerCase();
     return chats.filter((chat) => {
-      // 'Todos' en un filtro significa «no filtrar por esto»
+      // 'Todos' en un filtro significa "no filtrar por esto"
       const cumpleRelacion = relacionFiltrada === "Todos" || chat.rel === relacionFiltrada;
       const cumpleProyecto = proyectoFiltrado === "todos" || chat.proyecto === proyectoFiltrado;
       const cumpleBusqueda = !textoBuscado || chat.con.toLowerCase().includes(textoBuscado);
@@ -235,7 +234,7 @@ export default function Mensajes({ rol }) {
     setErrorMensaje("");
   }
 
-  // Se ejecuta al apretar «Enviar». Si el mensaje está vacío muestra un error y corta;
+  // Se ejecuta al apretar "Enviar". Si el mensaje está vacío muestra un error y corta;
   // si no, lo manda al backend y vuelve a pedir las conversaciones.
   async function alEnviarMensaje(evento) {
     evento.preventDefault();
@@ -307,7 +306,7 @@ export default function Mensajes({ rol }) {
             aria-label={`Ver la ficha de ${chatActual.con}`}
           >
             <Avatar nombre={chatActual.con} size={44} foto={chatActual.foto} />
-            {/* Como el «en línea» de WhatsApp: abajo del nombre, chiquito, la relación y el proyecto */}
+            {/* Como el "en línea" de WhatsApp: abajo del nombre, chiquito, la relación y el proyecto */}
             <span className={s.chatNombre}>
               <b>{chatActual.con}</b>
               <small className={s.chatDetalle}>

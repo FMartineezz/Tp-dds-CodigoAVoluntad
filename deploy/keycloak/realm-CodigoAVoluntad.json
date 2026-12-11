@@ -755,11 +755,13 @@
       "clientAuthenticatorType": "client-secret",
       "redirectUris": [
         "https://tpdds-codigoavoluntad.northcentralus.cloudapp.azure.com/*",
-        "http://localhost:5173/*"
+        "http://localhost:5173/*",
+        "http://localhost:8081/*"
       ],
       "webOrigins": [
         "https://tpdds-codigoavoluntad.northcentralus.cloudapp.azure.com",
-        "http://localhost:5173"
+        "http://localhost:5173",
+        "http://localhost:8081"
       ],
       "notBefore": 0,
       "bearerOnly": false,

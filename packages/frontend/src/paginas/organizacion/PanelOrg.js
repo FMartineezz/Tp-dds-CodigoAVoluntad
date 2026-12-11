@@ -10,14 +10,14 @@
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: se pide todo al backend con usePedido.
  *      ESPERA Y ERRORES: si falló el pedido, un aviso de error.
- *   2. CÁLCULOS: proyectos abiertos y a qué proyecto lleva «Revisar».
+ *   2. CÁLCULOS: proyectos abiertos y a qué proyecto lleva "Revisar".
  *   3. ACCIONES: no hay (los botones son enlaces a otras pantallas).
  *   4. LO QUE SE DIBUJA: título, cifras, aviso, última actividad, proyectos abiertos y
  *      botón de alta.
  */
 import { Link } from 'react-router-dom';
-import { Button, Heading, Icon } from '../../atomos';
-import { Alert, CardsSkeleton, Grid } from '../../moleculas';
+import { Button, Grid, Heading, Icon } from '../../atomos';
+import { Alert, CardsSkeleton } from '../../moleculas';
 import { ProyectoCard, UltimaActividad } from '../../organismos';
 import { useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
@@ -32,7 +32,7 @@ export default function PanelOrg() {
   const { id } = useAuth();
 
   // Pide todo lo del panel. Mientras espera, `cargando` es true y `panel` es null.
-  // `datos: panel` = «lo que viene en `datos` guardalo con el nombre `panel`».
+  // `datos: panel` = "lo que viene en `datos` guardalo con el nombre `panel`".
   const { cargando, datos: panel, error } = usePedido(() => cargarPanel(id), [id]);
 
   // ───── ESPERA Y ERRORES ─────
@@ -52,10 +52,9 @@ export default function PanelOrg() {
   const pendientes = panel?.pendientes ?? [];
 
   // Se queda solo con los proyectos cuyo estado es 'abierto'.
-  // (.filter → packages/frontend/docs/GLOSARIO.md → Métodos de arrays)
   const abiertos = proyectos.filter((proyecto) => proyecto.estado === 'abierto');
 
-  // «Revisar» lleva al primer proyecto que tenga postulaciones pendientes. Las postulaciones
+  // "Revisar" lleva al primer proyecto que tenga postulaciones pendientes. Las postulaciones
   // traen el TÍTULO del proyecto (no su id), y el título no se repite dentro del colectivo.
   const proyectoARevisar = proyectos.find((proyecto) =>
     pendientes.some((postulacion) => postulacion.proyecto === proyecto.titulo)
@@ -63,15 +62,14 @@ export default function PanelOrg() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
 
-  // Elige qué mostrar en «Mis proyectos». Hay tres casos posibles.
+  // Elige qué mostrar en "Mis proyectos". Hay tres casos posibles.
   let proyectosAbiertos;
   if (cargando) {
     // Caso 1: todavía está cargando, se muestran tarjetas grises de relleno.
     proyectosAbiertos = <CardsSkeleton n={2} />;
   } else if (abiertos.length > 0) {
     // Caso 2: hay proyectos abiertos, se dibuja una tarjeta por cada uno.
-    // `key` le permite a React distinguir cada tarjeta
-    // (ver packages/frontend/docs/GLOSARIO.md → Listas con map y key).
+    // `key` le permite a React distinguir cada tarjeta.
     proyectosAbiertos = (
       <Grid>
         {abiertos.map((proyecto) => (
@@ -102,7 +100,7 @@ export default function PanelOrg() {
       <Heading level={1}>{cargando ? 'Panel' : `Panel de ${panel.colectivo.nombre}`}</Heading>
 
       {/* BLOQUE: Cifras — proyectos, postulaciones pendientes y mensajes sin leer */}
-      {/* Mientras carga se ve «…» en lugar del número. */}
+      {/* Mientras carga se ve "…" en lugar del número. */}
       <div className={sh.stats}>
         <div className={sh.stat}><b>{cargando ? '…' : proyectos.length}</b><span>proyectos</span></div>
         <div className={sh.stat}><b>{cargando ? '…' : pendientes.length}</b><span>postulaciones pendientes</span></div>

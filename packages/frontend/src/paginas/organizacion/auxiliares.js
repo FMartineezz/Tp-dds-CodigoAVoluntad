@@ -6,13 +6,13 @@
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. PEDIDOS COMPUESTOS: `cargarPanel` (todo lo del panel) y `obtenerMiProyecto`
  *      (un proyecto, solo si es del colectivo con sesión).
- *   2. PANTALLA DE «NO EXISTE»: `esNoEncontrado`, para decidir cuándo mostrarla.
+ *   2. PANTALLA DE "NO EXISTE": `esNoEncontrado`, para decidir cuándo mostrarla.
  */
 import { obtenerProyecto } from '../../api/proyectos.js';
 import {
   obtenerMiColectivo,
   obtenerPostulacionesDelColectivo,
-  obtenerProyectosDelColectivo,
+  obtenerTodosLosProyectosDelColectivo,
 } from '../../api/organizacion.js';
 import { obtenerConversaciones } from '../../api/mensajes.js';
 import { esError } from '../../api/errores.js';
@@ -25,11 +25,11 @@ import { esError } from '../../api/errores.js';
 export async function cargarPanel(colectivoId) {
   const [colectivo, proyectos, pendientes, chats] = await Promise.all([
     obtenerMiColectivo(colectivoId),
-    obtenerProyectosDelColectivo(colectivoId),
+    obtenerTodosLosProyectosDelColectivo(colectivoId),
     obtenerPostulacionesDelColectivo(colectivoId, 'pendiente'),
     obtenerConversaciones('org', colectivoId),
   ]);
-  // Mensajes sin leer = suma de los «nuevos» de cada conversación (.reduce acumula).
+  // Mensajes sin leer = suma de los "nuevos" de cada conversación (.reduce acumula).
   const sinLeer = chats.reduce((total, chat) => total + chat.nuevos, 0);
   return { colectivo, proyectos, pendientes, sinLeer };
 }
@@ -50,7 +50,7 @@ export async function obtenerMiProyecto(proyectoId, colectivoId) {
   return proyecto;
 }
 
-// ───── 2. PANTALLA DE «NO EXISTE» ─────
+// ───── 2. PANTALLA DE "NO EXISTE" ─────
 
 // true si el backend respondió 404 (o el proyecto es de otra organización).
 export const esNoEncontrado = (error) => esError(error, 404);

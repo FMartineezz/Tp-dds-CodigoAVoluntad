@@ -9,7 +9,7 @@
  * Las mejoras elegidas se escriben en <html data-accesibilidad="graficos iconos …">
  * y el CSS (estilos/accesibilidad.css) cuelga de ahí con [data-accesibilidad~='graficos'].
  * Se guardan en localStorage para que sigan al recargar. Con sesión, además, en la cuenta
- * (pantalla /accesibilidad → «Guardar preferencias»), y se traen al entrar
+ * (pantalla /accesibilidad → "Guardar preferencias"), y se traen al entrar
  * (hooks/usePreferenciasDeLaCuenta.js).
  *
  * CÓMO AGREGAR UNA MEJORA:

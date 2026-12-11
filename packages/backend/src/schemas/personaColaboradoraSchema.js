@@ -3,7 +3,7 @@ import { PersonaColaboradora, TipoMedioDeContacto } from "../models/personaColab
 import { TipoRedSocial, esUrlValida } from "../models/redSocial.js";
 import { fotoSchema } from "./fotoSchema.js";
 
-// Mongoose corre el validador también con null, que acá significa «sin cargar»
+// Mongoose corre el validador también con null, que acá significa "sin cargar"
 const esUrlOVacio = (valor) => valor == null || esUrlValida(valor);
 
 export const personaColaboradoraSchema = new mongoose.Schema(

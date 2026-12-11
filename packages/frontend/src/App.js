@@ -10,6 +10,7 @@
 import { Route, Routes } from "react-router-dom";
 import { AccesibilidadProvider, AuthProvider, Privada } from "./contexto";
 import { LayoutPrincipal } from "./plantillas/LayoutPrincipal.js";
+import { EsqueletoDeLaApp } from "./plantillas/EsqueletoDeLaApp.js";
 
 // Públicas
 import Inicio from "./paginas/publico/Inicio.js";
@@ -27,7 +28,6 @@ import RegistroColaboradora from "./paginas/acceso/RegistroColaboradora.js";
 import RegistroOrganizacion from "./paginas/acceso/RegistroOrganizacion.js";
 // Sistema (errores)
 import { NoEncontrado, SinPermiso } from "./paginas/sistema/Errores.js";
-import Pronto from "./paginas/sistema/Pronto.js";
 // Compartida entre roles
 import Mensajes from "./paginas/compartidas/Mensajes.js";
 // Colaboradora
@@ -58,7 +58,7 @@ import PerfilColaboradoraAdm from "./paginas/admin/PerfilColaboradoraAdm.js";
 export default function App() {
   return (
     <AccesibilidadProvider>
-      <AuthProvider>
+      <AuthProvider cargando={<EsqueletoDeLaApp />}>
       <Routes>
         <Route element={<LayoutPrincipal />}>
           {/* Públicas */}
@@ -83,7 +83,6 @@ export default function App() {
 
           {/* Sistema */}
           <Route path="sin-permiso" element={<SinPermiso />} />
-          <Route path="pronto" element={<Pronto />} />
 
           {/* Administración (privadas). Van bajo /admin/ para no pisar /proyectos y /colectivos
               (públicas) ni /panel (colaboradora). */}

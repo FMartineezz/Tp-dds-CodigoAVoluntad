@@ -1,11 +1,11 @@
 /* Casillas de las mejoras de accesibilidad. */
 .lista { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); min-width: 0; }
 .titulo { padding: 0; margin-bottom: var(--space-2); font: 600 var(--text-label) / 1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
-/* Las opciones van debajo de «Todas», con una sangría que muestra que dependen de ella */
+/* Las opciones van debajo de "Todas", con una sangría que muestra que dependen de ella */
 .opciones { display: grid; gap: var(--space-2); padding-left: var(--space-5); border-left: 1px dashed currentColor; margin-left: 0.7rem; }
 .nombre { display: block; font-weight: 600; }
 
-/* Estado indeterminado de «Seleccionar todas» cuando hay algunas mejoras activas */
+/* Estado indeterminado de "Seleccionar todas" cuando hay algunas mejoras activas */
 .lista input[type='checkbox']:indeterminate {
   background: var(--color-inverse-bg);
   color: var(--color-inverse-text);

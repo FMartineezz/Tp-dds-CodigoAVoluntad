@@ -3,12 +3,12 @@
  * Ruta: /reportar   ·   Quién la ve: Todas (no hace falta cuenta)
  * Qué muestra: Un formulario para avisar de un error, una sugerencia u otra cosa.
  * De dónde salen los datos: POST /reportes (ver api/reportes.js). Se llega desde el pie de
- *   página, que agrega ?desde=/la/pantalla/donde/estaba para completar «¿Dónde pasó?».
+ *   página, que agrega ?desde=/la/pantalla/donde/estaba para completar "¿Dónde pasó?".
  *
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: lo que se escribe, los errores, si se está enviando y si ya se mandó.
  *   3. ACCIONES: validar y enviar.
- *   4. LO QUE SE DIBUJA: el formulario o, después de enviar, el «¡Gracias!».
+ *   4. LO QUE SE DIBUJA: el formulario o, después de enviar, el "¡Gracias!".
  */
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -19,7 +19,7 @@ import { mensajeDeError } from '../../api/errores.js';
 import { llevarAlPrimerError } from '../../utilidades/llevarAlPrimerError.js';
 import sh from '../../plantillas/disposicion.module.css';
 
-// Mismo formato de correo que piden los registros: «algo@algo.algo».
+// Mismo formato de correo que piden los registros: "algo@algo.algo".
 const CORREO = /^\S+@\S+\.\S+$/;
 
 export default function ReportarProblema() {
@@ -28,7 +28,7 @@ export default function ReportarProblema() {
   const [datos, setDatos] = useState({
     tipo: 'error',
     descripcion: '',
-    // La pantalla donde estaba cuando tocó «Reportar un problema» (la puede cambiar).
+    // La pantalla donde estaba cuando tocó "Reportar un problema" (la puede cambiar).
     pantalla: parametros.get('desde') ?? '',
     correo: '',
   });
@@ -104,11 +104,11 @@ export default function ReportarProblema() {
       )}
 
       <div className={sh.form}>
-        {/* La ayuda tiene más o menos el largo de la de «¿Dónde pasó?»: así las dos cajas quedan a la misma altura */}
+        {/* La ayuda tiene más o menos el largo de la de "¿Dónde pasó?": así las dos cajas quedan a la misma altura */}
         <Field
           as="select"
           label="¿Qué querés contarnos?"
-          hint="Elegí lo que más se parezca. Si no encaja en ninguna, marcá «Otra cosa»."
+          hint={'Elegí lo que más se parezca. Si no encaja en ninguna, marcá "Otra cosa".'}
           value={datos.tipo}
           onChange={alCambiarCampo('tipo')}
         >
@@ -119,7 +119,7 @@ export default function ReportarProblema() {
         <Field
           label="¿Dónde pasó?"
           optional
-          placeholder="Ej: /proyectos o «al guardar mi perfil»"
+          placeholder={'Ej: /proyectos o "al guardar mi perfil"'}
           hint="Si llegaste desde el pie de página, ya está completo con la pantalla donde estabas."
           value={datos.pantalla}
           onChange={alCambiarCampo('pantalla')}
@@ -128,7 +128,7 @@ export default function ReportarProblema() {
           as="textarea"
           className={sh.fullWidth}
           label="¿Qué pasó?"
-          placeholder="Ej: Toqué «Guardar» en un proyecto nuevo y no pasó nada. Estaba en el celular."
+          placeholder={'Ej: Toqué "Guardar" en un proyecto nuevo y no pasó nada. Estaba en el celular.'}
           maxLength={2000}
           value={datos.descripcion}
           onChange={alCambiarCampo('descripcion')}

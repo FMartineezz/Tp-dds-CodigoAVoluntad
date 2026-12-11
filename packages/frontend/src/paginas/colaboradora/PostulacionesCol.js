@@ -15,11 +15,11 @@
  * Cómo se decide qué se ve dentro de las pestañas (en este orden):
  *   - mientras `cargando` es true: filas grises de relleno;
  *   - si el pedido falló: aviso de error;
- *   - si ya cargó pero la lista filtrada está vacía: mensaje «No hay postulaciones acá»;
- *   - si no: la tabla. Las aceptadas llevan a «Mis proyectos».
+ *   - si ya cargó pero la lista filtrada está vacía: mensaje "No hay postulaciones acá";
+ *   - si no: la tabla. Las aceptadas llevan a "Mis proyectos".
  *
  * PENDIENTE (backend): no existe DELETE /postulaciones/:id, así que la colaboradora todavía
- *   no puede retirar una postulación pendiente (antes había un botón «Retirar» simulado).
+ *   no puede retirar una postulación pendiente (antes había un botón "Retirar" simulado).
  * PENDIENTE (front): el backend ya manda `proyectoId` (y el adaptador lo expone), así que el
  *   título del proyecto se podría enlazar a /proyectos/:id; hoy se muestra como texto.
  */
@@ -45,7 +45,7 @@ const PESTANAS = [
   { id: 'rechazadas', label: 'Rechazadas' },
 ];
 
-// Qué estado de postulación corresponde a cada pestaña. null en «todas» = sin filtro.
+// Qué estado de postulación corresponde a cada pestaña. null en "todas" = sin filtro.
 const ESTADO_DE_CADA_PESTANA = {
   todas: null,
   pendientes: 'pendiente',
@@ -60,18 +60,16 @@ export default function PostulacionesCol() {
   const { id } = useAuth();
 
   // Pide las postulaciones al backend. Se vuelve a pedir si cambia la sesión (por eso [id]).
-  // `datos: postulaciones` = «lo que viene en `datos` guardalo con el nombre `postulaciones`».
+  // `datos: postulaciones` = "lo que viene en `datos` guardalo con el nombre `postulaciones`".
   const { cargando, datos: postulaciones, error } = usePedido(() => obtenerPostulaciones(id), [id]);
 
   // Pestaña activa: 'todas', 'pendientes', 'aceptadas' o 'rechazadas'.
   // Empieza en 'todas'; la cambia el componente Tabs al tocar una pestaña.
-  // (ver packages/frontend/docs/GLOSARIO.md → useState)
   const [pestanaActiva, setPestanaActiva] = useState('todas');
 
   // ───── 2. CÁLCULOS ─────
 
-  // Postulaciones de la pestaña activa. .filter se queda con las que cumplen la condición
-  // (ver packages/frontend/docs/GLOSARIO.md → Métodos de arrays). Si la pestaña no tiene estado (null)
+  // Postulaciones de la pestaña activa. .filter se queda con las que cumplen la condición. Si la pestaña no tiene estado (null)
   // pasan todas; si no, solo las que tienen ese estado. Mientras carga, `postulaciones` es
   // null: `?? []` usa una lista vacía para no romper.
   const estadoBuscado = ESTADO_DE_CADA_PESTANA[pestanaActiva];

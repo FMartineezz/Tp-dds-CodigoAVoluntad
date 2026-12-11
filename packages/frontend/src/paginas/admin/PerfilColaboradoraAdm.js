@@ -2,7 +2,7 @@
  * PANTALLA PerfilColaboradoraAdm
  * Ruta: /admin/colaboradoras/:id   ·   Quién la ve: Equipo administrativo
  * Qué muestra: El perfil público de una persona colaboradora (foto, nombre, bio, habilidades
- *   y enlaces) y las valoraciones que recibió. Se llega desde «Personas».
+ *   y enlaces) y las valoraciones que recibió. Se llega desde "Personas".
  * De dónde salen los datos: GET /colaboradoras/:id y GET /personaColaboradora/:id/valoraciones
  *   (api/organizacion.js). Usa los estilos de la credencial de PerfilColaboradora (organización).
  * PENDIENTE (backend): sus contactos privados no se muestran: GET /colaboradoras/:id/contactos
@@ -10,7 +10,7 @@
  *
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: la persona y sus valoraciones (del backend).
- *      ESPERA Y ERRORES: cargando, «no existe» (404) o aviso de error.
+ *      ESPERA Y ERRORES: cargando, "no existe" (404) o aviso de error.
  *   2. CÁLCULOS: el promedio de estrellas.
  *   3. ACCIONES: no hay.
  *   4. LO QUE SE DIBUJA: migas, credencial y valoraciones.

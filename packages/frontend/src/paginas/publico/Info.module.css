@@ -22,7 +22,7 @@
 .usos li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; padding: var(--space-4); background: var(--color-surface); border: var(--border); border-radius: var(--radius); }
 .usoIcono { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: var(--border); border-radius: 50%; background: var(--color-fill); }
 .endpoint { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; font-weight: 600; font-size: 1.125rem; }
-.metodo { padding: var(--space-1) var(--space-3); background: var(--color-success); color: var(--paper-100); border-radius: var(--radius-sm); font-size: var(--text-label); }
+.metodo { padding: var(--space-1) var(--space-3); background: var(--color-success); color: var(--color-on-strong); border-radius: var(--radius-sm); font-size: var(--text-label); }
 .limite { padding: var(--space-1) var(--space-2); background: var(--color-warning); border: var(--border); border-radius: var(--radius-sm); font-size: var(--text-label); }
 .tablaConScroll { overflow-x: auto; }
 .campo { font-weight: 600; overflow-wrap: anywhere; }

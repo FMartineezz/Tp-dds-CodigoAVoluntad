@@ -5,7 +5,7 @@
  *
  * USO (siempre con el id del colectivo que tiene la sesión, el `id` de useAuth()):
  *   const colectivo = await obtenerMiColectivo(id);
- *   const proyectos = await obtenerProyectosDelColectivo(id);       → [proyecto…]
+ *   const proyectos = await obtenerTodosLosProyectosDelColectivo(id); → [proyecto…]
  *   const postulaciones = await obtenerPostulacionesDelColectivo(id); → [postulación…]
  *   await resolverPostulacion(idPostulacion, 'aceptada');
  * Las funciones que MODIFICAN algo (crear, actualizar, borrar) devuelven la respuesta del
@@ -14,50 +14,14 @@
  */
 import { api, sinVacios } from "./cliente.js";
 import { urlDeFotoSubida } from "./fotos.js";
-import { aProyectoDeLaVista } from "./proyectos.js";
+import { obtenerProyectosDeColectivo } from "./proyectos.js";
 import { nombresDeHabilidades, obtenerHabilidades, titulos } from "./habilidades.js";
 import { textoDeCuando } from "./mensajes.js";
 import { NOMBRES_DE_CONTACTO } from "./colaboradora.js";
 import { esError } from "./errores.js";
 
 // ───── VALORES QUE ACEPTA EL BACKEND ─────
-// El backend guarda tipos y ubicaciones en minúsculas y sin tildes; la pantalla los muestra
-// lindos. Cada opción es { valor: lo que viaja al backend, texto: lo que se ve }.
-
-export const TIPOS_DE_COLECTIVO = [
-  { valor: "fundacion", texto: "Fundación" },
-  { valor: "ong", texto: "ONG" },
-  { valor: "asociacion barrial", texto: "Asociación barrial" },
-  { valor: "asamblea", texto: "Asamblea" },
-];
-
-export const UBICACIONES = [
-  ["argentina", "Argentina"],
-  ["caba", "CABA"],
-  ["buenos aires", "Buenos Aires"],
-  ["catamarca", "Catamarca"],
-  ["chaco", "Chaco"],
-  ["chubut", "Chubut"],
-  ["cordoba", "Córdoba"],
-  ["corrientes", "Corrientes"],
-  ["entre rios", "Entre Ríos"],
-  ["formosa", "Formosa"],
-  ["jujuy", "Jujuy"],
-  ["la pampa", "La Pampa"],
-  ["la rioja", "La Rioja"],
-  ["mendoza", "Mendoza"],
-  ["misiones", "Misiones"],
-  ["neuquen", "Neuquén"],
-  ["rio negro", "Río Negro"],
-  ["salta", "Salta"],
-  ["san juan", "San Juan"],
-  ["san luis", "San Luis"],
-  ["santa cruz", "Santa Cruz"],
-  ["santa fe", "Santa Fe"],
-  ["santiago del estero", "Santiago del Estero"],
-  ["tierra del fuego", "Tierra del Fuego"],
-  ["tucuman", "Tucumán"],
-].map(([valor, texto]) => ({ valor, texto }));
+// (Los tipos de colectivo y las ubicaciones están en api/colectivos.js: TIPOS y UBICACIONES.)
 
 // Redes sociales que acepta el backend (enum TipoRedSocial).
 export const REDES_SOCIALES = [
@@ -103,21 +67,17 @@ export async function actualizarColectivo(colectivoId, cambios) {
 
 // ───── PROYECTOS DEL COLECTIVO ─────
 
-// GET /colectivos/:colectivoId/proyectos → todos los proyectos del colectivo (cualquier
-// estado), con la forma de ProyectoCard. Se piden de a 100 (el máximo que acepta el backend)
-// y se siguen pidiendo páginas hasta tenerlos todos.
-// (Cuando src/api/proyectos.js exponga obtenerProyectosDeColectivo, se puede usar esa.)
-export async function obtenerProyectosDelColectivo(colectivoId) {
-  const nombres = await nombresDeHabilidades();
+// TODOS los proyectos del colectivo (cualquier estado), sin paginar: el panel los necesita
+// juntos para sus listas y filtros. Pide páginas de a 100 (el máximo que acepta el backend)
+// con obtenerProyectosDeColectivo hasta tenerlos todos.
+export async function obtenerTodosLosProyectosDelColectivo(colectivoId) {
   const proyectos = [];
   let pagina = 1;
   let totalPaginas = 1;
   do {
-    const { data } = await api.get(`/colectivos/${colectivoId}/proyectos`, {
-      params: { pagina, limite: 100 },
-    });
-    proyectos.push(...data.resultados.map((p) => aProyectoDeLaVista(p, nombres)));
-    totalPaginas = data.totalPaginas;
+    const respuesta = await obtenerProyectosDeColectivo(colectivoId, { pagina, limite: 100 });
+    proyectos.push(...respuesta.resultados);
+    totalPaginas = respuesta.totalPaginas;
     pagina += 1;
   } while (pagina <= totalPaginas);
   return proyectos;
@@ -234,7 +194,7 @@ export async function obtenerEquipoDelProyecto(proyectoId) {
 
 // DELETE /colaboraciones/:id → baja lógica (libera el cupo del perfil).
 export async function darDeBajaColaboracion(colaboracionId) {
-  // ?por=colectivo deja registrado que la baja la dio la organización
+  // q la baja la dio el colectivo lo saca el back del token
   const { data } = await api.delete(`/colaboraciones/${colaboracionId}`);
   return data;
 }
@@ -250,7 +210,7 @@ export async function valorarColaboracion(colaboracionId, { puntaje, texto }) {
 }
 
 // GET /colectivo/:colectivoId/valoraciones?direccion=emitidas → ids de las colaboraciones
-// que el colectivo YA valoró (para no ofrecer «Valorar» dos veces).
+// que el colectivo YA valoró (para no ofrecer "Valorar" dos veces).
 export async function colaboracionesYaValoradas(colectivoId) {
   const { data } = await api.get(`/colectivo/${colectivoId}/valoraciones`, {
     params: { direccion: "emitidas" },
@@ -334,15 +294,12 @@ export async function obtenerColaboradora(personaId) {
   return aColaboradoraDeLaVista(data, nombres);
 }
 
-// GET /colaboradoras/:id/contactos?colectivoId= → [{ tipo, valor }] con el tipo ya para
-// mostrar ('Correo', 'WhatsApp'…). Devuelve null si el colectivo no tiene acceso (403): solo
-// los ven los colectivos con los que la persona colabora.
-// PENDIENTE (login): `colectivoId` dice quién pide; con el login sale del token.
-export async function obtenerContactosDeColaboradora(personaId, colectivoId) {
+// GET /colaboradoras/:id/contactos → [{ tipo, valor }] con el tipo listo p/ mostrar.
+// Solo los ven los colectivos q trabajan con la persona: si no, el back da 403 y devolvemos null.
+// Quién pide lo saca el back del token
+export async function obtenerContactosDeColaboradora(personaId) {
   try {
-    const { data } = await api.get(`/colaboradoras/${personaId}/contactos`, {
-      params: { colectivoId },
-    });
+    const { data } = await api.get(`/colaboradoras/${personaId}/contactos`);
     return data.map((c) => ({ tipo: NOMBRES_DE_CONTACTO[c.tipo] ?? c.tipo, valor: c.valor }));
   } catch (error) {
     if (esError(error, 403)) return null;

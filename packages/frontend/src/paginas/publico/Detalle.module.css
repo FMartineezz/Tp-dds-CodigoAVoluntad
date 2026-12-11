@@ -36,7 +36,7 @@ details.perfil:not([open]) { gap: 0; }
 .ficha { position: sticky; top: max(var(--space-5), var(--ficha-top, 0px)); display: grid; gap: var(--space-5); padding: var(--space-5); background: var(--color-surface); border: var(--border); border-radius: var(--radius); }
 .ficha section { display: grid; gap: var(--space-2); }
 .ficha section + section { padding-top: var(--space-4); border-top: 1px dashed var(--color-border); }
-/* Filas de «Creado»: el texto a la izquierda y la fecha a la derecha */
+/* Filas de "Creado": el texto a la izquierda y la fecha a la derecha */
 .fichaFila { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-size: var(--text-small); }
 .fechaGrande { font: 900 1.4rem / 1 var(--font-display); font-stretch: 70%; }
 .hitos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-small); }

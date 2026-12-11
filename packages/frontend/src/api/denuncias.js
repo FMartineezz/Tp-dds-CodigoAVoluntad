@@ -7,7 +7,7 @@
  */
 import { api } from './cliente.js';
 
-// POST /colaboraciones/:id/denuncia → registra la denuncia (nace «pendiente»).
+// POST /colaboraciones/:id/denuncia → registra la denuncia (nace "pendiente").
 // Si ya se denunció esa colaboración, o no existe, Axios lanza el error { code, message }.
 export async function denunciarColaboracion(colaboracionId, descripcion) {
   const { data } = await api.post(`/colaboraciones/${colaboracionId}/denuncia`, { descripcion });

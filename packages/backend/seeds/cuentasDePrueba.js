@@ -7,9 +7,9 @@
 // colaboradoras, y con ellos el keycloackId que los une a su cuenta.
 //
 // Cuentas (contraseña de todas: la de CONTRASENIA, abajo). Solo para desarrollo local:
-//   admin.prueba        → administración (rol «admin» del realm)
-//   colectivo.prueba    → el colectivo «Comedor Los Pibes»
-//   colaboradora.prueba → la colaboradora «FullstackFer»
+//   admin.prueba        → administración (rol "admin" del realm)
+//   colectivo.prueba    → el colectivo "Comedor Los Pibes"
+//   colaboradora.prueba → la colaboradora "FullstackFer"
 
 import "dotenv/config";
 import mongoose from "mongoose";
@@ -77,7 +77,7 @@ async function asegurarUsuario(token, { usuario, nombre }) {
   return existente.id;
 }
 
-/** El back y el front reconocen al admin por el rol «admin» del realm: lo crea si falta y se lo asigna. */
+/** El back y el front reconocen al admin por el rol "admin" del realm: lo crea si falta y se lo asigna. */
 async function hacerAdmin(token, idUsuario) {
   await admin(token, "/roles", { method: "POST", body: JSON.stringify({ name: "admin" }) }); // 409 si ya está
   const rol = await admin(token, "/roles/admin");
@@ -85,7 +85,7 @@ async function hacerAdmin(token, idUsuario) {
 }
 
 /**
- * Pone el login con la marca (tema «cav», en deploy/keycloak/themes) y en castellano.
+ * Pone el login con la marca (tema "cav", en deploy/keycloak/themes) y en castellano.
  * El JSON del realm ya lo trae, pero Keycloak solo lo importa al crear el realm: esto arregla los que ya existían.
  */
 async function usarTemaDeLaMarca(token) {

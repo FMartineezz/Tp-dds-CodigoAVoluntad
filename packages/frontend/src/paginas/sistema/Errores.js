@@ -7,7 +7,7 @@
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. Pantalla (interna): el diseño común de cualquier error: número grande,
  *      código, título, mensaje, botones y un sello.
- *   2. NoEncontrado (export): el error 404. La ruta «*» (cualquier dirección
+ *   2. NoEncontrado (export): el error 404. La ruta "*" (cualquier dirección
  *      que no exista) lo muestra; también se le pueden pasar otro código,
  *      título o mensaje.
  *   3. SinPermiso (export): el error 403. Elige a dónde mandar según quién
@@ -23,8 +23,6 @@ import s from './Errores.module.css';
 // ───── 1. Pantalla (diseño común, no se exporta) ─────
 // Recibe por props lo que cambia entre un error y otro. `children` son los botones
 // que van entre la apertura y el cierre de <Pantalla>…</Pantalla>.
-// Las llaves { } en los parámetros «desestructuran» las props (ver packages/frontend/docs/GLOSARIO.md →
-// Desestructurar).
 function Pantalla({ big, code, titulo, msg, children }) {
   return (
     <div className={`container ${s.pantalla}`}>
@@ -38,14 +36,14 @@ function Pantalla({ big, code, titulo, msg, children }) {
         <Text>{msg}</Text>
         <div className={s.botones}>{children}</div>
       </div>
-      {/* BLOQUE: sello — adorno visual «Fuera de mapa» */}
+      {/* BLOQUE: sello — adorno visual "Fuera de mapa" */}
       <Stamp className={s.stamp}>Fuera<br />de<br />mapa</Stamp>
     </div>
   );
 }
 
 // ───── 2. NoEncontrado (404) ─────
-// Se muestra cuando la dirección no existe. Los valores con `=` son «por defecto»:
+// Se muestra cuando la dirección no existe. Los valores con `=` son "por defecto":
 // si quien lo usa no pasa esa prop, se usa el texto de la derecha.
 export function NoEncontrado({
   code = 'ERR-CSR-001',
@@ -68,9 +66,9 @@ export function SinPermiso() {
 
   // Elige a dónde lleva el botón principal según quién tenga la sesión.
   let rutaDelBotonPrincipal;
-  if (rol === 'colectivo') {
+  if (rol === 'org') {
     rutaDelBotonPrincipal = '/org';
-  } else if (rol === 'colaboradora') {
+  } else if (rol === 'col') {
     rutaDelBotonPrincipal = '/panel';
   } else if (rol === 'adm') {
     rutaDelBotonPrincipal = '/admin';
@@ -85,7 +83,7 @@ export function SinPermiso() {
       titulo="No tenés permiso"
       msg="No podés ver este contenido con tu cuenta"
     >
-      {/* Con sesión dice «Ir a mi panel»; sin sesión (rol null) dice «Ingresar» */}
+      {/* Con sesión dice "Ir a mi panel"; sin sesión (rol null) dice "Ingresar" */}
       <Button as={Link} to={rutaDelBotonPrincipal}>{rol ? 'Ir a mi panel' : 'Ingresar'}</Button>
       <Button as={Link} to="/" variant="secondary">Inicio</Button>
     </Pantalla>

@@ -1,4 +1,4 @@
-/* Barra de navegación. En móvil se colapsa detrás del botón «Menú». */
+/* Barra de navegación. En móvil se colapsa detrás del botón "Menú". */
 .bar { border-bottom: var(--border); background: var(--color-bg); }
 .inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-4); padding-block: var(--space-4); }
 .nav { display: contents; }

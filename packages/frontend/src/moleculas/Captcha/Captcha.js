@@ -1,8 +1,9 @@
 import { forwardRef } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
-import s from "./CaptchaMock.module.css";
+import s from "./Captcha.module.css";
 
-// `onChange` recibe el token (string) o '' si expiró / falló.
+// Widget de hCaptcha. `onChange` recibe el token, o '' si expiró o falló.
+// Con el ref se puede reiniciar (resetCaptcha) cuando el envío sale mal
 export const Captcha = forwardRef(function Captcha({ onChange, error }, ref) {
   return (
     <div className={s.captcha} data-field-control-invalid={error ? "true" : undefined}>

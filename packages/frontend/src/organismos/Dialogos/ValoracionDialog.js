@@ -4,7 +4,7 @@ import { Field, Text } from '../../atomos';
 import { ConfirmDialog } from '../../moleculas';
 import s from './Dialogos.module.css';
 
-// `loading` (opcional): true mientras se envía la valoración (el botón muestra «cargando»).
+// `loading` (opcional): true mientras se envía la valoración (el botón muestra "cargando").
 export function ValoracionDialog({ open, a, loading = false, onCancel, onConfirm }) {
   const [puntaje, setPuntaje] = useState(5);
   const [texto, setTexto] = useState('');

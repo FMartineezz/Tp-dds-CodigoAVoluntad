@@ -1450,7 +1450,7 @@
       "name": "Valoraciones",
       "item": [
         {
-          "name": "Crear valoración (Colectivo -> Persona)",
+          "name": "Crear valoración (Colectivo → Persona)",
           "request": {
             "method": "POST",
             "header": [
@@ -1477,7 +1477,7 @@
           "response": []
         },
         {
-          "name": "Crear valoración (Persona -> Colectivo)",
+          "name": "Crear valoración (Persona → Colectivo)",
           "request": {
             "method": "POST",
             "header": [

@@ -13,14 +13,14 @@
 .icon { font: 800 1.1rem / 1 var(--font-mono); width: 1.5rem; height: 1.5rem; display: grid; place-items: center; flex-shrink: 0; border: var(--border); }
 .body { flex: 1; }
 .title { display: block; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-1); }
-.info { border-left-color: var(--blue-600); }
-.info .icon { background: var(--blue-600); color: var(--paper-100); border-color: var(--blue-600); }
-.success { border-left-color: var(--green-700); }
-.success .icon { background: var(--green-700); color: var(--paper-100); border-color: var(--green-700); }
-.error { border-left-color: var(--red-700); }
-.error .icon { background: var(--red-700); color: var(--paper-100); border-color: var(--red-700); }
-.warning { border-left-color: var(--yellow-400); background: var(--yellow-100); }
-.warning .icon { background: var(--yellow-400); color: var(--ink-900); }
+.info { border-left-color: var(--color-accent); }
+.info .icon { background: var(--color-accent); color: var(--color-on-strong); border-color: var(--color-accent); }
+.success { border-left-color: var(--color-success); }
+.success .icon { background: var(--color-success); color: var(--color-on-strong); border-color: var(--color-success); }
+.error { border-left-color: var(--color-danger); }
+.error .icon { background: var(--color-danger); color: var(--color-on-strong); border-color: var(--color-danger); }
+.warning { border-left-color: var(--color-warning); background: var(--color-warning-bg); }
+.warning .icon { background: var(--color-warning); color: var(--color-text); }
 .close { min-width: 2.75rem; min-height: 2.75rem; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0 0; background: transparent; border: 0; cursor: pointer; font-weight: 800; }
 .close:hover { background: var(--color-inverse-bg); color: var(--color-inverse-text); }
 /* Al scrollear hasta un error, que no quede pegado al borde (ni debajo del header fijo) */

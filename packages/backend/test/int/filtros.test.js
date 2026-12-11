@@ -32,7 +32,7 @@ describe("GET /proyectos con filtros", () => {
     expect(titulos(finalizados)).toEqual(
       expect.arrayContaining(["Sitio de la Asamblea", "App de Adopciones"]),
     );
-    // Búsqueda cerrada a mano y fecha límite vencida cuentan como «en curso»
+    // Búsqueda cerrada a mano y fecha límite vencida cuentan como "en curso"
     expect(titulos(enCurso)).toEqual(
       expect.arrayContaining(["Sistema de Turnos del Comedor", "Huerta Escolar Digital"]),
     );

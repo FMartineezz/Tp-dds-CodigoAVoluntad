@@ -17,7 +17,7 @@ import { Icon } from '../../atomos';
 import { cx } from '../../utilidades/cx.js';
 import s from './TagPicker.module.css';
 
-// Compara sin importar mayúsculas ni tildes: «diseno» encuentra «Diseño».
+// Compara sin importar mayúsculas ni tildes: "diseno" encuentra "Diseño".
 const sinTildes = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function TagPicker({ label, value, options, onChange, hint, error, placeholder = 'Escribí para buscar…' }) {
@@ -104,7 +104,7 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
 
       {abierta && (
         <ul id={idLista} className={s.lista} role="listbox" aria-multiselectable="true" aria-label={label}>
-          {encontradas.length === 0 && <li className={s.vacia}>No hay opciones con «{busqueda}».</li>}
+          {encontradas.length === 0 && <li className={s.vacia}>No hay opciones con "{busqueda}".</li>}
           {encontradas.map((opcion, posicion) => (
             <li
               key={opcion}

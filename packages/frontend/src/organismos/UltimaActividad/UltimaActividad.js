@@ -1,8 +1,8 @@
 /**
- * «Última actividad»: las notificaciones de quien tiene la sesión (colaborador u organización).
+ * "Última actividad": las notificaciones de quien tiene la sesión (colaborador u organización).
  *
  * USO: <UltimaActividad />   (no recibe props: busca solo las notificaciones de la sesión)
- * Se ven las primeras y la última se desvanece; «Ver todas las notificaciones» despliega
+ * Se ven las primeras y la última se desvanece; "Ver todas las notificaciones" despliega
  * el resto ahí mismo. Si no hay ninguna, no se dibuja nada (no deja un hueco).
  * SI LO CAMBIÁS O SACÁS: Lo usan los paneles de colaborador y de organización.
  */
@@ -17,7 +17,7 @@ const A_LA_VISTA = 2;
 
 export function UltimaActividad() {
   const { notificaciones } = useNotificaciones();
-  // true cuando tocó «Ver todas las notificaciones».
+  // true cuando tocó "Ver todas las notificaciones".
   const [verTodas, setVerTodas] = useState(false);
 
   if (notificaciones.length === 0) return null;

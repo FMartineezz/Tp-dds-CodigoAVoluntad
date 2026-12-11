@@ -23,7 +23,7 @@ import { EstadoTag, PantallaCargando, PantallaDeError } from './auxiliares.js';
 import s from './Admin.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
-// Cuántas filas se ven en cada lista de «lo último».
+// Cuántas filas se ven en cada lista de "lo último".
 const ULTIMAS = 5;
 
 // Pide todo a la vez. Las estadísticas tienen límite de pedidos: si fallan, el panel se

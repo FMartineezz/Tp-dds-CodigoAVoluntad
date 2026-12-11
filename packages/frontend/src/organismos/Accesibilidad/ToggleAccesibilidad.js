@@ -1,19 +1,19 @@
 /* eslint-disable react/react-in-jsx-scope */
 /**
  * Botón de accesibilidad del Navbar con su menú de mejoras. Solo sin sesión: con sesión
- * se llega a las mismas opciones desde «Mi cuenta» → /accesibilidad.
+ * se llega a las mismas opciones desde "Mi cuenta" → /accesibilidad.
  *
  * USO: <ToggleAccesibilidad />
  * Cómo se comporta:
  *   · Clic en el botón: abre o cierra el menú, sin activar ni modificar ninguna mejora.
- *   · Cada mejora se activa o desactiva explícitamente con su casilla o con «Seleccionar todas».
+ *   · Cada mejora se activa o desactiva explícitamente con su casilla o con "Seleccionar todas".
  *   · Escape o clic afuera cierran el menú; Escape devuelve el foco al botón.
  */
 import { useId, useRef } from 'react';
 import { useAccesibilidad } from '../../contexto';
 import { useDisclosure } from '../../hooks';
 import { cx } from '../../utilidades/cx.js';
-import icono from '../../assets/accesibilidad.svg';
+import { IconoAccesibilidad } from './IconoAccesibilidad.js';
 import { ListaDeAccesibilidad } from './ListaDeAccesibilidad.js';
 import s from './ToggleAccesibilidad.module.css';
 
@@ -44,7 +44,7 @@ export function ToggleAccesibilidad() {
         aria-controls={menuId}
         onClick={alApretar}
       >
-        <img src={icono} alt="" width="34" height="34" />
+        <IconoAccesibilidad />
       </button>
 
       {open && (

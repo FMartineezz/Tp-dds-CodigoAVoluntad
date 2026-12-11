@@ -6,9 +6,9 @@
   width: 7rem;
   height: 7rem;
   padding: var(--space-3);
-  border: 3px solid var(--red-700);
+  border: 3px solid var(--color-stamp);
   border-radius: 50%;
-  color: var(--red-700);
+  color: var(--color-stamp);
   text-align: center;
   font: 800 0.95rem / 1.05 var(--font-display);
   font-stretch: 75%;
@@ -21,6 +21,6 @@
   content: '';
   position: absolute;
   inset: 6px;
-  border: 1.5px dashed var(--red-700);
+  border: 1.5px dashed var(--color-stamp);
   border-radius: 50%;
 }

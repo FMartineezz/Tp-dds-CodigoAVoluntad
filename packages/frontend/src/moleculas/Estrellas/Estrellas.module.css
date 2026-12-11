@@ -1,10 +1,10 @@
 /* Puntaje de 1 a 5 con estrellas (valoraciones). */
 .estrellas { display: inline-flex; gap: 2px; }
 
-.estrellas .llena { color: var(--ink-900); }
+.estrellas .llena { color: var(--color-text); }
 
 .estrellas .llena svg { fill: currentColor; }
 
-.estrellas .vacia { color: var(--sand-400); }
+.estrellas .vacia { color: var(--color-fill); }
 
 .estrellas .vacia svg { fill: currentColor; }

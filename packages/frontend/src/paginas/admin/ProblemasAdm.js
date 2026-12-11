@@ -1,7 +1,7 @@
 /**
  * PANTALLA ProblemasAdm
  * Ruta: /admin/problemas   ·   Quién la ve: Equipo administrativo
- * Qué muestra: Los reportes de problemas que manda la gente desde «Reportar un problema»
+ * Qué muestra: Los reportes de problemas que manda la gente desde "Reportar un problema"
  *   (pie del sitio), en pestañas por estado, con botones para moverlos de estado.
  * De dónde salen los datos: GET /admin/reportes; los botones hacen
  *   PATCH /admin/reportes/:id/estado (api/admin.js).

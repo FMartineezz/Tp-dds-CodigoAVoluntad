@@ -3,12 +3,12 @@
  * Piezas del header con sesión: Campana (notificaciones), MenuUsuario (Mi cuenta) y BottomNav (barra inferior móvil).
  *
  * USO: Campana y MenuUsuario van en actions de Navbar. BottomNav se muestra solo en móvil.
- * SI LO CAMBIÁS O SACÁS: Si sacás BottomNav, en móvil queda solo el botón «Menú».
+ * SI LO CAMBIÁS O SACÁS: Si sacás BottomNav, en móvil queda solo el botón "Menú".
  *
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Un ítem más en el menú de usuario: otro <li> en MenuUsuario.
  *   Un destino más en la barra inferior: una fila más en menus.js (se calcula de ahí).
- *   Las notificaciones salen de hooks/useNotificaciones.js (las comparte con «Última actividad»).
+ *   Las notificaciones salen de hooks/useNotificaciones.js (las comparte con "Última actividad").
  */
 import { useState, useId } from 'react';
 import { Icon } from '../../atomos';

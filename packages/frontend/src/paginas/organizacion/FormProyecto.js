@@ -27,7 +27,7 @@
  *
  * Una idea clave del archivo: React exige NO modificar listas ni objetos que ya están
  * en el estado. Para cambiar algo se arma una copia con el cambio y se la entrega al
- * `set…` correspondiente (ver packages/frontend/docs/GLOSARIO.md → Copiar con cambios).
+ * `set…` correspondiente.
  */
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -129,7 +129,6 @@ const cambio = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 function PerfilesEditor({ value, onChange, errores, habilidades }) {
   // Cambia UNO O VARIOS campos de UN perfil sin tocar los demás.
   function cambiarPerfil(indice, cambios) {
-    // (.map y `...` → packages/frontend/docs/GLOSARIO.md → Métodos de arrays / Copiar con cambios)
     onChange(value.map((perfil, posicion) => (posicion === indice ? { ...perfil, ...cambios } : perfil)));
   }
 
@@ -300,7 +299,7 @@ export default function FormProyecto({ edit = false }) {
     [edit, id, idColectivo, version]
   );
 
-  // Aviso «Cambios guardados»: vive acá (y no en Formulario) porque Formulario se vuelve a
+  // Aviso "Cambios guardados": vive acá (y no en Formulario) porque Formulario se vuelve a
   // crear cuando llegan los datos nuevos, y su estado se perdería.
   const [aviso, setAviso] = useState(false);
 
@@ -342,7 +341,7 @@ export default function FormProyecto({ edit = false }) {
 
 // ───── C. Formulario ─────
 // Props: `edit`, `habilidades` (catálogo), `proyecto` (al editar) o `colectivo` (al crear),
-// `aviso`/`setAviso` (el «Cambios guardados») y `alGuardarEdicion` (recarga los datos).
+// `aviso`/`setAviso` (el "Cambios guardados") y `alGuardarEdicion` (recarga los datos).
 function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, alGuardarEdicion }) {
   // ───── 1. DATOS Y ESTADO ─────
 
@@ -396,7 +395,6 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
 
   // Avance del proyecto: suma de los porcentajes de los logros. No puede pasar de 100
   // (ERR-EST-113). `Number(...) || 0` toma 0 si el campo está vacío.
-  // (.reduce → packages/frontend/docs/GLOSARIO.md → Métodos de arrays)
   const avance = logros.reduce((suma, logro) => suma + (Number(logro.porcentaje) || 0), 0);
 
   // ───── 3. ACCIONES ─────
@@ -515,7 +513,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
     }
   }
 
-  // Se ejecuta al enviar el formulario (botón «Guardar»): valida y, si todo está bien,
+  // Se ejecuta al enviar el formulario (botón "Guardar"): valida y, si todo está bien,
   // guarda en el backend.
   async function alGuardar(e) {
     e.preventDefault(); // evita que el navegador recargue la página al enviar
@@ -533,7 +531,7 @@ function Formulario({ edit, habilidades, proyecto, colectivo, aviso, setAviso, a
     try {
       if (edit) {
         await guardarCambios();
-        alGuardarEdicion(); // aviso «Cambios guardados» y recarga del proyecto
+        alGuardarEdicion(); // aviso "Cambios guardados" y recarga del proyecto
       } else {
         await crearProyecto(armarProyectoNuevo());
         navegar('/org/proyectos');

@@ -1,5 +1,5 @@
 /**
- * SERVICIO del panel de la colaboradora: todo lo que pide «lo mío» una persona colaboradora
+ * SERVICIO del panel de la colaboradora: todo lo que pide "lo mío" una persona colaboradora
  * (su perfil, sus postulaciones, sus proyectos, sus notificaciones…).
  *
  * USO (siempre con el id de la sesión: const { id } = useAuth()):
@@ -12,37 +12,25 @@
  *   const avisos = await obtenerNotificaciones(id);        → [{ id, texto, cuando }]
  *   const panel = await obtenerPanel(id);                  → todo lo que muestra /panel
  * Cada función devuelve los datos YA TRADUCIDOS a la forma que usan las pantallas
- * (los «adaptadores» de abajo). Si el backend cambia un nombre, se arregla solo acá.
+ * (los "adaptadores" de abajo). Si el backend cambia un nombre, se arregla solo acá.
  */
 import { api } from "./cliente.js";
 import { urlDeFotoSubida } from "./fotos.js";
+import { textoDeCuando } from "./mensajes.js";
 import { nombresDeHabilidades, obtenerHabilidades, titulos } from "./habilidades.js";
 import { aProyectoDeLaVista } from "./proyectos.js";
 
-// ───── Ayudas ─────
-
-// «Hace 2 h», «Ayer», «Hace 5 días»… a partir de una fecha del backend (texto ISO).
-export function haceCuanto(fecha) {
-  if (!fecha) return "";
-  const minutos = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000);
-  if (minutos < 1) return "Recién";
-  if (minutos < 60) return `Hace ${minutos} min`;
-  const horas = Math.floor(minutos / 60);
-  if (horas < 24) return `Hace ${horas} h`;
-  const dias = Math.floor(horas / 24);
-  if (dias === 1) return "Ayer";
-  if (dias < 30) return `Hace ${dias} días`;
-  return new Date(fecha).toLocaleDateString("es-AR");
-}
+// ----- Ayudas ---------------------------------------------------------------------
 
 // Nombres que ve la persona en el editor de contactos ↔ tipos que entiende el backend.
 const TIPOS_DE_CONTACTO = { Correo: "email", WhatsApp: "whatsapp", SMS: "sms" };
+
 // Al revés: tipo del backend → nombre para mostrar (lo usa también api/organizacion.js).
 export const NOMBRES_DE_CONTACTO = { email: "Correo", whatsapp: "WhatsApp", sms: "SMS" };
 
-// ───── 1. Perfil ─────
+// ----- 1. Perfil ---------------------------------------------------------------------
 
-// ADAPTADOR: colaboradora del backend → datos del formulario «Mi perfil».
+// ADAPTADOR: colaboradora del backend → datos del formulario "Mi perfil".
 // `nombres` es el Map id → título de habilidades. Los contactos NO vienen acá (son privados):
 // se piden aparte con obtenerMisContactos.
 function aPerfilDeLaVista(c, nombres) {
@@ -53,7 +41,7 @@ function aPerfilDeLaVista(c, nombres) {
     fantasia: c.nombreFantasia ?? "",
     nombre: c.nombre ?? "",
     apellido: c.apellido ?? "",
-    // El backend guarda los pronombres como lista (['ella', 'la']); el campo los muestra «ella/la».
+    // El backend guarda los pronombres como lista (['ella', 'la']); el campo los muestra "ella/la".
     pronombres: (c.pronombres ?? []).join("/"),
     github: c.git ?? "",
     linkedin: linkedin?.url ?? "",
@@ -63,7 +51,7 @@ function aPerfilDeLaVista(c, nombres) {
     // URL de la foto subida, o null (se cambia aparte, con SubirFoto)
     fotoSubida: urlDeFotoSubida("colaboradoras", c._id, c.fotoSubida),
     sitioWeb: c.sitioWeb ?? "",
-    // El backend pregunta lo contrario: «¿bloquear mensajes?». `!` lo da vuelta.
+    // El backend pregunta lo contrario: "¿bloquear mensajes?". `!` lo da vuelta.
     mensajes: !c.bloquearMensajeInterno,
     habilidades: titulos(c.habilidades, nombres),
     // Se guardan tal cual para no perder las otras redes (GitHub, Instagram…) al guardar.
@@ -82,11 +70,9 @@ export async function obtenerPerfil(id) {
 
 // GET /colaboradoras/:id/contactos → los contactos privados de la dueña, como pares
 // [tipo, dato] para el ContactosEditor: [['Correo', 'ana@mail.com']].
-// PENDIENTE (login): `colaboradoraId` dice quién pide; con el login sale del token.
+// Quién pide lo saca el back del token
 export async function obtenerMisContactos(id) {
-  const { data } = await api.get(`/colaboradoras/${id}/contactos`, {
-    params: { colaboradoraId: id },
-  });
+  const { data } = await api.get(`/colaboradoras/${id}/contactos`);
   return data.map((c) => [NOMBRES_DE_CONTACTO[c.tipo] ?? c.tipo, c.valor]);
 }
 
@@ -108,7 +94,7 @@ export async function guardarPerfil(id, perfil, { contactos } = {}) {
     git: perfil.github.trim(),
     nombre: perfil.nombre.trim(),
     apellido: perfil.apellido.trim(),
-    // «ella/la» → ['ella', 'la'] (sin vacíos).
+    // "ella/la" → ['ella', 'la'] (sin vacíos).
     pronombres: perfil.pronombres
       .split("/")
       .map((p) => p.trim())
@@ -123,7 +109,7 @@ export async function guardarPerfil(id, perfil, { contactos } = {}) {
   };
   if (contactos) {
     // [['WhatsApp', '+54 11 5555-0199']] → [{ tipo: 'whatsapp', valor: '541155550199' }]
-    // A los teléfonos se les sacan espacios, guiones y el «+»: el backend pide solo dígitos.
+    // A los teléfonos se les sacan espacios, guiones y el "+": el backend pide solo dígitos.
     cuerpo.contactos = contactos.map(([tipo, valor]) => {
       const tipoBackend = TIPOS_DE_CONTACTO[tipo] ?? tipo;
       return {
@@ -188,7 +174,7 @@ export async function obtenerMisColaboraciones(id) {
 }
 
 // GET /personaColaboradora/:id/valoraciones?direccion=emitidas → ids de las colaboraciones
-// que la persona ya valoró (para no ofrecer «Valorar» dos veces).
+// que la persona ya valoró (para no ofrecer "Valorar" dos veces).
 async function idsDeColaboracionesValoradas(id) {
   const { data } = await api.get(`/personaColaboradora/${id}/valoraciones`, {
     params: { direccion: "emitidas" },
@@ -198,7 +184,7 @@ async function idsDeColaboracionesValoradas(id) {
 
 // DELETE /colaboraciones/:id → baja lógica (permanente: habría que volver a postularse).
 export async function darseDeBaja(idColaboracion) {
-  // ?por=persona deja registrado que la baja la dio ella (no el colectivo)
+  // q la baja la dio la persona lo saca el back del token
   await api.delete(`/colaboraciones/${idColaboracion}`);
 }
 
@@ -219,7 +205,7 @@ export async function obtenerNotificaciones(id) {
   return data.map((n) => ({
     id: n._id,
     texto: n.texto,
-    cuando: haceCuanto(n.createdAt),
+    cuando: textoDeCuando(n.createdAt),
     proyectoId: n.proyecto?._id ?? n.proyecto ?? null,
   }));
 }
@@ -241,7 +227,7 @@ export async function obtenerProyectosAcordes(id, { pagina = 1, limite = 20 } = 
 // Junta en un solo pedido todo lo que muestra /panel. Promise.all lanza los pedidos a la vez
 // y espera a que terminen todos (si uno falla, falla todo y la pantalla muestra el error).
 export async function obtenerPanel(id) {
-  // Las notificaciones no van acá: las pide «Última actividad» (hooks/useNotificaciones.js).
+  // Las notificaciones no van acá: las pide "Última actividad" (hooks/useNotificaciones.js).
   const [perfil, postulaciones, colaboraciones, mensajes, acordes] = await Promise.all([
     api.get(`/colaboradoras/${id}`).then(({ data }) => data),
     obtenerPostulaciones(id),

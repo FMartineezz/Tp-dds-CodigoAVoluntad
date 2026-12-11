@@ -51,7 +51,7 @@ export class ReporteService {
   }
 
   /**
-   * Pasa un reporte a otro estado (por ejemplo, de «nuevo» a «resuelto»).
+   * Pasa un reporte a otro estado (por ejemplo, de "nuevo" a "resuelto").
    * @param {import("../types.js").Id} id
    * @param {string} estado
    * @throws {AppError} 400 si el estado no existe; 404 si no existe el reporte.

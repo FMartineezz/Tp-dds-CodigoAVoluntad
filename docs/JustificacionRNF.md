@@ -20,22 +20,22 @@ Rutas relativas a `packages/frontend/src/`.
 |---|---|
 | Catálogo de productos en tarjetas | Listado de proyectos con `ProyectoCard` (título, colectivo, habilidades, modalidad y avance) |
 | Ficha de producto | `DetalleProyecto`: atributos, perfiles con cupo, equipo, avance, logros y enlaces |
-| «Agregar al carrito» | «Postularme» en cada perfil, con diálogo de confirmación |
+| "Agregar al carrito" | "Postularme" en cada perfil, con diálogo de confirmación |
 | Mis pedidos (estados) | `PostulacionesCol` con pestañas Pendientes / Aceptadas / Rechazadas y etiquetas de estado (`StatusBadge`) |
 | Paginador | `moleculas/Pager` en todos los listados (paginación del servidor) |
 | Badge del carrito | Contador de mensajes sin leer en el menú y en la campana |
 
 - **Textos que guían**: cada campo de formulario tiene ayuda (`Field` → `hint`) y *Cómo funciona* explica el recorrido de cada rol con preguntas frecuentes.
-- **Estados vacíos con próximo paso**: por ejemplo, «Todavía no hay proyectos abiertos que pidan tus habilidades», en lugar de una tabla vacía.
+- **Estados vacíos con próximo paso**: por ejemplo, "Todavía no hay proyectos abiertos que pidan tus habilidades", en lugar de una tabla vacía.
 
 ## 3. Feedback visual y notificaciones
 
 **Requerimiento:** mensajes de error y de confirmación en cada interacción, e indicadores de carga.
 
-- **Carga**: `hooks/usePedido.js` expone `cargando` en todas las pantallas conectadas. Mientras tanto se muestran esqueletos (`moleculas/Skeletons`: `RowsSkeleton` y `CardsSkeleton`) en **19 pantallas**. Los esqueletos anuncian «Cargando…» a lectores de pantalla (`role="status"`).
+- **Carga**: `hooks/usePedido.js` expone `cargando` en todas las pantallas conectadas. Mientras tanto se muestran esqueletos (`moleculas/Skeletons`: `RowsSkeleton` y `CardsSkeleton`) en **19 pantallas**. Los esqueletos anuncian "Cargando…" a lectores de pantalla (`role="status"`).
 - **Botones en espera**: `Button loading` deshabilita el botón, muestra el spinner y pone `aria-busy="true"`. Así se evitan los dobles envíos. Lo cubre `atomos/atomos.test.js`.
 - **Confirmación y error**: `moleculas/Alert` en **23 pantallas**. Usa verde para éxito y rojo para error; los errores llevan `role="alert"` (se anuncian solos) y el resto `role="status"`.
-- **Errores del backend con su mensaje**: `api/errores.js → mensajeDeError` muestra el `message` del catálogo de errores del backend (por ejemplo, «El perfil ya alcanzó su límite de colaboraciones»). Si el backend no responde, dice «No pudimos conectarnos con el servidor». Lo verifica `paginas/organizacion/PostulacionesOrg.test.js`.
+- **Errores del backend con su mensaje**: `api/errores.js → mensajeDeError` muestra el `message` del catálogo de errores del backend (por ejemplo, "El perfil ya alcanzó su límite de colaboraciones"). Si el backend no responde, dice "No pudimos conectarnos con el servidor". Lo verifica `paginas/organizacion/PostulacionesOrg.test.js`.
 - **Acciones permanentes** (lo pide el enunciado para desanotar): `ConfirmDialog` en **5 pantallas** (dar de baja a una colaboración desde los dos lados, rechazar una postulación, finalizar un proyecto y eliminar la cuenta). Para eliminar la cuenta hay que escribir el nombre del colectivo.
 - **Validación de formularios** (`paginas/acceso/auxiliares.js`): los errores se muestran al salir del campo y, al enviar, aparece un resumen arriba con todos los errores juntos.
 
@@ -64,7 +64,7 @@ Rutas relativas a `packages/frontend/src/`.
   | Texto sobre etiquetas (`sand-400`) | `ink-900` | **10,2:1** |
 
   El rojo claro `red-500` (3:1) se usa solo como decoración y está marcado así en `estilos/paleta.css`.
-- **Teclado**: enlace «Saltar al contenido» (`plantillas/LayoutPrincipal.js`) y un aro de foco visible de 3 px (`:focus-visible` en `estilos/base.css`). Las pestañas se mueven con las flechas (`moleculas/Tabs`) y los diálogos usan `<dialog>` nativo, que encierra el foco y se cierra con Esc.
+- **Teclado**: enlace "Saltar al contenido" (`plantillas/LayoutPrincipal.js`) y un aro de foco visible de 3 px (`:focus-visible` en `estilos/base.css`). Las pestañas se mueven con las flechas (`moleculas/Tabs`) y los diálogos usan `<dialog>` nativo, que encierra el foco y se cierra con Esc.
 - **ARIA**: más de 100 atributos. Por ejemplo, `aria-current` en el menú, `aria-invalid` y `aria-describedby` en los campos con error (`Field`, verificado en `atomos.test.js`), `aria-expanded` y `aria-controls` en los desplegables, `aria-selected` en las pestañas, y `aria-hidden` en los íconos decorativos.
 - **Tamaño táctil**: `--tap-target: 3rem` (48 px, mayor que los 44 px recomendados) como alto mínimo de botones y campos (`estilos/espaciado-y-forma.css`).
 - **Movimiento reducido**: 6 reglas `prefers-reduced-motion` desactivan las animaciones (marquesina, tickets inclinados).
@@ -84,4 +84,4 @@ Rutas relativas a `packages/frontend/src/`.
   Los componentes usan variables, no colores sueltos.
 - **Dos tipografías** en todo el sitio: Archivo para texto y títulos, IBM Plex Mono para datos (fechas, códigos). Se sirven desde el propio bundle con `@fontsource`, sin pedidos a Google.
 - **Un solo componente por función**: hay un `Button` para todo el sitio (con variantes), un `Field` para todos los campos, un `Alert` para todos los avisos y un `ConfirmDialog` para todas las confirmaciones.
-- **Documentación para el equipo**: cada carpeta tiene un `LEEME.md`, y además están `docs/GLOSARIO.md` y `docs/RECETAS.md`, para que cualquiera agregue pantallas sin romper la consistencia.
+- **Documentación para el equipo**: cada carpeta tiene un `LEEME.md`, y `packages/frontend/docs/` documenta la arquitectura, las pantallas, la capa de datos, la sesión, el sistema de diseño y la accesibilidad, para que cualquiera agregue pantallas sin romper la consistencia.

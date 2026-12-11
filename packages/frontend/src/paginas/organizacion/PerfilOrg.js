@@ -1,11 +1,11 @@
 /**
  * PANTALLA PerfilOrg
  * Ruta: /org/perfil   ·   Quién la ve: Organización
- * Qué muestra: Edición de la organización y «Zona de riesgo» para eliminar la cuenta.
+ * Qué muestra: Edición de la organización y "Zona de riesgo" para eliminar la cuenta.
  * De dónde salen los datos: GET /colectivos/:id para cargar y PATCH /colectivos/:id para
  *   guardar (ver api/organizacion.js). El logo se sube aparte, apenas se elige, con
  *   PUT /colectivos/:id/foto (ver organismos/SubirFoto). Tipos, ubicaciones y redes usan los valores que acepta
- *   el backend (TIPOS_DE_COLECTIVO, UBICACIONES, REDES_SOCIALES).
+ *   el backend (TIPOS y UBICACIONES de api/colectivos.js, REDES_SOCIALES de api/organizacion.js).
  *   PENDIENTE (backend): causas, ciudad/barrio, correo y sitio web no existen en el
  *   colectivo, por eso no están en el formulario.
  * Para modificarla: un campo nuevo = un <Field> en la grilla .form (y su nombre del backend
@@ -29,12 +29,10 @@ import { SubirFoto } from "../../organismos";
 import { useAuth } from "../../contexto";
 import { usePedido } from "../../hooks";
 import { mensajeDeError } from "../../api/errores.js";
-import { eliminarColectivo } from "../../api/colectivos.js";
+import { TIPOS, UBICACIONES, darDeBajaColectivo } from "../../api/colectivos.js";
 import { llevarAlPrimerError } from "../../utilidades/llevarAlPrimerError.js";
 import {
   REDES_SOCIALES,
-  TIPOS_DE_COLECTIVO,
-  UBICACIONES,
   actualizarColectivo,
   obtenerMiColectivo,
 } from "../../api/organizacion.js";
@@ -85,7 +83,7 @@ function FormularioOrg({ colectivo }) {
   // `id` del colectivo y `salir()` para cerrar la sesión (al eliminar la cuenta).
   const { id, salir } = useAuth();
 
-  // `navegar('/ruta')` lleva a otra pantalla desde código (ver packages/frontend/docs/GLOSARIO.md → useNavigate).
+  // `navegar('/ruta')` lleva a otra pantalla desde código.
   const navegar = useNavigate();
 
   // Datos editables. Arrancan con lo que vino del backend; los cambia alCambiarCampo.
@@ -112,10 +110,10 @@ function FormularioOrg({ colectivo }) {
   // true mientras se espera la respuesta del PATCH (el botón muestra que está cargando).
   const [guardando, setGuardando] = useState(false);
 
-  // true cuando hay que mostrar «Cambios guardados».
+  // true cuando hay que mostrar "Cambios guardados".
   const [seGuardo, setSeGuardo] = useState(false);
 
-  // true cuando el diálogo «¿Eliminar la cuenta?» está abierto.
+  // true cuando el diálogo "¿Eliminar la cuenta?" está abierto.
   const [dialogoEliminarAbierto, setDialogoEliminarAbierto] = useState(false);
 
   // Texto que la persona escribe en el diálogo para confirmar la eliminación.
@@ -127,7 +125,7 @@ function FormularioOrg({ colectivo }) {
   const nombreNoCoincide = nombreEscrito.trim() !== nombreGuardado;
 
   // Mensaje de error del campo de confirmación: aparece solo si ya se escribió algo y no
-  // coincide (`&&` y `? :` → packages/frontend/docs/GLOSARIO.md → Operadores). Vacío = sin error.
+  // coincide. Vacío = sin error.
   const errorDeConfirmacion =
     nombreEscrito && nombreNoCoincide ? "El nombre no coincide." : undefined;
 
@@ -149,7 +147,7 @@ function FormularioOrg({ colectivo }) {
     };
   }
 
-  // Se ejecuta al enviar el formulario (botón «Guardar»): valida y manda los cambios.
+  // Se ejecuta al enviar el formulario (botón "Guardar"): valida y manda los cambios.
   async function alGuardar(e) {
     e.preventDefault(); // evita que el navegador recargue la página al enviar
 
@@ -202,14 +200,13 @@ function FormularioOrg({ colectivo }) {
     setNombreEscrito("");
   }
 
-  // Se ejecuta al tocar «Sí, eliminar». Solo avanza si el nombre escrito coincide.
-  // PENDIENTE (front): DELETE /colectivos/:id ya da de baja al colectivo (activo: false),
-  // pero esta pantalla todavía no lo llama: por ahora solo se cierra la sesión.
+  // Corre al tocar "Sí, eliminar", solo si el nombre escrito coincide.
+  // DELETE /colectivos/:id da de baja al colectivo (activo: false) y después se cierra la sesión
   async function alConfirmarEliminacion() {
     if (nombreNoCoincide) return;
     setErrorGuardado("");
     try {
-      await eliminarColectivo(id);
+      await darDeBajaColectivo(id);
       setDialogoEliminarAbierto(false);
       salir(); // cierra la sesión recién cuando el back confirmó la baja (204)
       navegar("/"); // vuelve al inicio público
@@ -239,7 +236,7 @@ function FormularioOrg({ colectivo }) {
         )}
 
         <div className={sh.form}>
-          {/* Logo: el que subió; si no, el del seed o la inicial del nombre */}
+          {/* Logo: el q subió (las cuentas del seed también tienen uno subido); si no, la inicial */}
           <div className={sh.twoRows}>
             <span className={s.etiqueta}>Logo</span>
             <SubirFoto
@@ -272,9 +269,9 @@ function FormularioOrg({ colectivo }) {
             value={datos.tipo}
             onChange={alCambiarCampo("tipo")}
           >
-            {TIPOS_DE_COLECTIVO.map((tipo) => (
-              <option key={tipo.valor} value={tipo.valor}>
-                {tipo.texto}
+            {Object.entries(TIPOS).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
               </option>
             ))}
           </Field>
@@ -284,11 +281,11 @@ function FormularioOrg({ colectivo }) {
             value={datos.ubicacion}
             onChange={alCambiarCampo("ubicacion")}
           >
-            {/* «Sin indicar» solo aparece si todavía no tiene ubicación. */}
+            {/* "Sin indicar" solo aparece si todavía no tiene ubicación. */}
             {!colectivo.ubicacion && <option value="">Sin indicar</option>}
-            {UBICACIONES.map((ubicacion) => (
-              <option key={ubicacion.valor} value={ubicacion.valor}>
-                {ubicacion.texto}
+            {Object.entries(UBICACIONES).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
               </option>
             ))}
           </Field>
@@ -317,8 +314,7 @@ function FormularioOrg({ colectivo }) {
         </div>
       </form>
 
-      {/* BLOQUE: Zona de riesgo — eliminar la cuenta del colectivo (acción permanente).
-          PENDIENTE (front): la baja todavía no se pide al backend (ver alConfirmarEliminacion). */}
+      {/* BLOQUE: Zona de riesgo, eliminar la cuenta del colectivo (no tiene vuelta atrás) */}
       <section className={s.riesgo} aria-labelledby="riesgo">
         <Heading level={2} size="h3" id="riesgo">
           Zona de riesgo

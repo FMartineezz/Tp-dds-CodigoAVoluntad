@@ -1,6 +1,6 @@
 /* eslint-disable react/react-in-jsx-scope */
 /**
- * Casillas para prender o apagar cada mejora de accesibilidad, más «Seleccionar todas» arriba.
+ * Casillas para prender o apagar cada mejora de accesibilidad, más "Seleccionar todas" arriba.
  *
  * USO: <ListaDeAccesibilidad compacta />  (menú del toggle: cada casilla se aplica al instante)
  *      <ListaDeAccesibilidad activas={borrador} alCambiar={setBorrador} enColumnas />
@@ -22,7 +22,7 @@ export function ListaDeAccesibilidad({
 }) {
   const compartido = useAccesibilidad();
   const todasRef = useRef(null);
-  // Con `activas` la lista es «controlada» por quien la usa; si no, edita el estado compartido
+  // Con `activas` la lista es "controlada" por quien la usa; si no, edita el estado compartido
   const elegidas = activas ?? compartido.activas;
   const cambiar = activas ? alCambiar : compartido.elegir;
 
@@ -30,7 +30,7 @@ export function ListaDeAccesibilidad({
   const todasActivas = elegidas.length === ids.length;
   const algunaActiva = elegidas.length > 0;
 
-  // «a medias» cuando hay algunas prendidas y otras no
+  // "a medias" cuando hay algunas prendidas y otras no
   useEffect(() => {
     if (todasRef.current) {
       todasRef.current.indeterminate = algunaActiva && !todasActivas;

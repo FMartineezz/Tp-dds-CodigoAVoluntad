@@ -18,8 +18,8 @@
 
 // ───── Imports ─────
 import { Link } from "react-router-dom";
-import { Button, Heading, Text } from "../../atomos";
-import { Alert, Grid, RowsSkeleton } from "../../moleculas";
+import { Button, Grid, Heading, Text } from "../../atomos";
+import { Alert, RowsSkeleton } from "../../moleculas";
 import { ProyectoCard, UltimaActividad } from "../../organismos"; // tarjeta que muestra un proyecto
 import { useAuth } from "../../contexto";
 import { usePedido } from "../../hooks";
@@ -34,7 +34,7 @@ export default function PanelCol() {
   // `id` es el _id de la colaboradora con la sesión (ver contexto/Auth.js).
   const { id } = useAuth();
   // Pide todo el panel junto. Se vuelve a pedir si cambia la sesión (por eso [id]).
-  // `datos: panel` = «lo que viene en `datos` guardalo con el nombre `panel`».
+  // `datos: panel` = "lo que viene en `datos` guardalo con el nombre `panel`".
   const { cargando, datos: panel, error } = usePedido(() => obtenerPanel(id), [id]);
 
   // ───── ESPERA Y ERRORES ─────
@@ -64,8 +64,7 @@ export default function PanelCol() {
       <Heading level={1}>Hola, {panel.nombre}</Heading>
 
       {/* BLOQUE: cifras — tres tarjetas que son enlaces a las pantallas de detalle */}
-      {/* `${sh.stat} ${s.link}` es una plantilla de texto: junta dos clases CSS (ver
-         packages/frontend/docs/GLOSARIO.md → Plantillas de texto) */}
+      {/* Cada cifra combina la clase común de disposicion (sh.stat) con la propia de enlace (s.link) */}
       <div className={sh.stats}>
         <Link to="/panel/postulaciones" className={`${sh.stat} ${s.link}`}>
           <b>{panel.pendientes}</b>

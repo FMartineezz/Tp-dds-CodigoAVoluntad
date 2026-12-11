@@ -92,7 +92,7 @@ export class ColaboracionService {
     return colaboracion;
   }
 
-  // Cada una trae `denunciada`: así el front muestra «Ya denunciado» en vez de dejar
+  // Cada una trae `denunciada`: así el front muestra "Ya denunciado" en vez de dejar
   // intentar una denuncia que el backend va a rechazar (una sola por colaboración)
   /**
    * Colaboraciones de una persona, cada una con `denunciada` (true si ya tiene denuncia).

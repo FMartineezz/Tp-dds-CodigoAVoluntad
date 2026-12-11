@@ -1,11 +1,11 @@
 /**
  * PANTALLA ElegirTipoCuenta
  * Ruta: /registro   ·   Quién la ve: Sin sesión
- * Qué muestra: Dos «puertas» a pantalla completa: colaboradora u organización.
+ * Qué muestra: Dos "puertas" a pantalla completa: colaboradora u organización.
  * Para modificarla: una opción más = otra <Link className={s.puerta}> en el contenedor .puertas.
  *
  * ANATOMÍA DE ESTE ARCHIVO:
- *   1. LO QUE SE DIBUJA: es una pantalla «tonta»: no guarda datos ni reacciona a
+ *   1. LO QUE SE DIBUJA: es una pantalla "tonta": no guarda datos ni reacciona a
  *      nada propio. Solo dibuja dos enlaces grandes; cada uno lleva a un
  *      formulario de registro distinto (el clic lo resuelve el <Link>).
  */
@@ -19,11 +19,10 @@ import s from './Registro.module.css'; // estilos propios de esta pantalla (s.al
 export default function ElegirTipoCuenta() {
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    // BLOQUE: contenedor — reparte la pantalla en dos mitades (las «puertas»)
+    // BLOQUE: contenedor — reparte la pantalla en dos mitades (las "puertas")
     <div className={s.puertas}>
       {/* BLOQUE: puerta 1 (clara) — lleva al registro de colaboradora */}
-      {/* `${...} ${...}` es una plantilla de texto: junta dos clases CSS (ver
-         packages/frontend/docs/GLOSARIO.md → Plantillas de texto) */}
+      {/* La plantilla de texto junta dos clases CSS: la de la puerta y la de su variante */}
       <Link to="/registro/colaboradora" className={`${s.puerta} ${s.claro}`}>
         <div className={s.contenido}>
           <span className={s.opcion}>Opción 1</span>
@@ -37,7 +36,7 @@ export default function ElegirTipoCuenta() {
         </div>
       </Link>
 
-      {/* BLOQUE: puerta 2 (oscura, «en tinta») — lleva al registro de organización */}
+      {/* BLOQUE: puerta 2 (oscura, "en tinta") — lleva al registro de organización */}
       <Link to="/registro/organizacion" className={`${s.puerta} ${s.oscuro}`}>
         <div className={s.contenido}>
           <span className={s.opcion}>Opción 2</span>

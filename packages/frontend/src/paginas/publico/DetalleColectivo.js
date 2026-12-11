@@ -16,7 +16,7 @@
  *                        la sesión y lo que la pantalla recuerda: página de proyectos, si la
  *                        ventana de denuncia está abierta y los avisos.
  *      ESPERA Y ERRORES → mientras llega la respuesta, filas grises; si el backend dice 404,
- *                        la pantalla de «no existe»; ante cualquier otro error, un aviso.
+ *                        la pantalla de "no existe"; ante cualquier otro error, un aviso.
  *   2. CÁLCULOS        → los proyectos de esta página, las valoraciones y si la persona
  *                        puede denunciarlo.
  *   3. ACCIONES        → funciones para abrir, confirmar y cancelar la denuncia.
@@ -25,8 +25,8 @@
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Avatar, Button, Heading, Tag, Text } from '../../atomos';
-import { Alert, CardsSkeleton, Crumbs, Estrellas, Grid, Pager, RowsSkeleton } from '../../moleculas';
+import { Avatar, Button, Grid, Heading, Tag, Text } from '../../atomos';
+import { Alert, CardsSkeleton, Crumbs, Estrellas, Pager, RowsSkeleton } from '../../moleculas';
 import { DenunciaDialog, ProyectoCard } from '../../organismos';
 import { useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
@@ -44,15 +44,15 @@ const PROYECTOS_POR_PAGINA = 6;
 export default function DetalleColectivo() {
   // ───── 1. DATOS Y ESTADO ─────
   // `id` es la parte variable de la dirección: en /colectivos/6650f… vale '6650f…' (siempre
-  // texto). (ver packages/frontend/docs/GLOSARIO.md → useParams y Desestructurar)
+  // texto).
   const { id } = useParams();
   // Rol de la sesión: 'col' (colaboradora), 'org' (organización) o null (visitante),
   // y el id real de esa cuenta en el backend.
   const { rol, id: idCuenta } = useAuth();
-  // Página de «Sus proyectos» (empieza en 1). La cambia el paginador de esa sección.
+  // Página de "Sus proyectos" (empieza en 1). La cambia el paginador de esa sección.
   const [paginaDeProyectos, setPaginaDeProyectos] = useState(1);
   // Pide el colectivo al backend. Se vuelve a pedir si cambia el `id` (por eso [id]).
-  // `datos: colectivo` = «lo que viene en `datos` guardalo con el nombre `colectivo`».
+  // `datos: colectivo` = "lo que viene en `datos` guardalo con el nombre `colectivo`".
   const { cargando, datos: colectivo, error } = usePedido(() => obtenerColectivo(id), [id]);
   // Sus proyectos, de a una página. Pedido aparte: si falla, el resto de la pantalla sigue.
   const pedidoDeProyectos = usePedido(
@@ -62,17 +62,17 @@ export default function DetalleColectivo() {
   // Las valoraciones que recibió. Pedido aparte por el mismo motivo.
   const pedidoDeValoraciones = usePedido(() => obtenerValoracionesDelColectivo(id), [id]);
   // Si es colaboradora: sus colaboraciones, activas o no (para saber si puede denunciar).
-  // Para cualquier otra persona no se pide nada (Promise.resolve([]) = «ya está, lista vacía»).
+  // Para cualquier otra persona no se pide nada (Promise.resolve([]) = "ya está, lista vacía").
   const pedidoDeColaboraciones = usePedido(
     () => (rol === 'col' && idCuenta ? obtenerColaboracionesDePersona(idCuenta) : Promise.resolve([])),
     [rol, idCuenta]
   );
-  // true = la ventana «Denunciar» está abierta. La abre el botón «Denunciar»
+  // true = la ventana "Denunciar" está abierta. La abre el botón "Denunciar"
   // y la cierran sus botones de cancelar / confirmar.
   const [denunciaAbierta, setDenunciaAbierta] = useState(false);
   // true mientras viaja la denuncia al backend.
   const [enviando, setEnviando] = useState(false);
-  // Aviso verde («Denuncia enviada») o rojo (motivo del backend). '' = no se muestra.
+  // Aviso verde ("Denuncia enviada") o rojo (motivo del backend). '' = no se muestra.
   const [denunciaEnviada, setDenunciaEnviada] = useState(false);
   const [errorDeDenuncia, setErrorDeDenuncia] = useState('');
 
@@ -126,7 +126,7 @@ export default function DetalleColectivo() {
   const puedeDenunciar = rol === 'col' && Boolean(miColaboracion);
 
   // ───── 3. ACCIONES ─────
-  // Se ejecuta al tocar «Denunciar»: abre la ventana de denuncia.
+  // Se ejecuta al tocar "Denunciar": abre la ventana de denuncia.
   function alTocarDenunciar() {
     setDenunciaAbierta(true);
   }
@@ -164,7 +164,7 @@ export default function DetalleColectivo() {
       <Crumbs items={[{ label: 'Colectivos', to: '/colectivos' }, { label: colectivo.nombre }]} />
 
       {/* Avisos de la denuncia: verde si salió bien, rojo con el motivo si no (`&&`: si es
-          verdadero se dibuja; ver packages/frontend/docs/GLOSARIO.md → Renderizado condicional) */}
+          verdadero se dibuja) */}
       {denunciaEnviada && (
         <Alert kind="success" onClose={alCerrarAviso}>
           Denuncia enviada. El equipo administrativo la va a evaluar.
@@ -184,7 +184,7 @@ export default function DetalleColectivo() {
           <div className={d.tags}>
             <Tag>{colectivo.tipo}</Tag>
             {colectivo.ubicacionTexto && <Tag>{colectivo.ubicacionTexto}</Tag>}
-            {/* PENDIENTE (backend): el colectivo no tiene «causas» todavía; cuando las tenga,
+            {/* PENDIENTE (backend): el colectivo no tiene "causas" todavía; cuando las tenga,
                 una <Tag tone="sand"> por cada una. */}
           </div>
           {/* Un enlace por cada red social que cargó el colectivo; si no cargó ninguna,
@@ -198,9 +198,9 @@ export default function DetalleColectivo() {
               ))}
             </div>
           )}
-          {/* PENDIENTE (backend): el botón «Invitar un cafecito» se sacó porque el colectivo no
+          {/* PENDIENTE (backend): el botón "Invitar un cafecito" se sacó porque el colectivo no
               tiene enlace de donaciones propio (solo los proyectos tienen urlDonaciones). */}
-          {/* «Denunciar» aparece solo si es una colaboradora que participa con este colectivo */}
+          {/* "Denunciar" aparece solo si es una colaboradora que participa con este colectivo */}
           {puedeDenunciar && (
             <div className={d.acciones}>
               <Button variant="link" disabled={enviando} onClick={alTocarDenunciar}>Denunciar</Button>

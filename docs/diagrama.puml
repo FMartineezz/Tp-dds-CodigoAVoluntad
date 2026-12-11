@@ -105,20 +105,20 @@ enum TipoMedioDeContacto {
     SMS
 }
 
-Colectivo --> "*" Proyecto
-Colectivo --> TipoColectivo
+Colectivo -→ "*" Proyecto
+Colectivo -→ TipoColectivo
 Proyecto *-- "1..*" Perfil
 Proyecto *-- "*" Logro
-Perfil --> "1..*" Habilidad : requeridas
-Perfil --> "1..*" Habilidad : opcionales
-Perfil --> TipoCompromiso
-Perfil --> ModalidadColaboracion
-PersonaColaboradora --> "*" Habilidad
+Perfil -→ "1..*" Habilidad : requeridas
+Perfil -→ "1..*" Habilidad : opcionales
+Perfil -→ TipoCompromiso
+Perfil -→ ModalidadColaboracion
+PersonaColaboradora -→ "*" Habilidad
 PersonaColaboradora *-- "*" MedioDeContacto
-MedioDeContacto --> TipoMedioDeContacto
-Colaboracion --> Proyecto
-Colaboracion --> PersonaColaboradora
-Mensaje --> Colectivo
-Mensaje --> PersonaColaboradora
+MedioDeContacto -→ TipoMedioDeContacto
+Colaboracion -→ Proyecto
+Colaboracion -→ PersonaColaboradora
+Mensaje -→ Colectivo
+Mensaje -→ PersonaColaboradora
 
 @enduml

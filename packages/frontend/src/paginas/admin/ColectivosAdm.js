@@ -2,8 +2,8 @@
  * PANTALLA ColectivosAdm
  * Ruta: /admin/colectivos   ·   Quién la ve: Equipo administrativo
  * Qué muestra: Los colectivos activos con cuántas denuncias tiene cada uno; desde acá se
- *   ven sus denuncias o se lo da de baja (con confirmación). El botón «Ver dados de baja»
- *   cambia a la lista de los que ya se dieron de baja (y «Ver activos» vuelve).
+ *   ven sus denuncias o se lo da de baja (con confirmación). El botón "Ver dados de baja"
+ *   cambia a la lista de los que ya se dieron de baja (y "Ver activos" vuelve).
  * De dónde salen los datos: GET /colectivos (api/colectivos.js) y GET /admin/denuncias para
  *   contar; la baja hace DELETE /colectivos/:id (api/admin.js): deja de listarse y se
  *   borran sus contactos, pero su historia queda. Los dados de baja salen de
@@ -17,7 +17,7 @@
  *      ESPERA Y ERRORES: cargando o aviso de error.
  *   2. CÁLCULOS: denuncias por colectivo.
  *   3. ACCIONES: confirmar la baja.
- *   4. LO QUE SE DIBUJA: título con el botón «Ver dados de baja», avisos, tabla, paginación
+ *   4. LO QUE SE DIBUJA: título con el botón "Ver dados de baja", avisos, tabla, paginación
  *      y diálogo de confirmación.
  */
 import { useState } from 'react';
@@ -25,8 +25,8 @@ import { Link } from 'react-router-dom';
 import { Avatar, Button, Heading, Text } from '../../atomos';
 import { Alert, ConfirmDialog, Pager, RowsSkeleton } from '../../moleculas';
 import { usePedido } from '../../hooks';
-import { obtenerColectivos } from '../../api/colectivos.js';
-import { darDeBajaColectivo, fechaCorta, obtenerColectivosDadosDeBaja, obtenerDenuncias } from '../../api/admin.js';
+import { darDeBajaColectivo, obtenerColectivos } from '../../api/colectivos.js';
+import { fechaCorta, obtenerColectivosDadosDeBaja, obtenerDenuncias } from '../../api/admin.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { PantallaCargando, PantallaDeError } from './auxiliares.js';
 import sh from '../../plantillas/disposicion.module.css';

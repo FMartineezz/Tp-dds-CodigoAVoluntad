@@ -7,11 +7,12 @@
  *   await cambiarEstadoDenuncia(id, 'resuelta');
  *   const reportes = await obtenerReportes('nuevo');
  *   await cambiarEstadoReporte(id, 'resuelto');
- *   await darDeBajaColectivo(id);   const bajas = await obtenerColectivosDadosDeBaja();
+ *   const bajas = await obtenerColectivosDadosDeBaja();
  *   await eliminarColaboradora(id);
  * Las listas de colectivos, proyectos y colaboradoras salen de las mismas funciones que usa
- * el resto del sitio (api/colectivos.js, api/proyectos.js, api/organizacion.js).
- * PENDIENTE (login): las rutas /admin/… todavía no están protegidas en el backend.
+ * el resto del sitio (api/colectivos.js, api/proyectos.js, api/organizacion.js), y la baja
+ * de un colectivo es darDeBajaColectivo, de api/colectivos.js.
+ * Las rutas /admin/... las protege el back: solo entra una cuenta con rol admin.
  */
 import { api, sinVacios } from './cliente.js';
 import { aColectivoDeLaVista } from './colectivos.js';
@@ -81,7 +82,7 @@ export async function cambiarEstadoDenuncia(id, estado) {
 
 // ───── Reportes de problemas ─────
 
-// GET /admin/reportes?estado= → los más nuevos primero.
+// GET /admin/reportes?estado → los más nuevos primero.
 export async function obtenerReportes(estado) {
   const { data } = await api.get('/admin/reportes', { params: sinVacios({ estado }) });
   return data.map((r) => ({
@@ -102,11 +103,6 @@ export async function cambiarEstadoReporte(id, estado) {
 
 // ───── Bajas ─────
 
-// DELETE /colectivos/:id → baja lógica: deja de listarse y se borran sus contactos.
-export async function darDeBajaColectivo(id) {
-  await api.delete(`/colectivos/${id}`);
-}
-
 // GET /admin/colectivos/bajas → los colectivos dados de baja, el último primero.
 // fechaDeBaja sale de `updatedAt`: después de la baja el colectivo ya no se modifica.
 export async function obtenerColectivosDadosDeBaja() {
@@ -119,5 +115,5 @@ export async function eliminarColaboradora(id) {
   await api.delete(`/colaboradoras/${id}`);
 }
 
-// Fecha corta para las tablas: «25/11/2026».
+// Fecha corta para las tablas: "25/11/2026".
 export const fechaCorta = (fecha) => fecha.toLocaleDateString('es-AR');

@@ -1,11 +1,14 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/react-in-jsx-scope */
 /**
-- Sesión con Keycloak (rol: null | 'col' | 'org' | 'adm').
+ * Sesión con Keycloak (rol: null | 'col' | 'org' | 'adm').
  *
-- USO: useAuth() → { rol, id, entrar(), salir() }.  <Privada rol="org"> protege una ruta.
+ * USO: useAuth() da { rol, id, usuario, authenticated, perfilCompletado, errorDePerfil, token,
+ *   keycloak, entrar(volver?), salir(), recargarPerfil() }. <Privada rol="org"> protege una ruta.
+ *   <AuthProvider cargando={...}> muestra eso mientras Keycloak confirma la sesión.
+ *   Detalle en docs/SESION.md
  */
-import { createContext, useContext, useEffect, useState, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import keycloak from "../api/keycloack.js";
 
@@ -20,12 +23,14 @@ export const normalizarRol = (rolBackend) => {
   return null;
 };
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ cargando = null, children }) {
   const [isReady, setIsReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [perfilCompletado, setPerfilCompletado] = useState(false);
   const [usuario, setUsuario] = useState(null);
   const [rol, setRol] = useState(null);
+  // true si /auth/estado falló: ComprobarPerfil ofrece reintentar en vez de mandar al registro
+  const [errorDePerfil, setErrorDePerfil] = useState(false);
   const isRun = useRef(false);
 
   // Consulta tu endpoint GET /auth/estado en Express
@@ -41,6 +46,7 @@ export function AuthProvider({ children }) {
     const rolesToken = keycloak.tokenParsed?.realm_access?.roles || [];
     if (rolesToken.some((r) => ["admin", "adm"].includes(r.toLowerCase()))) {
       setPerfilCompletado(true);
+      setErrorDePerfil(false);
       setRol("adm");
       setUsuario(null);
       return { perfilCompletado: true, rol: "adm", datos: null };
@@ -55,7 +61,7 @@ export function AuthProvider({ children }) {
 
       if (response.ok) {
         const data = await response.json();
-        console.log(data);
+        setErrorDePerfil(false);
         setPerfilCompletado(data.perfilCompletado);
         if (data.perfilCompletado) {
           setRol(normalizarRol(data.rol));
@@ -69,6 +75,7 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error("Error al verificar perfil en el backend:", error);
     }
+    setErrorDePerfil(true);
     return null;
   };
 
@@ -95,11 +102,16 @@ export function AuthProvider({ children }) {
       });
   }, []);
 
-  const entrar = () => {
+  /**
+   * Manda al login de Keycloak. A la vuelta pasa x /comprobar-perfil, q reparte a cada uno.
+   * @param {string} [volver] pantalla a la q volver después (la q había pedido Privada)
+   */
+  const entrar = useCallback((volver) => {
+    const consulta = volver ? `?volver=${encodeURIComponent(volver)}` : "";
     keycloak.login({
-      redirectUri: window.location.origin + "/comprobar-perfil",
+      redirectUri: window.location.origin + "/comprobar-perfil" + consulta,
     });
-  };
+  }, []);
 
   const salir = () => {
     setRol(null);
@@ -111,7 +123,7 @@ export function AuthProvider({ children }) {
   };
 
   if (!isReady) {
-    return <PantallaDeCarga />;
+    return cargando;
   }
 
   return (
@@ -124,6 +136,7 @@ export function AuthProvider({ children }) {
         token: keycloak.token,
         authenticated,
         perfilCompletado,
+        errorDePerfil,
         usuario,
         recargarPerfil: cargarEstadoPerfil,
         id: usuario?._id ?? null,
@@ -135,17 +148,6 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(Ctx);
-
-/** Lo que se ve mientras Keycloak confirma la sesión: la misma pantalla que trae index.html,
- *  así no hay salto entre que baja el JS y que arranca React (el CSS está en index.html). */
-function PantallaDeCarga() {
-  return (
-    <div className="pantalla-de-carga" role="status">
-      <span className="pantalla-de-carga__sol" aria-hidden="true">✺</span>
-      Entrando a Código a Voluntad…
-    </div>
-  );
-}
 
 /** Ruta privada: sin sesión va a Ingresar; sin perfil va a Registro; con otro rol va a sin-permiso. */
 export function Privada({ rol, children }) {

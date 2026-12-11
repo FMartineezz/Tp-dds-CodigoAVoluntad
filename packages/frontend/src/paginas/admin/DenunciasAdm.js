@@ -27,7 +27,7 @@ import sh from '../../plantillas/disposicion.module.css';
 export default function DenunciasAdm() {
   // ───── 1. DATOS Y ESTADO ─────
 
-  // ?colectivo=<id> en la dirección: lo pone el botón «Ver denuncias» de ColectivosAdm.
+  // ?colectivo=<id> en la dirección: lo pone el botón "Ver denuncias" de ColectivosAdm.
   const [parametros] = useSearchParams();
   const colectivoId = parametros.get('colectivo') ?? '';
 

@@ -16,7 +16,7 @@
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: proyecto y postulaciones del backend, la pestaña elegida, cuál se
  *      quiere rechazar, si se está enviando y los avisos.
- *      ESPERA Y ERRORES: cargando, «no existe» (404) o aviso de error.
+ *      ESPERA Y ERRORES: cargando, "no existe" (404) o aviso de error.
  *   2. CÁLCULOS: contadores por estado y la lista de la pestaña.
  *   3. ACCIONES: aceptar y confirmar el rechazo (las dos hablan con el backend).
  *   4. LO QUE SE DIBUJA: migas, avisos, pestañas con la tabla y el diálogo de rechazo.
@@ -50,7 +50,6 @@ export default function PostulacionesOrg() {
   // ───── 1. DATOS Y ESTADO ─────
 
   // Lee la parte variable de la dirección: /org/proyectos/6afe…/postulaciones → id = '6afe…'
-  // (ver packages/frontend/docs/GLOSARIO.md → useParams)
   const { id } = useParams();
   // `idColectivo` = el id de la cuenta con sesión (se renombra para no chocar con `id`).
   const { id: idColectivo } = useAuth();
@@ -66,7 +65,7 @@ export default function PostulacionesOrg() {
   const [pestana, setPestana] = useState('pendientes');
 
   // Postulación que se quiere rechazar, o null si no hay ninguna.
-  // Al tocar «Rechazar» se guarda (y se abre el diálogo); al cancelar vuelve a null.
+  // Al tocar "Rechazar" se guarda (y se abre el diálogo); al cancelar vuelve a null.
   const [aRechazar, setARechazar] = useState(null);
 
   // Id de la postulación que se está enviando al backend (o null): su botón muestra espera.
@@ -120,8 +119,7 @@ export default function PostulacionesOrg() {
     (postulacion) => postulacion.estado === estadoDeCadaPestana[pestana]
   );
 
-  // Las tres pestañas con su contador entre paréntesis (plantilla de texto, ver
-  // packages/frontend/docs/GLOSARIO.md → Plantillas de texto).
+  // Las tres pestañas con su contador entre paréntesis.
   const pestanas = [
     { id: 'pendientes', label: `Pendientes (${contarConEstado('pendiente')})` },
     { id: 'aceptadas', label: `Aceptadas (${contarConEstado('aceptada')})` },
@@ -132,7 +130,7 @@ export default function PostulacionesOrg() {
 
   // Le pide al backend que cambie el estado de UNA postulación. Si sale bien muestra
   // `textoExito` y vuelve a pedir la lista; si sale mal, muestra el error del backend.
-  // `async/await`: espera la respuesta antes de seguir (ver packages/frontend/docs/GLOSARIO.md).
+  // `async/await`: espera la respuesta antes de seguir.
   async function resolver(postulacion, nuevoEstado, textoExito) {
     setEnviandoId(postulacion.id);
     setAviso('');
@@ -148,12 +146,12 @@ export default function PostulacionesOrg() {
     }
   }
 
-  // Se ejecuta al tocar «Aceptar»: el backend crea la colaboración (si hay cupo).
+  // Se ejecuta al tocar "Aceptar": el backend crea la colaboración (si hay cupo).
   function alAceptar(postulacion) {
     resolver(postulacion, 'aceptada', `Aceptaste a ${postulacion.persona.nombre}. Ya es parte del equipo.`);
   }
 
-  // Se ejecuta al tocar «Sí, rechazar» en el diálogo.
+  // Se ejecuta al tocar "Sí, rechazar" en el diálogo.
   async function alConfirmarRechazo() {
     const postulacion = aRechazar;
     setARechazar(null);
@@ -266,7 +264,7 @@ export default function PostulacionesOrg() {
         onCancel={() => setARechazar(null)}
         onConfirm={alConfirmarRechazo}
       >
-        <Text>La persona va a ver el estado «Rechazada».</Text>
+        <Text>La persona va a ver el estado "Rechazada".</Text>
       </ConfirmDialog>
     </div>
   );

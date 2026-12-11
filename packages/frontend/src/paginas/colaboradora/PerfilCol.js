@@ -24,10 +24,10 @@
  *   Si el formulario aparece recién cuando ya llegaron los datos, arranca con ellos.
  *
  * Aviso de éxito: cualquier cambio en un campo borra el mensaje de éxito anterior
- * (así no queda un «Cambios guardados» que ya no es cierto).
+ * (así no queda un "Cambios guardados" que ya no es cierto).
  *
  * Foto: se sube apenas se elige (PUT /colaboradoras/:id/foto, ver organismos/SubirFoto), sin
- *   esperar a «Guardar». También se puede pegar el enlace a una foto publicada en otro lado.
+ *   esperar a "Guardar". También se puede pegar el enlace a una foto publicada en otro lado.
  *   Se ve la subida; si no hay, la del enlace; si no, la inicial.
  * PENDIENTE (backend): no hay importación desde LinkedIn ni correo de la cuenta (vendrá con
  *   el login).
@@ -102,7 +102,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
 
   // Todos los campos del perfil juntos en un objeto: texto para los campos, true/false para
   // la casilla `mensajes` y una lista de títulos en `habilidades`. Empiezan con lo que mandó
-  // el backend. (ver packages/frontend/docs/GLOSARIO.md → useState)
+  // el backend.
   const [datos, setDatos] = useState(inicial);
 
   // Contactos privados: array de pares [tipo, dato]. Arrancan con los que ya tenía guardados;
@@ -112,11 +112,11 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
   // URL de la foto subida (null = no subió). Va aparte de `datos`: se guarda sola al elegirla.
   const [fotoSubida, setFotoSubida] = useState(inicial.fotoSubida);
 
-  // true mientras se espera la respuesta del backend (el botón muestra «cargando»).
+  // true mientras se espera la respuesta del backend (el botón muestra "cargando").
   const [guardando, setGuardando] = useState(false);
 
   // Mensaje verde de éxito ('' = no se muestra). Lo pone alGuardar; lo borran los cambios en
-  // los campos y la «x» del aviso.
+  // los campos y la "x" del aviso.
   const [mensajeOk, setMensajeOk] = useState('');
 
   // Error que devolvió el backend al guardar (null = ninguno). Se muestra en un aviso rojo.
@@ -129,7 +129,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
   // ───── 3. ACCIONES ─────
 
   // Devuelve el manejador onChange de un campo: `alCambiarCampo('bio')` se ejecuta cuando
-  // la persona escribe en «bio» (o tilda una casilla). Borra el aviso de éxito anterior.
+  // la persona escribe en "bio" (o tilda una casilla). Borra el aviso de éxito anterior.
   // Casillas: se guarda `checked` (true/false); campos de texto: se guarda `value`.
   function alCambiarCampo(campo) {
     return function (evento) {
@@ -137,7 +137,6 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
       const esCasilla = evento.target.type === 'checkbox';
       const nuevoValor = esCasilla ? evento.target.checked : evento.target.value;
       // `...datos` copia todo lo que había y `[campo]: nuevoValor` cambia solo ese campo
-      // (ver packages/frontend/docs/GLOSARIO.md → Copiar con cambios)
       setDatos({ ...datos, [campo]: nuevoValor });
     };
   }
@@ -154,7 +153,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
     setContactos(contactosNuevos);
   }
 
-  // Se ejecuta al apretar «Guardar cambios». Primero valida; si hay errores corta acá y
+  // Se ejecuta al apretar "Guardar cambios". Primero valida; si hay errores corta acá y
   // no llama al backend. `async` permite esperar la respuesta con `await`.
   async function alGuardar(evento) {
     // evita que el navegador recargue la página (comportamiento normal de un <form>)
@@ -208,7 +207,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
       {/* BLOQUE: encabezado */}
       <Heading level={1}>Mi perfil</Heading>
 
-      {/* Aparece solo si hay un mensaje de éxito (`mensajeOk` no vacío); la «x» lo borra */}
+      {/* Aparece solo si hay un mensaje de éxito (`mensajeOk` no vacío); la "x" lo borra */}
       {mensajeOk && <Alert kind="success" onClose={() => setMensajeOk('')}>{mensajeOk}</Alert>}
       {/* Aparece solo si el backend rechazó el guardado: muestra su mensaje */}
       {errorAlGuardar && (
@@ -218,7 +217,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
       )}
 
       {/* BLOQUE: datos personales — a la izquierda foto (con el enlace al lado), nombre de
-          fantasía, nombre, apellido y pronombres; a la derecha «Sobre vos» y habilidades (que
+          fantasía, nombre, apellido y pronombres; a la derecha "Sobre vos" y habilidades (que
           ocupa el alto de las 4 filas) */}
       <div className={sh.form}>
         <div>
@@ -337,7 +336,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
 
       <hr className={s.separador} />
 
-      {/* BLOQUE: botones finales — guardar (con «cargando» mientras guarda) o cancelar */}
+      {/* BLOQUE: botones finales — guardar (con "cargando" mientras guarda) o cancelar */}
       <div className={sh.formActions}>
         <Button type="submit" loading={guardando}>Guardar cambios</Button>
         <Button as={Link} to="/panel" variant="secondary">Cancelar</Button>

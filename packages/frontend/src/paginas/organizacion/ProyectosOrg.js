@@ -5,8 +5,8 @@
  * Equipo, Finalizar).
  * De dónde salen los datos: del backend (GET /colectivos/:id/proyectos y
  *   GET /colectivos/:id/postulaciones?estado=pendiente, ver api/organizacion.js).
- *   «Finalizar» hace PATCH /proyectos/:id con { finalizado: true }.
- *   PENDIENTE (backend): no existe DELETE /proyectos/:id, por eso no hay botón «Borrar».
+ *   "Finalizar" hace PATCH /proyectos/:id con { finalizado: true }.
+ *   PENDIENTE (backend): no existe DELETE /proyectos/:id, por eso no hay botón "Borrar".
  * Para modificarla: COLUMNA NUEVA: agregá un <th> en <thead> y un <td data-l="Nombre">
  * en cada fila. Botón nuevo: otro <Button> dentro de la celda de acciones.
  *
@@ -28,7 +28,7 @@ import { mensajeDeError } from '../../api/errores.js';
 import {
   actualizarProyecto,
   obtenerPostulacionesDelColectivo,
-  obtenerProyectosDelColectivo,
+  obtenerTodosLosProyectosDelColectivo,
 } from '../../api/organizacion.js';
 import s from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
@@ -36,7 +36,7 @@ import sh from '../../plantillas/disposicion.module.css';
 // Pide a la vez los proyectos del colectivo y sus postulaciones pendientes.
 async function cargarProyectos(colectivoId) {
   const [proyectos, pendientes] = await Promise.all([
-    obtenerProyectosDelColectivo(colectivoId),
+    obtenerTodosLosProyectosDelColectivo(colectivoId),
     obtenerPostulacionesDelColectivo(colectivoId, 'pendiente'),
   ]);
   return { proyectos, pendientes };
@@ -44,7 +44,6 @@ async function cargarProyectos(colectivoId) {
 
 export default function ProyectosOrg() {
   // ───── 1. DATOS Y ESTADO ─────
-  // (ver packages/frontend/docs/GLOSARIO.md → Estado (useState))
 
   // Id del colectivo con sesión.
   const { id } = useAuth();
@@ -56,14 +55,14 @@ export default function ProyectosOrg() {
   // Proyectos y postulaciones pendientes del backend.
   const { cargando, datos, error } = usePedido(() => cargarProyectos(id), [id, version]);
 
-  // Texto del buscador. Empieza vacío; cambia cada vez que se escribe en el campo «Buscar».
+  // Texto del buscador. Empieza vacío; cambia cada vez que se escribe en el campo "Buscar".
   const [busqueda, setBusqueda] = useState('');
 
-  // Filtro de estado: 'todos' | 'abierto' | 'cerrado'. Lo cambia el desplegable «Estado».
+  // Filtro de estado: 'todos' | 'abierto' | 'cerrado'. Lo cambia el desplegable "Estado".
   const [filtroEstado, setFiltroEstado] = useState('todos');
 
   // Proyecto que se quiere finalizar, o null si no hay ninguno.
-  // Al tocar «Finalizar» se guarda el proyecto (y se abre el diálogo); al cancelar vuelve a null.
+  // Al tocar "Finalizar" se guarda el proyecto (y se abre el diálogo); al cancelar vuelve a null.
   const [paraFinalizar, setParaFinalizar] = useState(null);
 
   // true mientras el backend procesa la finalización (el botón del diálogo espera).
@@ -81,7 +80,6 @@ export default function ProyectosOrg() {
 
   // Proyectos que cumplen los dos filtros a la vez: el estado elegido y el texto buscado
   // dentro del título (sin importar mayúsculas ni espacios de los costados).
-  // (.filter, .includes y .trim → packages/frontend/docs/GLOSARIO.md → Métodos de arrays)
   const textoBuscado = busqueda.trim().toLowerCase();
   const proyectosVisibles = proyectos.filter((proyecto) => {
     const cumpleEstado = filtroEstado === 'todos' || proyecto.estado === filtroEstado;
@@ -97,15 +95,15 @@ export default function ProyectosOrg() {
 
   // ───── 3. ACCIONES ─────
 
-  // Se ejecuta al tocar «Sí, finalizar» en el diálogo: le pide al backend que finalice el
+  // Se ejecuta al tocar "Sí, finalizar" en el diálogo: le pide al backend que finalice el
   // proyecto. Si sale bien avisa y vuelve a pedir la lista; si sale mal muestra el error.
-  // `async/await`: espera la respuesta del backend antes de seguir (ver packages/frontend/docs/GLOSARIO.md).
+  // `async/await`: espera la respuesta del backend antes de seguir.
   async function alConfirmarFinalizar() {
     setEnviando(true);
     setErrorAccion('');
     try {
       await actualizarProyecto(paraFinalizar.id, { finalizado: true });
-      setAviso(`Finalizaste «${paraFinalizar.titulo}».`);
+      setAviso(`Finalizaste "${paraFinalizar.titulo}".`);
       setVersion((v) => v + 1); // vuelve a pedir los proyectos
     } catch (e) {
       setErrorAccion(mensajeDeError(e));
@@ -116,7 +114,7 @@ export default function ProyectosOrg() {
     }
   }
 
-  // Devuelve lo que va en la celda «Postulaciones» de un proyecto.
+  // Devuelve lo que va en la celda "Postulaciones" de un proyecto.
   function celdaDePostulaciones(proyecto) {
     const cantidad = pendientesDe(proyecto);
     return (
@@ -175,7 +173,7 @@ export default function ProyectosOrg() {
                   >
                     Equipo
                   </Button>
-                  {/* «Finalizar» solo si todavía no está finalizado (no se puede reabrir). */}
+                  {/* "Finalizar" solo si todavía no está finalizado (no se puede reabrir). */}
                   {!proyecto.finalizado && (
                     <Button variant="danger" onClick={() => setParaFinalizar(proyecto)}>
                       Finalizar

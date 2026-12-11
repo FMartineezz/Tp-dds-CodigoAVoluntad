@@ -1,72 +1,68 @@
-// src/components/ComprobarPerfil.jsx
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import keycloak from "../../api/keycloack.js";
-import { normalizarRol, useAuth } from "../../contexto/Auth.js";
+/* eslint-disable react/react-in-jsx-scope */
+/**
+ * PANTALLA ComprobarPerfil
+ * Ruta: /comprobar-perfil   ·   Quién la ve: quien vuelve del login de Keycloak
+ * Qué muestra: nada propio, reparte. Sin perfil va al registro; con perfil, a la pantalla
+ * de ?volver= o al inicio de su rol. Si /auth/estado falló, un aviso con "Reintentar".
+ * No pide nada: el estado del perfil ya lo trajo AuthProvider al arrancar la sesión.
+ */
+import { useState } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { Button } from "../../atomos";
+import { useAuth } from "../../contexto";
+import { Alert, PageSkeleton } from "../../moleculas";
+import sh from "../../plantillas/disposicion.module.css";
 
-const ComprobarPerfil = () => {
-  const navigate = useNavigate();
-  const [error, setError] = useState(null);
-  const { rol } = useAuth();
-  useEffect(() => {
-    const verificarUsuario = async () => {
-      // Si por alguna razón llegó sin sesión activa, lo mandamos a ingresar
-      if (!keycloak.authenticated || !keycloak.token) {
-        navigate("/ingresar", { replace: true });
-        return;
-      }
+// Pantalla de inicio de cada rol
+const INICIO = { col: "/panel", org: "/org", adm: "/admin" };
 
-      try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/estado`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${keycloak.token}`,
-            "Content-Type": "application/json",
-          },
-        });
+/**
+ * A dónde mandar a alguien q ya tiene sesión.
+ * @param {{ perfilCompletado: boolean, rol: string|null }} sesion lo q da useAuth()
+ * @param {string|null} volver ruta q había pedido antes del login
+ * @returns {string} la ruta de destino
+ */
+function destino({ perfilCompletado, rol }, volver) {
+  if (!perfilCompletado) return "/registro";
+  // solo rutas de este sitio: "//otro.com" sería un salto a otro dominio
+  if (volver?.startsWith("/") && !volver.startsWith("//")) return volver;
+  return INICIO[rol] ?? "/sin-permiso";
+}
 
-        if (!response.ok) {
-          throw new Error("No se pudo verificar el estado del perfil");
-        }
+export default function ComprobarPerfil() {
+  const sesion = useAuth();
+  const [params] = useSearchParams();
+  const [reintentando, setReintentando] = useState(false);
 
-        const data = await response.json();
+  /** Vuelve a pedir /auth/estado. Si sale bien, el próximo render ya redirige. */
+  const reintentar = async () => {
+    setReintentando(true);
+    await sesion.recargarPerfil();
+    setReintentando(false);
+  };
 
-        // Primer ingreso -> va a elegir si es Colaboradora o Colectivo
-        if (!data.perfilCompletado) {
-          navigate("/registro", { replace: true });
-          return;
-        }
-        // Ya tiene cuenta activa -> va directo a su panel
-        if (normalizarRol(data.rol) == "col") {
-          navigate("/panel", { replace: true });
-          return;
-        }
-        if (normalizarRol(data.rol) == "org") {
-          navigate("/org", { replace: true });
-          return;
-        }
-        // Si perfilCompletado es true pero rol vino null, hubo un desajuste en el nombre del campo
-        console.error("Perfil completado pero rol no reconocido:", rol);
-        navigate("/sin-permiso", { replace: true });
-      } catch (err) {
-        console.error(err);
-        setError("Hubo un problema al verificar tu cuenta. Intentá nuevamente.");
-      }
-    };
+  if (!sesion.authenticated) return <Navigate to="/ingresar" replace />;
 
-    verificarUsuario();
-  }, [navigate]);
-
-  if (error) {
+  if (reintentando) {
     return (
-      <div>
-        <p>{error}</p>
-        <button onClick={() => window.location.reload()}>Reintentar</button>
+      <div className={`container ${sh.page}`}>
+        <PageSkeleton />
       </div>
     );
   }
 
-  return <div>Verificando tu cuenta...</div>;
-};
+  if (sesion.errorDePerfil) {
+    return (
+      <div className={`container ${sh.page}`}>
+        <Alert kind="error" title="No pudimos comprobar tu cuenta">
+          Puede ser un problema de conexión. Probá de nuevo en un rato.
+        </Alert>
+        <div>
+          <Button onClick={reintentar}>Reintentar</Button>
+        </div>
+      </div>
+    );
+  }
 
-export default ComprobarPerfil;
+  return <Navigate to={destino(sesion, params.get("volver"))} replace />;
+}

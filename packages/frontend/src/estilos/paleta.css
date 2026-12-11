@@ -2,8 +2,8 @@
    PALETA  ·  el ÚNICO archivo del sitio que contiene colores hex
    =====================================================================
    Cambiás un hex acá y cambia en TODO el sitio (botones, tarjetas, avisos,
-   fondos, bordes, íconos, sombras…). Ningún otro archivo escribe un hex:
-   todos usan estas variables, directa o indirectamente.
+   fondos, bordes, íconos, sombras…). Ningún otro CSS escribe un hex:
+   todos usan estas variables a través de colores-semanticos.css.
 
    Cómo está organizada la paleta
      • Cada color tiene un número de intensidad: 100 muy claro … 900 muy oscuro.
@@ -46,5 +46,9 @@
   --orange-500: #e8843a; /* gráficos: postulaciones rechazadas. SOLO relleno (con borde de tinta), no texto */
 
   /* ---------- VERDE ---------- */
-  --green-700: #17632f;  /* positivo: Abierto, Aceptada, éxito, hover de «Aceptar» */
+  --green-700: #17632f;  /* positivo: Abierto, Aceptada, éxito, hover de "Aceptar" */
+
+  /* ---------- ACCESIBILIDAD: solo los usan las mejoras de accesibilidad.css ---------- */
+  --white: #ffffff;      /* números sobre el tramo verde del gráfico con texturas */
+  --red-050: #fff8f2;    /* fondo apenas rosado de un campo con error */
 }

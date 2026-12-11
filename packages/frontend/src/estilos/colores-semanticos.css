@@ -3,6 +3,7 @@
    =====================================================================
    Los componentes usan SOLO estas variables (--color-*), nunca la paleta
    directa. Así podés cambiar el "rol" sin tocar los componentes.
+   Si un componente necesita un color q no tiene rol, primero sumá el rol acá.
 
    Dos formas de cambiar la apariencia:
      1) Cambiar un hex  →  paleta.css  (cambia todo lo que use ese color).
@@ -15,6 +16,11 @@
   --color-surface: var(--paper-100);     /* tarjetas, formularios, paneles */
   --color-inverse-bg: var(--ink-900);    /* bloques oscuros: pie, encabezado de tabla, botón principal */
   --color-inverse-text: var(--paper-200);/* texto sobre los bloques oscuros */
+  --color-on-strong: var(--paper-100);   /* texto e íconos sobre fondos llenos (acento, peligro, éxito, tinta) */
+  --color-backdrop: color-mix(in srgb, var(--ink-900) 60%, transparent); /* fondo detrás de un diálogo */
+  --color-shadow: color-mix(in srgb, var(--ink-900) 14%, transparent);   /* sombra de impresión */
+  --color-skeleton: var(--paper-300);    /* bloques de carga */
+  --color-skeleton-shine: var(--paper-100); /* brillo q recorre los bloques de carga */
 
   /* Texto y bordes */
   --color-text: var(--ink-900);          /* texto principal */
@@ -23,6 +29,7 @@
 
   /* Acciones y estados de interfaz */
   --color-accent: var(--blue-600);       /* enlaces, avance, botón principal con sesión, selección */
+  --color-accent-hover: var(--blue-800); /* botón principal con sesión al pasar el mouse */
   --color-focus: var(--blue-600);        /* aro de foco al navegar con teclado */
   --color-hover: var(--sand-200);        /* fondo al pasar el mouse */
   --color-selected: var(--sand-200);     /* fondo del elemento elegido (chat, fila…) */
@@ -32,10 +39,26 @@
   --color-success: var(--green-700);     /* positivo */
   --color-danger: var(--red-700);        /* error / destructivo */
   --color-warning: var(--yellow-400);    /* advertencia (único uso del amarillo) */
+  --color-warning-bg: var(--yellow-100); /* fondo de avisos y barras de advertencia */
+  --color-notification: var(--red-700);  /* contadores de no leídos */
   --color-print: var(--red-500);         /* decoración "tinta roja" (subrayados, números grandes) */
+  --color-print-secondary: var(--blue-600); /* segunda tinta decorativa, la azul */
+  --color-stamp: var(--red-700);         /* sello girado */
 
-  /* Resultado de una postulación (gráfico de «La plataforma en números») */
+  /* Resultado de una postulación (gráfico de "La plataforma en números") */
   --color-aceptada: var(--green-700);
   --color-pendiente: var(--yellow-400);
   --color-rechazada: var(--orange-500);
+
+  /* Accesibilidad: los usan solo las mejoras de accesibilidad.css */
+  --color-a11y-numero-claro: var(--white);    /* cantidad escrita sobre el tramo verde */
+  --color-a11y-numero-oscuro: var(--ink-900); /* cantidad sobre los tramos amarillo y naranja */
+  --color-a11y-rayas: color-mix(in srgb, var(--ink-900) 45%, transparent);         /* tramo de pendientes */
+  --color-a11y-puntos: color-mix(in srgb, var(--ink-900) 55%, transparent);        /* tramo de rechazadas */
+  --color-a11y-rayas-suaves: color-mix(in srgb, var(--ink-900) 14%, transparent);  /* estado descartado */
+  --color-a11y-rayas-claras: color-mix(in srgb, var(--white) 18%, transparent);    /* rayas sobre la insignia roja */
+  --color-a11y-campo-error: var(--red-050);   /* fondo de un campo con error */
+  --color-a11y-borde: var(--ink-900);         /* bordes q distinguen cada estado */
+  --color-a11y-rechazada: var(--red-700);     /* insignia de rechazada */
+  --color-a11y-hueco-doble: var(--paper-200); /* hueco del borde doble de cerrado y finalizado */
 }

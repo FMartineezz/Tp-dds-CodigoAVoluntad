@@ -4,7 +4,7 @@
  * USO: const { cargando, notificaciones } = useNotificaciones();
  *   → notificaciones = [{ id, texto, cuando }]   ([] si no hay sesión o si falló el pedido)
  * Cada rol tiene su endpoint: colaborador GET /colaboradoras/:id/notificaciones y
- * organización GET /colectivos/:id/notificaciones. Lo usan la campana y «Última actividad».
+ * organización GET /colectivos/:id/notificaciones. Lo usan la campana y "Última actividad".
  */
 import { useAuth } from '../contexto/Auth.js';
 import { usePedido } from './usePedido.js';

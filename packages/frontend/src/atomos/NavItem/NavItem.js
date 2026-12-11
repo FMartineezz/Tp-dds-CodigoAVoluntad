@@ -2,7 +2,7 @@
  * Ítem de menú de la barra de navegación.
  *
  * USO: <NavItem as={NavLink} to="/proyectos">Proyectos</NavItem>  (NavLink marca la página actual solo).
- * SI LO CAMBIÁS O SACÁS: Se usa dentro de Navbar. El subrayado de 'página actual' sale de --red-500.
+ * SI LO CAMBIÁS O SACÁS: Se usa dentro de Navbar. El subrayado de 'página actual' sale de --color-print.
  *
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Para agregar un ítem al menú NO toques este archivo: agregá una fila en plantillas/menus.js.

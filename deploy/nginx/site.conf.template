@@ -29,7 +29,7 @@ server {
 
     client_max_body_size 10m;
 
-    # ----- Backend: /api/xxx  ->  backend:3000/xxx  (se quita el prefijo /api) -----
+    # ----- Backend: /api/xxx  →  backend:3000/xxx  (se quita el prefijo /api) -----
     location = /api {
         return 301 /api/;
     }
@@ -41,7 +41,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # ----- Keycloak: /auth/xxx  ->  keycloak:8080/auth/xxx (el prefijo se conserva) -----
+    # ----- Keycloak: /auth/xxx  →  keycloak:8080/auth/xxx (el prefijo se conserva) -----
     location /auth/ {
         proxy_pass http://keycloak:8080;
         proxy_set_header Host              $host;

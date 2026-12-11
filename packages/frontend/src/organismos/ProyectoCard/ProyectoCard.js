@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 import { Button, Progress, StatusBadge, Tag } from '../../atomos';
 import { Ticket, TicketRow } from '../../moleculas';
 
-// Número corto para la etiqueta «Proyecto #…». Los ids del backend son ObjectId de 24
+// Número corto para la etiqueta "Proyecto #…". Los ids del backend son ObjectId de 24
 // caracteres (ej. '6afe36dd7209c9e0efb5a619'): se muestran solo los últimos 6 ('b5a619').
 // Si el id es corto (datos de prueba numéricos), se rellena con ceros: 7 → '007'.
 function numeroCorto(id) {

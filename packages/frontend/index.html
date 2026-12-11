@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Código a Voluntad · Plantillas</title>
+    <title>Código a Voluntad</title>
     <script>
       // Aplica las mejoras de accesibilidad guardadas antes de dibujar, así no parpadea
       // (después las maneja contexto/Accesibilidad.js con la misma clave).
@@ -13,43 +13,9 @@
         if (Array.isArray(guardadas)) document.documentElement.dataset.accesibilidad = guardadas.join(' ');
       } catch (e) {}
     </script>
-    <style>
-      /* Pantalla de carga: se ve mientras baja el JS y mientras Keycloak confirma la sesión
-         (la misma marca la dibuja PantallaDeCarga en contexto/Auth.js). Los colores van
-         escritos acá porque los tokens de estilos/ todavía no cargaron. */
-      .pantalla-de-carga {
-        min-height: 100vh;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 1rem;
-        background: #efe6d2;
-        color: #14110f;
-        font: 600 0.9375rem / 1.4 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-      }
-      .pantalla-de-carga__sol {
-        display: block; /* un elemento inline no se puede girar */
-        font-size: 5rem;
-        line-height: 1;
-        color: #e0583f;
-        animation: girar-sol 2.4s linear infinite;
-      }
-      @keyframes girar-sol { to { transform: rotate(360deg); } }
-      /* con menos movimiento el sol no se apaga (avisa que algo carga): gira más lento */
-      @media (prefers-reduced-motion: reduce) { .pantalla-de-carga__sol { animation-duration: 8s; } }
-      :root[data-accesibilidad~='animaciones'] .pantalla-de-carga__sol { animation-duration: 8s; }
-      :root[data-accesibilidad~='texto'] .pantalla-de-carga { font-size: 1.15rem; }
-    </style>
   </head>
   <body>
-    <div id="root">
-      <div class="pantalla-de-carga" role="status">
-        <span class="pantalla-de-carga__sol" aria-hidden="true">✺</span>
-        Entrando a Código a Voluntad…
-      </div>
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

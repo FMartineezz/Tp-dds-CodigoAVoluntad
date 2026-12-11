@@ -2,12 +2,12 @@
  * PANTALLA BuscarColaboradoras
  * Ruta: /org/colaboradoras   ·   Quién la ve: Organización
  * Qué muestra: Colaboradoras de la plataforma, página por página, o solo las que encajan
- * con un perfil de mis proyectos. Quien desactivó mensajes no muestra «Enviar mensaje».
+ * con un perfil de mis proyectos. Quien desactivó mensajes no muestra "Enviar mensaje".
  * De dónde salen los datos: GET /colaboradoras?pagina=&limite= o, si se elige un perfil,
  *   GET /proyectos/:idProyecto/perfiles/:idPerfil/colaboradoras-acordes (paginado).
  *   Los perfiles del filtro salen de mis proyectos (GET /colectivos/:id/proyectos).
- *   Filtros de «Todos los colaboradores»: nombre, habilidad y «solo quienes aceptan
- *   mensajes» (GET /colaboradoras?busqueda=&habilidad=&aceptaMensajes=true). Los resuelve el
+ *   Filtros de "Todos los colaboradores": nombre, habilidad y "solo quienes aceptan
+ *   mensajes" (GET /colaboradoras?busqueda=&habilidad=&aceptaMensajes=true). Los resuelve el
  *   backend, así la paginación sigue contando bien. El endpoint de acordes no los acepta:
  *   con un perfil elegido se deshabilitan.
  * Para modificarla: COLUMNA NUEVA: <th> + <td data-l="…">.
@@ -29,7 +29,7 @@ import { mensajeDeError } from '../../api/errores.js';
 import {
   obtenerColaboradoras,
   obtenerColaboradorasAcordes,
-  obtenerProyectosDelColectivo,
+  obtenerTodosLosProyectosDelColectivo,
 } from '../../api/organizacion.js';
 import s from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
@@ -41,7 +41,7 @@ const POR_PAGINA = 10;
 const FILTROS_VACIOS = { busqueda: '', habilidad: '', aceptaMensajes: false };
 
 // Pide la página `pagina`: de todas las personas (con los filtros), o de las acordes al
-// perfil elegido. `perfilElegido` es 'todas' o un texto «idProyecto|idPerfil».
+// perfil elegido. `perfilElegido` es 'todas' o un texto "idProyecto|idPerfil".
 function pedirPagina(perfilElegido, pagina, filtros) {
   if (perfilElegido === 'todas') return obtenerColaboradoras({ pagina, limite: POR_PAGINA, ...filtros });
   const [proyectoId, perfilId] = perfilElegido.split('|');
@@ -50,16 +50,15 @@ function pedirPagina(perfilElegido, pagina, filtros) {
 
 export default function BuscarColaboradoras() {
   // ───── 1. DATOS Y ESTADO ─────
-  // (ver packages/frontend/docs/GLOSARIO.md → Estado (useState))
   const { id } = useAuth();
 
-  // Perfil elegido en el filtro: 'todas' o «idProyecto|idPerfil». Lo cambia el desplegable.
+  // Perfil elegido en el filtro: 'todas' o "idProyecto|idPerfil". Lo cambia el desplegable.
   const [perfilElegido, setPerfilElegido] = useState('todas');
 
   // Número de página (empieza en 1). La cambia el paginador y vuelve a 1 al cambiar el filtro.
   const [pagina, setPagina] = useState(1);
 
-  // Nombre, habilidad y «acepta mensajes» (ver FILTROS_VACIOS).
+  // Nombre, habilidad y "acepta mensajes" (ver FILTROS_VACIOS).
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   // El nombre viaja recién cuando deja de escribir, no en cada tecla.
   const busquedaDemorada = useDemorado(filtros.busqueda);
@@ -67,7 +66,7 @@ export default function BuscarColaboradoras() {
   const { datos: habilidades } = usePedido(() => obtenerHabilidades(), []);
 
   // Mis proyectos (para armar las opciones del filtro). Se piden una sola vez.
-  const { datos: misProyectos } = usePedido(() => obtenerProyectosDelColectivo(id), [id]);
+  const { datos: misProyectos } = usePedido(() => obtenerTodosLosProyectosDelColectivo(id), [id]);
 
   // La página de colaboradoras. Se vuelve a pedir cuando cambia el filtro o la página.
   const { cargando, datos: resultado, error } = usePedido(
@@ -83,7 +82,7 @@ export default function BuscarColaboradoras() {
   // ───── 2. CÁLCULOS ─────
 
   // Opciones del filtro: una por cada perfil de cada proyecto abierto.
-  // (.flatMap = .map que «aplana»: devuelve una sola lista con los perfiles de todos)
+  // (.flatMap = .map que "aplana": devuelve una sola lista con los perfiles de todos)
   const opcionesDePerfil = (misProyectos ?? [])
     .filter((proyecto) => proyecto.estado === 'abierto')
     .flatMap((proyecto) =>
@@ -117,7 +116,7 @@ export default function BuscarColaboradoras() {
   }
 
   // Botón de la derecha de cada fila. Si acepta mensajes y hay un proyecto elegido:
-  // «Enviar mensaje» (abre Mensajes con esa persona y ese proyecto). Si no: «Ver perfil»
+  // "Enviar mensaje" (abre Mensajes con esa persona y ese proyecto). Si no: "Ver perfil"
   // (desde el perfil se elige el proyecto para escribirle).
   function accionDe(colaboradora) {
     if (colaboradora.mensajes && proyectoDelFiltro) {
@@ -182,7 +181,7 @@ export default function BuscarColaboradoras() {
                 </span>
               </td>
               <td data-l="Mensajes">
-                {/* Si acepta mensajes dice «Habilitados»; si no, «Deshabilitados» con candado. */}
+                {/* Si acepta mensajes dice "Habilitados"; si no, "Deshabilitados" con candado. */}
                 {colaboradora.mensajes ? (
                   'Habilitados'
                 ) : (

@@ -63,8 +63,7 @@ function buscar(mapa, clave, entidad) {
 }
 
 // Ids fijos para colectivos y colaboradoras: con la misma semilla, cada cuenta tiene siempre el
-// mismo id aunque se vuelva a sembrar. Así el front puede entrar con una cuenta de demo conocida
-// (VITE_DEMO_COLECTIVO_ID / VITE_DEMO_COLABORADORA_ID) y los enlaces no se rompen al resembrar.
+// mismo id aunque se vuelva a sembrar, y los enlaces no se rompen al resembrar.
 // Colectivo n.º 1 → "c00000000000000000000001"; colaboradora n.º 5 → "a00000000000000000000005".
 export const idFijo = (letra, numero) => letra + numero.toString(16).padStart(23, "0");
 

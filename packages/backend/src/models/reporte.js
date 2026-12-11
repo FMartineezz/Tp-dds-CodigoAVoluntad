@@ -5,7 +5,7 @@ export const TipoReporte = Object.freeze({
   OTRO: "otro",
 });
 
-/** En qué anda el reporte para el equipo administrativo. Todo reporte nace «nuevo». */
+/** En qué anda el reporte para el equipo administrativo. Todo reporte nace "nuevo". */
 export const EstadoReporte = Object.freeze({
   NUEVO: "nuevo",
   EN_REVISION: "en_revision",

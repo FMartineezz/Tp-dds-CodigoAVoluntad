@@ -1,7 +1,7 @@
 /**
  * PANTALLA ProyectosCol
  * Ruta: /panel/proyectos   ·   Quién la ve: Colaboradora
- * Qué muestra: Proyectos en los que participo, separados en «En curso» y «Finalizados».
+ * Qué muestra: Proyectos en los que participo, separados en "En curso" y "Finalizados".
  *   Desvincularse (permanente) de uno en curso o valorar al colectivo de uno finalizado.
  * De dónde salen los datos: del backend (api/colaboradora.js):
  *   · obtenerMisColaboraciones → GET /colaboradoras/:id/colaboraciones + valoraciones
@@ -12,25 +12,25 @@
  *
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: el pedido de colaboraciones, y lo necesario para los dos diálogos
- *      (desvincularse / valorar), el «enviando» y los avisos de resultado o de error.
+ *      (desvincularse / valorar), el "enviando" y los avisos de resultado o de error.
  *   2. CÁLCULOS: separa en curso / finalizados y arma el botón final de cada tarjeta.
  *   3. ACCIONES: desvincularse y confirmar una valoración (pedidos al backend).
  *   4. LO QUE SE DIBUJA: título, avisos, las dos listas de tarjetas y los dos diálogos.
  *
- * Cómo se decide el botón de cada tarjeta (siempre hay «Ver proyecto»; se suma uno más):
- *   - proyecto en curso (no finalizado): «Desvincularme»;
- *   - proyecto finalizado y todavía sin valorar: «Valorar al colectivo»;
- *   - proyecto finalizado y ya valorado: la etiqueta «Valoración enviada».
+ * Cómo se decide el botón de cada tarjeta (siempre hay "Ver proyecto"; se suma uno más):
+ *   - proyecto en curso (no finalizado): "Desvincularme";
+ *   - proyecto finalizado y todavía sin valorar: "Valorar al colectivo";
+ *   - proyecto finalizado y ya valorado: la etiqueta "Valoración enviada".
  *
  * GET /colaboradoras/:id/colaboraciones trae el historial completo: también las anónimas
- *   (con la etiqueta «Anónima») y las dadas de baja, que van a «Finalizados».
+ *   (con la etiqueta "Anónima") y las dadas de baja, que van a "Finalizados".
  */
 
 // ───── Imports ─────
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Heading, Tag, Text } from '../../atomos';
-import { Alert, CardsSkeleton, ConfirmDialog, Grid, TicketRow } from '../../moleculas';
+import { Button, Grid, Heading, Tag, Text } from '../../atomos';
+import { Alert, CardsSkeleton, ConfirmDialog, TicketRow } from '../../moleculas';
 import { ProyectoCard, ValoracionDialog } from '../../organismos';
 import { useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
@@ -48,24 +48,24 @@ export default function ProyectosCol() {
   // cambiarlo vuelve a pedir la lista al backend (así se ve lo que quedó guardado).
   const [vuelta, setVuelta] = useState(0);
 
-  // Pide las colaboraciones de la persona. `datos: colaboraciones` = «lo que viene en
-  // `datos` guardalo con el nombre `colaboraciones`».
+  // Pide las colaboraciones de la persona. `datos: colaboraciones` = "lo que viene en
+  // `datos` guardalo con el nombre `colaboraciones`".
   const { cargando, datos: colaboraciones, error } = usePedido(
     () => obtenerMisColaboraciones(id),
     [id, vuelta]
   );
 
   // Colaboración de la que se quiere salir (null = ninguna, diálogo cerrado).
-  // La pone «Desvincularme» y la borra «Cancelar» o confirmar.
+  // La pone "Desvincularme" y la borra "Cancelar" o confirmar.
   const [deBaja, setDeBaja] = useState(null);
 
   // Colaboración (de un proyecto finalizado) que se quiere valorar (null = diálogo cerrado).
   const [aValorar, setAValorar] = useState(null);
 
-  // true mientras se espera la respuesta del backend a una acción (botón «cargando»).
+  // true mientras se espera la respuesta del backend a una acción (botón "cargando").
   const [enviando, setEnviando] = useState(false);
 
-  // Texto del aviso verde de resultado ('' = no se muestra). Lo borra la «x» del aviso.
+  // Texto del aviso verde de resultado ('' = no se muestra). Lo borra la "x" del aviso.
   const [aviso, setAviso] = useState('');
 
   // Error de la última acción (null = sin error). Se muestra en un aviso rojo.
@@ -75,9 +75,9 @@ export default function ProyectosCol() {
 
   // Mientras carga (o si falló), `colaboraciones` es null: `?? []` usa una lista vacía.
   const lista = colaboraciones ?? [];
-  // .filter se queda con las que cumplen (ver packages/frontend/docs/GLOSARIO.md → Métodos de arrays).
+  // .filter se queda con las que cumplen.
   // En curso: sigue activa y el proyecto no terminó. El resto (proyecto finalizado o
-  // colaboración dada de baja) va a «Finalizados», donde se puede valorar al colectivo.
+  // colaboración dada de baja) va a "Finalizados", donde se puede valorar al colectivo.
   const sigueEnCurso = (c) => c.activa && !c.proyecto.finalizado;
   const enCurso = lista.filter(sigueEnCurso);
   const finalizadas = lista.filter((c) => !sigueEnCurso(c));
@@ -127,7 +127,7 @@ export default function ProyectosCol() {
 
   // ───── 3. ACCIONES ─────
 
-  // Se ejecuta al confirmar «Sí, desvincularme»: pide la baja al backend. Si sale bien,
+  // Se ejecuta al confirmar "Sí, desvincularme": pide la baja al backend. Si sale bien,
   // avisa y vuelve a pedir la lista; si sale mal, muestra el mensaje del backend.
   // `async` permite usar `await` adentro: la función espera la respuesta del backend antes de
   // seguir. Si el backend responde con error, salta al bloque `catch`.
@@ -136,8 +136,8 @@ export default function ProyectosCol() {
     setErrorDeAccion(null);
     try {
       await darseDeBaja(deBaja.id);
-      // `«${…}»` es una plantilla de texto: mete el título dentro de la frase
-      setAviso(`Te desvinculaste de «${deBaja.proyecto.titulo}».`);
+      // `"${…}"` es una plantilla de texto: mete el título dentro de la frase
+      setAviso(`Te desvinculaste de "${deBaja.proyecto.titulo}".`);
       setVuelta((v) => v + 1);
     } catch (e) {
       setErrorDeAccion(e);
@@ -210,7 +210,7 @@ export default function ProyectosCol() {
       {/* `!!deBaja` convierte el objeto (o null) en true/false; `deBaja?.` evita leer de null */}
       <ConfirmDialog
         open={!!deBaja}
-        title={`¿Desvincularte de «${deBaja?.proyecto.titulo ?? ''}»?`}
+        title={`¿Desvincularte de "${deBaja?.proyecto.titulo ?? ''}"?`}
         danger
         loading={enviando}
         confirmLabel="Sí, desvincularme"

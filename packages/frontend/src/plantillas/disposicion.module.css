@@ -9,9 +9,9 @@
 .column { display: grid; gap: var(--space-4); align-content: start; }
 .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
 .spaceBetween { justify-content: space-between; }
-.bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-4) var(--space-5); background: var(--yellow-100); border: var(--border-thin); border-radius: var(--radius); }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-4) var(--space-5); background: var(--color-warning-bg); border: var(--border-thin); border-radius: var(--radius); }
 .bar > span { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: 600; }
-.bar > span::before { content: '!'; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; background: var(--yellow-400); border: var(--border); border-radius: 50%; font-weight: 800; line-height: 1; }
+.bar > span::before { content: '!'; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; background: var(--color-warning); border: var(--border); border-radius: 50%; font-weight: 800; line-height: 1; }
 .barInfo { background: var(--color-hover); }
 .barInfo > span::before { content: none; }
 

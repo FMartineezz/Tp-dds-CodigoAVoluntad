@@ -11,4 +11,4 @@
   color: var(--color-text);
   text-decoration: none;
 }
-.star { color: var(--red-500); }
+.star { color: var(--color-print); }

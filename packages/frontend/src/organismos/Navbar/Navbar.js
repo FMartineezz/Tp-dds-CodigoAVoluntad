@@ -1,5 +1,5 @@
 /**
- * Barra de navegación. En móvil se colapsa detrás del botón «Menú».
+ * Barra de navegación. En móvil se colapsa detrás del botón "Menú".
  *
  * USO: logo (slot), actions (slot, va a la derecha), children = los <NavItem/> del centro.
  * SI LO CAMBIÁS O SACÁS: Layout en 3 columnas: logo | menú centrado | acciones. Si cambiás grid-template-columns en Navbar.module.css se mueve todo.

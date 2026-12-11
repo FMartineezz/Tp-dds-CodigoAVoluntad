@@ -1,5 +1,8 @@
 # contexto/ · Contexto
 
-Estado global: sesión (rol) y modo daltónico. `Privada` protege rutas.
+Estado global de la aplicación:
 
-Cuando haya login real se cambia solo este archivo.
+- `Auth.js`: sesión de Keycloak, rol (`col`, `org` o `adm`) e id de la cuenta. Exporta `AuthProvider`, `useAuth` y `Privada`, que protege rutas por rol.
+- `Accesibilidad.js`: mejoras de accesibilidad activas, guardadas en `localStorage`. Exporta `AccesibilidadProvider` y `useAccesibilidad`.
+
+Detalle en `docs/SESION.md` y `docs/ACCESIBILIDAD.md`.

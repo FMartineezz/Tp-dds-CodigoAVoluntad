@@ -12,7 +12,7 @@
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: la denuncia (del backend), si se está guardando, si está abierto el
  *      diálogo de baja y los avisos.
- *      ESPERA Y ERRORES: cargando, «no existe» (404) o aviso de error.
+ *      ESPERA Y ERRORES: cargando, "no existe" (404) o aviso de error.
  *   2. CÁLCULOS: a qué estados se puede pasar desde el actual.
  *   3. ACCIONES: cambiar el estado y dar de baja al colectivo.
  *   4. LO QUE SE DIBUJA: migas, avisos, texto de la denuncia, datos, botones de estado,
@@ -23,7 +23,8 @@ import { Link, useParams } from 'react-router-dom';
 import { Button, Heading, Text } from '../../atomos';
 import { Alert, ConfirmDialog, Crumbs } from '../../moleculas';
 import { usePedido } from '../../hooks';
-import { cambiarEstadoDenuncia, darDeBajaColectivo, fechaCorta, obtenerDenuncia } from '../../api/admin.js';
+import { cambiarEstadoDenuncia, fechaCorta, obtenerDenuncia } from '../../api/admin.js';
+import { darDeBajaColectivo } from '../../api/colectivos.js';
 import { esError, mensajeDeError } from '../../api/errores.js';
 import { NOMBRES_DE_CONTACTO } from '../../api/colaboradora.js';
 import { NoEncontrado } from '../sistema/Errores.js';
@@ -32,7 +33,7 @@ import s from './Admin.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
 // Botones para cambiar el estado: estado al que pasa → texto y variante del botón.
-// «Pendiente» no está: el backend no deja volver una denuncia a pendiente.
+// "Pendiente" no está: el backend no deja volver una denuncia a pendiente.
 const BOTONES = {
   en_revision: { texto: 'Marcar en revisión', variant: 'secondary' },
   resuelta: { texto: 'Marcar resuelta', variant: 'success' },
@@ -49,7 +50,7 @@ export default function DenunciaAdm() {
 
   // Estado al que se está pasando (su botón muestra espera), o null.
   const [guardando, setGuardando] = useState(null);
-  // true = el diálogo «¿Dar de baja?» está abierto.
+  // true = el diálogo "¿Dar de baja?" está abierto.
   const [bajaAbierta, setBajaAbierta] = useState(false);
   const [dandoDeBaja, setDandoDeBaja] = useState(false);
   const [aviso, setAviso] = useState('');

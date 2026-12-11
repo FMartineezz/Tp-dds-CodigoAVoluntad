@@ -5,7 +5,7 @@
 .oscuro { background: var(--color-inverse-bg); color: var(--color-inverse-text); border-left: var(--border); }
 /* Las dos opciones se pintan igual al pasar el mouse o con el foco */
 .claro:hover, .claro:focus-visible,
-.oscuro:hover, .oscuro:focus-visible { background: var(--sand-400); color: var(--ink-900); }
+.oscuro:hover, .oscuro:focus-visible { background: var(--color-fill); color: var(--color-text); }
 .contenido { display: grid; gap: var(--space-5); max-width: 30rem; justify-self: center; width: 100%; }
 .opcion { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
 .titulo { font-size: clamp(2.6rem, 1rem + 5vw, 5.5rem); line-height: 0.95; color: inherit; }

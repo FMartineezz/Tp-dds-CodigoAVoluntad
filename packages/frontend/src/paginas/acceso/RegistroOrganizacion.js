@@ -6,9 +6,9 @@
  * Adónde van los datos: POST /colectivos (ver api/colectivos.js). Tipo y ubicación se
  *   eligen de las listas que acepta el backend (en api/colectivos.js: TIPOS y UBICACIONES).
  *   Si el backend rechaza algo (por ejemplo, nombre repetido), su mensaje se ve arriba.
- *   Si sale bien, se abre la sesión con el colectivo recién creado y se va a su panel.
- *   PENDIENTE (backend): correo y contraseña todavía no se guardan (no hay login real /
- *   Keycloak). «Causas» y «Ciudad o barrio» se sacaron: el colectivo no tiene esos campos.
+ *   Si sale bien, se recarga el perfil de la sesión y se va a su panel.
+ *   Correo y contraseña no se piden acá: son de la cuenta de Keycloak, q ya existe.
+ *   "Causas" y "Ciudad o barrio" se sacaron: el colectivo no tiene esos campos.
  * Para modificarla: igual que el registro de colaboradora.
  *
  * ANATOMÍA DE ESTE ARCHIVO:
@@ -19,7 +19,7 @@
  *   4. LO QUE SE DIBUJA: el formulario completo.
  *
  * Cómo se validan los campos: al salir de un campo (onBlur) se muestra su error; al
- * apretar «Crear cuenta» se muestran todos y aparece el resumen rojo arriba
+ * apretar "Crear cuenta" se muestran todos y aparece el resumen rojo arriba
  * (la explicación completa está en acceso/auxiliares.js → useForm).
  */
 
@@ -27,7 +27,7 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button, Checkbox, Field, Heading } from "../../atomos";
-import { Alert, CaptchaMock, Captcha } from "../../moleculas";
+import { Alert, Captcha } from "../../moleculas";
 import { useAuth } from "../../contexto";
 // Listas que acepta el backend: { valorDelBackend: 'Texto lindo' }.
 import { TIPOS, UBICACIONES, crearColectivo } from "../../api/colectivos.js";
@@ -42,14 +42,11 @@ export default function RegistroOrganizacion() {
   // Todos los campos simples del formulario juntos en un objeto: texto para los
   // campos, true/false para las casillas (terminos, captcha).
   // Empiezan vacíos; los cambia alCambiarCampo y el captcha.
-  // (ver packages/frontend/docs/GLOSARIO.md → useState)
   const [datos, setDatos] = useState({
     nombre: "",
     desc: "",
     tipo: "",
     ubicacion: "",
-    mail: "",
-    pass: "",
     terminos: false,
     captcha: "",
   });
@@ -62,8 +59,8 @@ export default function RegistroOrganizacion() {
   // (enviarAlBackend), las dos más abajo.
   const formulario = useForm(validarDatos, enviarAlBackend);
 
-  // Para abrir la sesión con el colectivo creado y para ir a su panel después.
-  const { entrar } = useAuth();
+  // Para q el contexto vea el colectivo nuevo y para ir a su panel después
+  const { recargarPerfil } = useAuth();
   const navegar = useNavigate();
 
   // ───── 2. CÁLCULOS ─────
@@ -97,26 +94,25 @@ export default function RegistroOrganizacion() {
     return erroresDelFormulario;
   }
 
-  // Errores que se muestran AHORA: los de campos ya «tocados» o, si ya se intentó
+  // Errores que se muestran AHORA: los de campos ya "tocados" o, si ya se intentó
   // enviar, los de todos. Se recalcula en cada dibujado.
   const errores = formulario.errores(datos);
 
   // ───── 3. ACCIONES ─────
 
-  // Devuelve el manejador onChange de un campo: `alCambiarCampo('mail')` se ejecuta
-  // cuando la persona escribe en «mail» (o elige en un selector / tilda una casilla).
+  // Arma el onChange de un campo: `alCambiarCampo('nombre')` corre cada vez q se escribe
+  // en "nombre" (o se elige en un selector o se tilda una casilla)
   // Casillas: se guarda `checked` (true/false); el resto: se guarda `value`.
   function alCambiarCampo(campo) {
     return function (evento) {
       const esCasilla = evento.target.type === "checkbox";
       const nuevoValor = esCasilla ? evento.target.checked : evento.target.value;
-      // `...datos` copia todo lo que había y `[campo]: nuevoValor` cambia solo ese campo
-      // (ver packages/frontend/docs/GLOSARIO.md → Copiar con cambios).
+      // `...datos` copia todo lo que había y `[campo]: nuevoValor` cambia solo ese campo.
       setDatos({ ...datos, [campo]: nuevoValor });
     };
   }
 
-  // Se ejecuta cuando la persona tilda el captcha de prueba (recibe true o false).
+  // Corre cuando hCaptcha valida (llega el token) o cuando vence o falla (llega '')
   function alCambiarCaptcha(token) {
     setDatos((previos) => ({ ...previos, captcha: token }));
   }
@@ -126,15 +122,16 @@ export default function RegistroOrganizacion() {
   // del backend (los `value` de las <option>).
   async function enviarAlBackend(valores) {
     try {
-      const creado = await crearColectivo({
+      await crearColectivo({
         nombre: valores.nombre.trim(),
         descripcion: valores.desc.trim(),
         tipoDeColectivo: valores.tipo,
         ubicacion: valores.ubicacion,
         captcha: valores.captcha,
       });
-      // Salió bien: sesión abierta con el colectivo nuevo y a su panel.
-      entrar("org", creado.id);
+      // Salió bien: la sesión de Keycloak ya estaba abierta, solo falta q el contexto
+      // se entere del colectivo nuevo (si no, Privada lo manda de vuelta a /registro)
+      await recargarPerfil();
       navegar("/org");
     } catch (error) {
       captchaRef.current?.resetCaptcha();
@@ -145,7 +142,7 @@ export default function RegistroOrganizacion() {
 
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    // onSubmit: al enviar, formulario.enviar(datos) valida y simula el envío
+    // onSubmit: formulario.enviar(datos) valida y, si está todo bien, manda el alta
     <form className={`container ${sh.page}`} onSubmit={formulario.enviar(datos)} noValidate>
       <Heading level={1}>Crear cuenta · Organización</Heading>
 
@@ -232,7 +229,7 @@ export default function RegistroOrganizacion() {
         </div>
       </div>
 
-      {/* BLOQUE: botón de envío — muestra «cargando» mientras espera al backend */}
+      {/* BLOQUE: botón de envío — muestra "cargando" mientras espera al backend */}
       <div className={sh.formActions}>
         <Button type="submit" loading={formulario.cargando}>
           Crear cuenta

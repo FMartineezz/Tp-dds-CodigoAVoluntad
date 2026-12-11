@@ -5,7 +5,7 @@
  *   uno lleva a su página pública y a su colectivo.
  * De dónde salen los datos: GET /proyectos?busqueda=&estado= (api/proyectos.js).
  * PENDIENTE (backend): no hay acciones administrativas sobre proyectos (suspender, marcar
- *   destacado); cuando existan, van como botones en la columna «Acciones».
+ *   destacado); cuando existan, van como botones en la columna "Acciones".
  *
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: filtros, página y la lista (del backend).

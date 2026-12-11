@@ -3,10 +3,10 @@
    =====================================================================
    Cada bloque es una mejora que se prende sola desde el toggle de accesibilidad
    o el menú de cuenta: <html data-accesibilidad="graficos iconos bordes animaciones">.
-   El selector [data-accesibilidad~='x'] matchea si «x» está en esa lista.
+   El selector [data-accesibilidad~='x'] matchea si "x" está en esa lista.
    Las opciones viven en contexto/Accesibilidad.js. */
 
-/* Cantidades de cada tramo: ocultas salvo con «Texturas en gráficos» y si entran */
+/* Cantidades de cada tramo: ocultas salvo con "Texturas en gráficos" y si entran */
 :root [data-barras-cantidad] {
   display: none;
   white-space: nowrap;
@@ -23,14 +23,14 @@
   background-image: repeating-linear-gradient(
     45deg,
     transparent 0 5px,
-    rgb(20 17 15 / 0.45) 5px 7px
+    var(--color-a11y-rayas) 5px 7px
   );
 }
 
 :root[data-accesibilidad~='graficos'] [data-tramo='rechazadas'] {
   background-color: var(--color-rechazada);
   background-image: radial-gradient(
-    rgb(20 17 15 / 0.55) 1.4px,
+    var(--color-a11y-puntos) 1.4px,
     transparent 1.8px
   );
   background-size: 7px 7px;
@@ -50,12 +50,12 @@
 }
 
 :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo='aceptadas'] {
-  color: #fff;
+  color: var(--color-a11y-numero-claro);
 }
 
 :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo='pendientes'],
 :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo='rechazadas'] {
-  color: var(--ink-900);
+  color: var(--color-a11y-numero-oscuro);
 }
 
 /* Círculo del color del tramo detrás del número: tapa la textura para que se lea,
@@ -103,7 +103,7 @@
 :root[data-accesibilidad~='iconos'] [aria-invalid='true']:not([data-campo-interno]),
 :root[data-accesibilidad~='iconos'] [data-field-control-invalid='true'] {
   border: 3px dashed var(--color-danger);
-  background-color: #fff8f2;
+  background-color: var(--color-a11y-campo-error);
   box-shadow: none;
 }
 
@@ -171,17 +171,17 @@
 :root[data-accesibilidad~='bordes'] [data-status='pendiente'],
 :root[data-accesibilidad~='bordes'] [data-grupo='espera'] {
   border-style: dashed;
-  border-color: var(--ink-900);
+  border-color: var(--color-a11y-borde);
 }
 
 :root[data-accesibilidad~='bordes'] [data-status='rechazada'] {
-  background-color: var(--red-700);
+  background-color: var(--color-a11y-rechazada);
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 6px,
-    rgb(255 255 255 / 0.18) 6px 8px
+    var(--color-a11y-rayas-claras) 6px 8px
   );
-  border-color: var(--ink-900);
+  border-color: var(--color-a11y-borde);
   border-width: 3px;
 }
 
@@ -189,9 +189,9 @@
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 6px,
-    rgb(20 17 15 / 0.14) 6px 8px
+    var(--color-a11y-rayas-suaves) 6px 8px
   );
-  border-color: var(--ink-900);
+  border-color: var(--color-a11y-borde);
   border-width: 3px;
 }
 
@@ -199,17 +199,17 @@
 :root[data-accesibilidad~='bordes'] [data-status='finalizado'] {
   border-style: double;
   border-width: 4px;
-  border-color: var(--paper-200);
-  outline: 2px solid var(--ink-900);
+  border-color: var(--color-a11y-hueco-doble);
+  outline: 2px solid var(--color-a11y-borde);
 }
 
 :root[data-accesibilidad~='bordes'] [data-grupo='cerrado'] {
   border-style: double;
   border-width: 4px;
-  border-color: var(--ink-900);
+  border-color: var(--color-a11y-borde);
 }
 
-/* ───── 4. Reducir animaciones: lo mismo que «reducir movimiento» del sistema ───── */
+/* ───── 4. Reducir animaciones: lo mismo que "reducir movimiento" del sistema ───── */
 
 :root[data-accesibilidad~='animaciones'] {
   scroll-behavior: auto;

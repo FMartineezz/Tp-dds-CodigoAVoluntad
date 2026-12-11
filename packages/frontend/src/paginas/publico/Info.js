@@ -9,14 +9,14 @@
  *   · Terminos (componente chico) → documento con índice al costado y cláusulas numeradas.
  *   · ApiDeEstadisticas (componente chico) → para qué sirve, qué devuelve cada campo y
  *                        ejemplos (curl, JavaScript y la respuesta real en vivo).
- *   · OpcionesDeAccesibilidad (componente chico) → las casillas y «Guardar preferencias»:
+ *   · OpcionesDeAccesibilidad (componente chico) → las casillas y "Guardar preferencias":
  *                        con sesión se guardan en la cuenta; sin sesión, en este navegador.
  *   · EstadisticasEnVivo (componente chico) → pide GET /estadisticas y muestra la respuesta
- *                        real; solo se dibuja en la pestaña «Respuesta en vivo» (así no se
+ *                        real; solo se dibuja en la pestaña "Respuesta en vivo" (así no se
  *                        gastan pedidos: el backend permite 5 cada 20 minutos).
  *   1. DATOS Y ESTADO  → el prop `tema`.
- *   4. LO QUE SE DIBUJA → la página que pide `tema` y el botón «Volver al inicio»
- *                        (menos en accesibilidad, que termina en «Guardar preferencias»).
+ *   4. LO QUE SE DIBUJA → la página que pide `tema` y el botón "Volver al inicio"
+ *                        (menos en accesibilidad, que termina en "Guardar preferencias").
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -70,7 +70,7 @@ const CLAUSULAS = [
 
 // Para qué sirve la API, en ejemplos concretos (ícono de atomos/Icon + texto).
 const USOS_DE_LA_API = [
-  { icono: 'proyectos', texto: 'Un contador en la web de tu organización: «ya hay 22 proyectos buscando gente».' },
+  { icono: 'proyectos', texto: 'Un contador en la web de tu organización: "ya hay 22 proyectos buscando gente".' },
   { icono: 'colectivos', texto: 'Un mapa de en qué provincias hay colectivos usando la plataforma.' },
   { icono: 'postulaciones', texto: 'Un informe o un trabajo práctico con datos reales y actualizados.' },
 ];
@@ -132,7 +132,7 @@ function Terminos() {
 }
 
 // ═════ COMPONENTE AUXILIAR: ApiDeEstadisticas ═════
-// Primero el «para qué» (para quien no programa) y después la referencia técnica.
+// Primero el "para qué" (para quien no programa) y después la referencia técnica.
 function ApiDeEstadisticas() {
   // Pestaña de ejemplos elegida: 'curl', 'js' o 'vivo'.
   const [pestana, setPestana] = useState('curl');
@@ -209,7 +209,7 @@ function ApiDeEstadisticas() {
 }
 
 // ═════ COMPONENTE AUXILIAR: OpcionesDeAccesibilidad ═════
-// Las casillas editan un borrador: nada cambia en la página hasta tocar «Guardar preferencias».
+// Las casillas editan un borrador: nada cambia en la página hasta tocar "Guardar preferencias".
 // Con sesión se guardan en la cuenta (y se traen al entrar desde cualquier navegador);
 // sin sesión quedan en este navegador. Por defecto están todas apagadas.
 function OpcionesDeAccesibilidad() {
@@ -267,7 +267,7 @@ function OpcionesDeAccesibilidad() {
 
 // ═════ COMPONENTE AUXILIAR: EstadisticasEnVivo ═════
 // Pide las estadísticas al backend y las muestra tal cual llegan (JSON con sangría).
-// Está aparte porque un hook (usePedido) no se puede llamar «solo a veces»: como este
+// Está aparte porque un hook (usePedido) no se puede llamar "solo a veces": como este
 // componente se dibuja solo en su pestaña, el pedido se hace solo ahí.
 function EstadisticasEnVivo() {
   const { cargando, datos: estadisticas, error } = usePedido(() => obtenerEstadisticas(), []);
@@ -290,7 +290,7 @@ function EstadisticasEnVivo() {
 }
 
 // Recibe un único prop: `tema`, que puede ser 'terminos', 'accesibilidad', 'api' o 'contacto'.
-// Se lo define en App.js, una vez por cada ruta (ver packages/frontend/docs/GLOSARIO.md → Props).
+// Se lo define en App.js, una vez por cada ruta.
 export default function Info({ tema }) {
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
@@ -338,7 +338,7 @@ export default function Info({ tema }) {
         </>
       )}
 
-      {/* BLOQUE: Volver — en todos los temas menos accesibilidad, que termina en «Guardar preferencias» */}
+      {/* BLOQUE: Volver — en todos los temas menos accesibilidad, que termina en "Guardar preferencias" */}
       {tema !== 'accesibilidad' && (
         <div><Button as={Link} to="/" variant="secondary">Volver al inicio</Button></div>
       )}

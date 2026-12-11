@@ -8,10 +8,10 @@
 .stage { position: relative; display: grid; place-items: center; min-height: 28rem; }
 .sun {
   position: absolute; width: min(28rem, 95%); aspect-ratio: 1; border-radius: 50%; right: -4%; top: 0;
-  background: radial-gradient(var(--red-500) 30%, transparent 33%) 0 0 / 11px 11px;
+  background: radial-gradient(var(--color-print) 30%, transparent 33%) 0 0 / 11px 11px;
   mask-image: linear-gradient(160deg, #000 25%, transparent 85%);
 }
-.dot { position: absolute; width: 9rem; aspect-ratio: 1; border-radius: 50%; background: var(--blue-600); mix-blend-mode: multiply; left: 2%; bottom: 4%; }
+.dot { position: absolute; width: 9rem; aspect-ratio: 1; border-radius: 50%; background: var(--color-print-secondary); mix-blend-mode: multiply; left: 2%; bottom: 4%; }
 .ticketWrap { position: relative; width: min(25rem, 92%); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-5); padding-block: var(--space-6); }
 .seccion { display: grid; gap: var(--space-5); padding-block: var(--space-6); justify-items: start; }

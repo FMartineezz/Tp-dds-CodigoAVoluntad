@@ -3,10 +3,10 @@
  * desde 0 hasta él al aparecer.
  *
  * USO: <Stat value={22} label="proyectos" icon="proyectos" />
- * SI LO CAMBIÁS O SACÁS: Decorativo/informativo; solo depende de Icon y useConteo.
+ * SI LO CAMBIÁS O SACÁS: Decorativo/informativo. Es molécula xq usa el átomo Icon (y el hook useConteo).
  */
 import { useConteo } from '../../hooks/useConteo.js';
-import { Icon } from '../Icon/Icon.js';
+import { Icon } from '../../atomos';
 import s from './Stat.module.css';
 
 export default function Stat({ value, label, icon }) {

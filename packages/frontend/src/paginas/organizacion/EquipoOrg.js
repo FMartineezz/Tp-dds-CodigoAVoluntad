@@ -12,15 +12,15 @@
  * ANATOMÍA DE ESTE ARCHIVO:
  *   1. DATOS Y ESTADO: proyecto, equipo y valoraciones del backend; a quién se quiere
  *      desvincular o valorar, si se está enviando y los avisos.
- *      ESPERA Y ERRORES: cargando, «no existe» (404) o aviso de error.
+ *      ESPERA Y ERRORES: cargando, "no existe" (404) o aviso de error.
  *   2. CÁLCULOS: si el proyecto está finalizado y el nombre del perfil de cada integrante.
  *   3. ACCIONES: confirmar la valoración y confirmar la baja (hablan con el backend).
  *   4. LO QUE SE DIBUJA: migas, avisos, tarjetas del equipo y los dos diálogos.
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Avatar, Button, Heading, Icon, Tag, Text } from '../../atomos';
-import { Alert, CardsSkeleton, ConfirmDialog, Crumbs, Grid } from '../../moleculas';
+import { Avatar, Button, Grid, Heading, Icon, Tag, Text } from '../../atomos';
+import { Alert, CardsSkeleton, ConfirmDialog, Crumbs } from '../../moleculas';
 import { ValoracionDialog } from '../../organismos';
 import { useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
@@ -53,7 +53,6 @@ export default function EquipoOrg() {
   // ───── 1. DATOS Y ESTADO ─────
 
   // Lee la parte variable de la dirección: /org/proyectos/6afe…/equipo → id = '6afe…'
-  // (ver packages/frontend/docs/GLOSARIO.md → useParams)
   const { id } = useParams();
   const { id: idColectivo } = useAuth();
 
@@ -107,7 +106,7 @@ export default function EquipoOrg() {
 
   // ───── 3. ACCIONES ─────
 
-  // Corre una acción contra el backend con el patrón de siempre: marca «enviando», si sale
+  // Corre una acción contra el backend con el patrón de siempre: marca "enviando", si sale
   // bien avisa y vuelve a pedir el equipo, si sale mal muestra el error. Al final cierra
   // los diálogos.
   async function ejecutar(accion, textoExito) {
@@ -132,16 +131,16 @@ export default function EquipoOrg() {
     ejecutar(() => valorarColaboracion(aValorar.id, valoracion), 'Valoración publicada.');
   }
 
-  // Se ejecuta al tocar «Sí, desvincular»: da de baja la colaboración (es permanente).
+  // Se ejecuta al tocar "Sí, desvincular": da de baja la colaboración (es permanente).
   function alConfirmarBaja() {
     const nombre = nombreDe(aDesvincular);
     ejecutar(() => darDeBajaColaboracion(aDesvincular.id), `${nombre} fue desvinculada del proyecto.`);
   }
 
   // Devuelve el botón (o etiqueta) de la derecha de cada tarjeta, según el proyecto:
-  //  - proyecto finalizado y ya valorada: etiqueta «Valoración enviada».
-  //  - proyecto finalizado y sin valorar: botón «Valorar».
-  //  - proyecto activo: botón «Desvincular».
+  //  - proyecto finalizado y ya valorada: etiqueta "Valoración enviada".
+  //  - proyecto finalizado y sin valorar: botón "Valorar".
+  //  - proyecto activo: botón "Desvincular".
   function accionDelIntegrante(integrante) {
     if (proyectoFinalizado) {
       if (valoradas.has(String(integrante.id))) {
@@ -160,7 +159,7 @@ export default function EquipoOrg() {
     );
   }
 
-  // Botón «Contactar» (lleva a Mensajes con la persona y el proyecto), o un aviso si la
+  // Botón "Contactar" (lleva a Mensajes con la persona y el proyecto), o un aviso si la
   // persona desactivó los mensajes. Las anónimas no se pueden contactar.
   function contactoDelIntegrante(integrante) {
     if (!integrante.persona) return null;

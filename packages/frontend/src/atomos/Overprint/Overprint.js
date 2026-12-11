@@ -2,7 +2,7 @@
  * Efecto de dos tintas desalineadas (serigrafía) para UNA palabra del titular.
  *
  * USO: <Overprint>cambiar</Overprint>. Solo texto plano: se copia a data-text para la 2ª tinta.
- * SI LO CAMBIÁS O SACÁS: Usalo una vez por pantalla: si todo está torcido, nada destaca. Los colores salen de --blue-600 y --red-500.
+ * SI LO CAMBIÁS O SACÁS: Usalo una vez por pantalla: si todo está torcido, nada destaca. Los colores salen de --color-print-secondary y --color-print.
  */
 import s from './Overprint.module.css';
 

@@ -128,7 +128,7 @@ describe('PostulacionesOrg: el colectivo resuelve postulaciones', () => {
     vi.unstubAllGlobals();
   });
 
-  test('aceptar una postulación pendiente la manda al backend y la mueve a «Aceptadas»', async () => {
+  test('aceptar una postulación pendiente la manda al backend y la mueve a "Aceptadas"', async () => {
     // Preparación: una postulación pendiente; después de aceptarla el backend la devuelve aceptada
     let estado = 'pendiente';
     backendConPostulaciones(() => [postulacion(estado)]);
@@ -138,7 +138,7 @@ describe('PostulacionesOrg: el colectivo resuelve postulaciones', () => {
     });
     renderizarPantalla();
 
-    // Ejecución: espera la carga y toca «Aceptar» en la fila de la persona
+    // Ejecución: espera la carga y toca "Aceptar" en la fila de la persona
     const fila = (await screen.findByText('FullstackFer')).closest('tr');
     expect(screen.getByRole('tab', { name: 'Pendientes (1)' })).toBeInTheDocument();
     fireEvent.click(within(fila).getByRole('button', { name: 'Aceptar' }));
@@ -184,7 +184,7 @@ describe('PostulacionesOrg: el colectivo resuelve postulaciones', () => {
     api.patch.mockResolvedValue({ data: postulacion('rechazada') });
     renderizarPantalla();
 
-    // Ejecución: toca «Rechazar» y confirma en el diálogo
+    // Ejecución: toca "Rechazar" y confirma en el diálogo
     const fila = (await screen.findByText('FullstackFer')).closest('tr');
     fireEvent.click(within(fila).getByRole('button', { name: 'Rechazar' }));
     expect(api.patch).not.toHaveBeenCalled(); // todavía no: primero el diálogo
