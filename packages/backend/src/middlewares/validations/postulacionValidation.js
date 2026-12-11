@@ -4,16 +4,12 @@ import { AppError } from "../../errors/appError.js";
 import { EstadoPostulacion } from "../../models/postulacion.js";
 
 const postulacionSchema = zod.object({
-  // zod.any().refine(...) -> "requerido" va adentro del refine porque zod.any() acepta undefined
-  personaColaboradoraId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "POSTULACION_PERSONA_REQUERIDA",
-  }),
   anonima: zod.boolean({ invalid_type_error: "POSTULACION_ANONIMA_FORMATO" }).optional(),
 });
 
 /**
- * Valida el body de POST /proyectos/:proyectoId/perfiles/:perfilId/postulaciones:
- * personaColaboradoraId obligatorio y `anonima` booleano opcional.
+ * Valida el body de POST /proyectos/:proyectoId/perfiles/:perfilId/postulaciones: `anonima`
+ * booleano opcional. Quién se postula no viene en el body: sale de la cuenta logueada.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next

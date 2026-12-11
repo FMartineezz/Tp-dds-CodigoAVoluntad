@@ -1,6 +1,5 @@
 import request from "supertest";
 import { app } from "./utils/app.js";
-import { conToken } from "../utils/tokenDeTest.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import {
   crearColectivo,
@@ -11,8 +10,11 @@ import {
 } from "../utils/escenarios.js";
 import { notificacionAutomaticaService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authDe, authSinCuenta } from "./utils/auth.js";
+import { CAPTCHA_DE_PRUEBA, usarHcaptchaSimulado } from "./utils/captcha.js";
 
 usarBaseDeDatos();
+usarHcaptchaSimulado();
 
 beforeAll(() => notificacionAutomaticaService.iniciar());
 
@@ -20,8 +22,10 @@ const esperarListeners = () => pausa(200);
 
 const crearColaboradoraHttp = (habilidades) =>
   request(app)
-    .post("/colaboradoras").set(conToken())
+    .post("/colaboradoras")
+    .set(authSinCuenta())
     .send({
+      captcha: CAPTCHA_DE_PRUEBA,
       nombreFantasia: `Colaboradora ${Math.random().toString(36).slice(2, 8)}`,
       nombre: "Ana",
       git: "github.com/ana",
@@ -32,6 +36,7 @@ const crearColaboradoraHttp = (habilidades) =>
 const crearProyectoHttp = (colectivo, habilidades) =>
   request(app)
     .post("/proyectos")
+    .set(authDe(colectivo))
     .send({
       titulo: `Proyecto ${Math.random().toString(36).slice(2, 8)}`,
       descripcion: "Descripción",

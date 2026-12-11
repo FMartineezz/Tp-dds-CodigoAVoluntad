@@ -5,6 +5,8 @@ import {
   crearColaboradora,
   crearHabilidad,
   esperarHasta,
+  cuentaDeColaboradora,
+  cuentaDeColectivo,
   idInexistente,
 } from "../utils/escenarios.js";
 import { postulacionService, proyectoService, colaboracionService } from "../../src/container.js";
@@ -29,7 +31,8 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
+        false,
+        cuentaDeColaboradora(e.persona),
       );
 
       // Validación
@@ -52,8 +55,8 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         true,
+        cuentaDeColaboradora(e.persona),
       );
 
       // Validación
@@ -69,7 +72,8 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
+        false,
+        cuentaDeColaboradora(e.persona),
       );
 
       // Validación
@@ -79,11 +83,21 @@ describe("PostulacionService", () => {
     test("no permite postularse dos veces al mismo perfil", async () => {
       // Preparación
       const e = await armarEscenario();
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
+      await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(e.persona),
+      );
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.POSTULACION_DUPLICADA,
         409,
       );
@@ -97,7 +111,12 @@ describe("PostulacionService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.POSTULACION_PROYECTO_FINALIZADO,
         409,
       );
@@ -110,7 +129,12 @@ describe("PostulacionService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.POSTULACION_BUSQUEDA_CERRADA,
         409,
       );
@@ -122,7 +146,12 @@ describe("PostulacionService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.POSTULACION_BUSQUEDA_CERRADA,
         409,
       );
@@ -136,7 +165,12 @@ describe("PostulacionService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, sinHabilidad.id),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(sinHabilidad),
+        ),
         ErrorCatalog.POSTULACION_HABILIDAD_REQUERIDA,
         400,
       );
@@ -146,20 +180,36 @@ describe("PostulacionService", () => {
     test("falla con 404 si la colaboradora, el proyecto o el perfil no existen", async () => {
       // Preparación
       const e = await armarEscenario();
+      const personaInexistente = idInexistente();
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, idInexistente()),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora({ id: personaInexistente }),
+        ),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );
       await esperarAppError(
-        postulacionService.crearPostulacion(idInexistente(), e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          idInexistente(),
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.PROYECTO_NO_ENCONTRADO,
         404,
       );
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, idInexistente(), e.personaId),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          idInexistente(),
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.PERFIL_NO_ENCONTRADO,
         404,
       );
@@ -171,19 +221,39 @@ describe("PostulacionService", () => {
       // Preparación
       const e = await armarEscenario();
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
-      const p1 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, otra.id);
-      await postulacionService.actualizarEstado(p1.id, EstadoPostulacion.RECHAZADA);
+      const p1 = await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(e.persona),
+      );
+      await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(otra),
+      );
+      await postulacionService.actualizarEstado(
+        p1.id,
+        EstadoPostulacion.RECHAZADA,
+        cuentaDeColectivo(e.colectivo),
+      );
 
       // Ejecución
-      const todas = await postulacionService.obtenerDeColectivo(e.colectivoId);
+      const todas = await postulacionService.obtenerDeColectivo(
+        e.colectivoId,
+        undefined,
+        cuentaDeColectivo(e.colectivo),
+      );
       const pendientes = await postulacionService.obtenerDeColectivo(
         e.colectivoId,
         EstadoPostulacion.PENDIENTE,
+        cuentaDeColectivo(e.colectivo),
       );
       const rechazadas = await postulacionService.obtenerDeColectivo(
         e.colectivoId,
         EstadoPostulacion.RECHAZADA,
+        cuentaDeColectivo(e.colectivo),
       );
 
       // Validación
@@ -200,11 +270,25 @@ describe("PostulacionService", () => {
       // Preparación
       const e1 = await armarEscenario();
       const e2 = await armarEscenario();
-      await postulacionService.crearPostulacion(e1.proyectoId, e1.perfilId, e1.personaId);
-      await postulacionService.crearPostulacion(e2.proyectoId, e2.perfilId, e2.personaId);
+      await postulacionService.crearPostulacion(
+        e1.proyectoId,
+        e1.perfilId,
+        false,
+        cuentaDeColaboradora(e1.persona),
+      );
+      await postulacionService.crearPostulacion(
+        e2.proyectoId,
+        e2.perfilId,
+        false,
+        cuentaDeColaboradora(e2.persona),
+      );
 
       // Ejecución
-      const deE1 = await postulacionService.obtenerDeColectivo(e1.colectivoId);
+      const deE1 = await postulacionService.obtenerDeColectivo(
+        e1.colectivoId,
+        undefined,
+        cuentaDeColectivo(e1.colectivo),
+      );
 
       // Validación
       expect(deE1).toHaveLength(1);
@@ -212,8 +296,14 @@ describe("PostulacionService", () => {
     });
 
     test("obtenerDeColectivo falla con 404 si el colectivo no existe", async () => {
+      const colectivoInexistente = idInexistente();
+
       await esperarAppError(
-        postulacionService.obtenerDeColectivo(idInexistente()),
+        postulacionService.obtenerDeColectivo(
+          colectivoInexistente,
+          undefined,
+          cuentaDeColectivo({ id: colectivoInexistente }),
+        ),
         ErrorCatalog.COLECTIVO_NO_ENCONTRADO,
         404,
       );
@@ -222,10 +312,18 @@ describe("PostulacionService", () => {
     test("obtenerDePersona lista las postulaciones propias con proyecto, perfil y estado", async () => {
       // Preparación
       const e = await armarEscenario();
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId, true);
+      await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        true,
+        cuentaDeColaboradora(e.persona),
+      );
 
       // Ejecución
-      const postulaciones = await postulacionService.obtenerDePersona(e.personaId);
+      const postulaciones = await postulacionService.obtenerDePersona(
+        e.personaId,
+        cuentaDeColaboradora(e.persona),
+      );
 
       // Validación
       expect(postulaciones).toHaveLength(1);
@@ -238,8 +336,13 @@ describe("PostulacionService", () => {
     });
 
     test("obtenerDePersona falla con 404 si la colaboradora no existe", async () => {
+      const personaInexistente = idInexistente();
+
       await esperarAppError(
-        postulacionService.obtenerDePersona(idInexistente()),
+        postulacionService.obtenerDePersona(
+          personaInexistente,
+          cuentaDeColaboradora({ id: personaInexistente }),
+        ),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );
@@ -253,14 +356,15 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
         true,
+        cuentaDeColaboradora(e.persona),
       );
 
       // Ejecución
       const resultado = await postulacionService.actualizarEstado(
         postulacion.id,
         EstadoPostulacion.ACEPTADA,
+        cuentaDeColectivo(e.colectivo),
       );
 
       // Validación
@@ -279,13 +383,15 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
+        false,
+        cuentaDeColaboradora(e.persona),
       );
 
       // Ejecución
       const resultado = await postulacionService.actualizarEstado(
         postulacion.id,
         EstadoPostulacion.RECHAZADA,
+        cuentaDeColectivo(e.colectivo),
       );
 
       // Validación
@@ -299,13 +405,22 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
+        false,
+        cuentaDeColaboradora(e.persona),
       );
-      await postulacionService.actualizarEstado(postulacion.id, EstadoPostulacion.RECHAZADA);
+      await postulacionService.actualizarEstado(
+        postulacion.id,
+        EstadoPostulacion.RECHAZADA,
+        cuentaDeColectivo(e.colectivo),
+      );
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.actualizarEstado(postulacion.id, EstadoPostulacion.ACEPTADA),
+        postulacionService.actualizarEstado(
+          postulacion.id,
+          EstadoPostulacion.ACEPTADA,
+          cuentaDeColectivo(e.colectivo),
+        ),
         ErrorCatalog.POSTULACION_YA_RESUELTA,
         409,
       );
@@ -313,24 +428,72 @@ describe("PostulacionService", () => {
     });
 
     test("falla con 404 si la postulación no existe", async () => {
+      const e = await armarEscenario();
+
       await esperarAppError(
-        postulacionService.actualizarEstado(idInexistente(), EstadoPostulacion.ACEPTADA),
+        postulacionService.actualizarEstado(
+          idInexistente(),
+          EstadoPostulacion.ACEPTADA,
+          cuentaDeColectivo(e.colectivo),
+        ),
         ErrorCatalog.POSTULACION_NO_ENCONTRADA,
         404,
       );
+    });
+
+    test("otro colectivo no puede resolver la postulación (403)", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const otro = await armarEscenario();
+      const postulacion = await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(e.persona),
+      );
+
+      // Ejecución y Validación
+      await esperarAppError(
+        postulacionService.actualizarEstado(
+          postulacion.id,
+          EstadoPostulacion.ACEPTADA,
+          cuentaDeColectivo(otro.colectivo),
+        ),
+        ErrorCatalog.POSTULACION_NO_PERTENECE_A_COLECTIVO,
+        403,
+      );
+      expect(await ColaboracionModel.countDocuments()).toBe(0);
     });
 
     test("con el cupo (cantidadMaxima) completo no se pueden aceptar más postulaciones", async () => {
       // Preparación
       const e = await armarEscenario({ cantidadMaxima: 1 });
       const segunda = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
-      const p1 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
-      const p2 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, segunda.id);
-      await postulacionService.actualizarEstado(p1.id, EstadoPostulacion.ACEPTADA);
+      const p1 = await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(e.persona),
+      );
+      const p2 = await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(segunda),
+      );
+      await postulacionService.actualizarEstado(
+        p1.id,
+        EstadoPostulacion.ACEPTADA,
+        cuentaDeColectivo(e.colectivo),
+      );
 
       // Ejecución y Validación
       await esperarAppError(
-        postulacionService.actualizarEstado(p2.id, EstadoPostulacion.ACEPTADA),
+        postulacionService.actualizarEstado(
+          p2.id,
+          EstadoPostulacion.ACEPTADA,
+          cuentaDeColectivo(e.colectivo),
+        ),
         ErrorCatalog.COLABORACION_CUPO_COMPLETO,
         409,
       );
@@ -343,16 +506,34 @@ describe("PostulacionService", () => {
       // Preparación
       const e = await armarEscenario({ cantidadMaxima: 1 });
       const segunda = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
-      const p1 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
-      const p2 = await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, segunda.id);
-      await postulacionService.actualizarEstado(p1.id, EstadoPostulacion.ACEPTADA);
+      const p1 = await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(e.persona),
+      );
+      const p2 = await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(segunda),
+      );
+      await postulacionService.actualizarEstado(
+        p1.id,
+        EstadoPostulacion.ACEPTADA,
+        cuentaDeColectivo(e.colectivo),
+      );
       const colaboracion = await ColaboracionModel.findOne().lean();
-      await colaboracionService.desactivarColaboracion(colaboracion._id.toString());
+      await colaboracionService.desactivarColaboracion(
+        colaboracion._id.toString(),
+        cuentaDeColectivo(e.colectivo),
+      );
 
       // Ejecución
       const resultado = await postulacionService.actualizarEstado(
         p2.id,
         EstadoPostulacion.ACEPTADA,
+        cuentaDeColectivo(e.colectivo),
       );
 
       // Validación
@@ -368,7 +549,8 @@ describe("PostulacionService", () => {
       const postulacion = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        e.personaId,
+        false,
+        cuentaDeColaboradora(e.persona),
       );
 
       // Ejecución
@@ -389,10 +571,19 @@ describe("PostulacionService", () => {
     test("mientras la postulación está pendiente el colectivo no ve los datos de contacto", async () => {
       // Preparación
       const e = await armarEscenario({ contactos });
-      await postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId);
+      await postulacionService.crearPostulacion(
+        e.proyectoId,
+        e.perfilId,
+        false,
+        cuentaDeColaboradora(e.persona),
+      );
 
       // Ejecución
-      const [vista] = await postulacionService.obtenerDeColectivo(e.colectivoId);
+      const [vista] = await postulacionService.obtenerDeColectivo(
+        e.colectivoId,
+        undefined,
+        cuentaDeColectivo(e.colectivo),
+      );
 
       // Validación
       expect(vista.personaColaboradora.contactos).toBeUndefined();
@@ -410,14 +601,20 @@ describe("PostulacionService", () => {
         const postulacion = await postulacionService.crearPostulacion(
           e.proyectoId,
           e.perfilId,
-          e.personaId,
+          false,
+          cuentaDeColaboradora(e.persona),
         );
-        await postulacionService.actualizarEstado(postulacion.id, EstadoPostulacion.ACEPTADA);
+        await postulacionService.actualizarEstado(
+          postulacion.id,
+          EstadoPostulacion.ACEPTADA,
+          cuentaDeColectivo(e.colectivo),
+        );
 
         // Ejecución
         const [vista] = await postulacionService.obtenerDeColectivo(
           e.colectivoId,
           EstadoPostulacion.ACEPTADA,
+          cuentaDeColectivo(e.colectivo),
         );
 
         // Validación

@@ -8,7 +8,13 @@ import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { PersonaColaboradoraModel } from "../../src/schemas/personaColaboradoraSchema.js";
 import { consultasA, usarBaseDeDatos } from "../utils/db.js";
 import { esperarAppError } from "../utils/esperarAppError.js";
-import { armarEscenario, crearColaboracion, crearColectivo } from "../utils/escenarios.js";
+import {
+  armarEscenario,
+  crearColaboracion,
+  crearColectivo,
+  cuentaDeColaboradora,
+  cuentaDeColectivo,
+} from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -364,9 +370,10 @@ describe("PersonaColaboradoraService", () => {
       const { personaId } = await armarEscenario({ contactos: contactosDeAna });
 
       // Ejecución
-      const contactos = await personaColaboradoraService.obtenerContactos(personaId, {
-        colaboradoraId: personaId,
-      });
+      const contactos = await personaColaboradoraService.obtenerContactos(
+        personaId,
+        cuentaDeColaboradora({ id: personaId }),
+      );
 
       // Validación
       expect(contactos).toEqual(contactosDeAna);
@@ -378,9 +385,10 @@ describe("PersonaColaboradoraService", () => {
       await crearColaboracion(escenario);
 
       // Ejecución
-      const contactos = await personaColaboradoraService.obtenerContactos(escenario.personaId, {
-        colectivoId: escenario.colectivoId,
-      });
+      const contactos = await personaColaboradoraService.obtenerContactos(
+        escenario.personaId,
+        cuentaDeColectivo({ id: escenario.colectivoId }),
+      );
 
       // Validación
       expect(contactos).toEqual(contactosDeAna);
@@ -393,7 +401,7 @@ describe("PersonaColaboradoraService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        personaColaboradoraService.obtenerContactos(personaId, { colectivoId: otroColectivo.id }),
+        personaColaboradoraService.obtenerContactos(personaId, cuentaDeColectivo(otroColectivo)),
         ErrorCatalog.COLABORADORA_CONTACTOS_SIN_ACCESO,
         403,
       );
@@ -403,13 +411,17 @@ describe("PersonaColaboradoraService", () => {
       // Preparación
       const escenario = await armarEscenario({ contactos: contactosDeAna });
       const { colaboracionId } = await crearColaboracion(escenario);
-      await colaboracionService.desactivarColaboracion(colaboracionId, "persona");
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(escenario.persona),
+      );
 
       // Ejecución y Validación
       await esperarAppError(
-        personaColaboradoraService.obtenerContactos(escenario.personaId, {
-          colectivoId: escenario.colectivoId,
-        }),
+        personaColaboradoraService.obtenerContactos(
+          escenario.personaId,
+          cuentaDeColectivo({ id: escenario.colectivoId }),
+        ),
         ErrorCatalog.COLABORADORA_CONTACTOS_SIN_ACCESO,
         403,
       );
@@ -421,7 +433,10 @@ describe("PersonaColaboradoraService", () => {
 
       // Ejecución y Validación
       await esperarAppError(
-        personaColaboradoraService.obtenerContactos(personaId, { colaboradoraId: idInexistente() }),
+        personaColaboradoraService.obtenerContactos(
+          personaId,
+          cuentaDeColaboradora({ id: idInexistente() }),
+        ),
         ErrorCatalog.COLABORADORA_CONTACTOS_SIN_ACCESO,
         403,
       );
@@ -436,7 +451,7 @@ describe("PersonaColaboradoraService", () => {
       // Ejecución y Validación
       const id = idInexistente();
       await esperarAppError(
-        personaColaboradoraService.obtenerContactos(id, { colaboradoraId: id }),
+        personaColaboradoraService.obtenerContactos(id, cuentaDeColaboradora({ id })),
         ErrorCatalog.COLABORADORA_NO_ENCONTRADA,
         404,
       );

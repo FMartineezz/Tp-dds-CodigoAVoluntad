@@ -9,6 +9,7 @@ import {
 } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -19,10 +20,17 @@ function logro(descripcion, porcentaje) {
 }
 
 let proyectoId;
+// El colectivo dueño, logueado (cargar, editar y borrar logros es solo suyo)
+let dueno;
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  const colectivo = await colectivoService.crearColectivo(
+    "Huerta Comunitaria",
+    "Huerta del barrio",
+    "caba",
+    "ong",
+  );
   const proyecto = await proyectoService.crearProyecto(
     "Huerta digital",
     "Sistema para organizar la huerta",
@@ -38,14 +46,19 @@ beforeEach(async () => {
     ],
     "Huerta Comunitaria",
     "https://huerta.org",
+    undefined,
+    undefined,
+    undefined,
+    cuentaDeColectivo(colectivo),
   );
   proyectoId = String(proyecto._id);
+  dueno = cuentaDeColectivo(colectivo);
 });
 
 describe("LogroService.crearLogro", () => {
   test("agrega el logro al proyecto", async () => {
     // Ejecución
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
 
     // Validación
     expect(creado._id).toBeDefined();
@@ -57,10 +70,10 @@ describe("LogroService.crearLogro", () => {
 
   test("permite llegar exactamente al 100%", async () => {
     // Preparación
-    await logroService.crearLogro(proyectoId, logro("MVP", 60));
+    await logroService.crearLogro(proyectoId, logro("MVP", 60), dueno);
 
     // Ejecución
-    await logroService.crearLogro(proyectoId, logro("Release", 40));
+    await logroService.crearLogro(proyectoId, logro("Release", 40), dueno);
 
     // Validación
     const logros = await logroService.obtenerLogros(proyectoId);
@@ -69,11 +82,11 @@ describe("LogroService.crearLogro", () => {
 
   test("rechaza un logro que haría superar el 100%", async () => {
     // Preparación
-    await logroService.crearLogro(proyectoId, logro("MVP", 60));
+    await logroService.crearLogro(proyectoId, logro("MVP", 60), dueno);
 
     // Ejecución + Validación
     await esperarAppError(
-      logroService.crearLogro(proyectoId, logro("Release", 41)),
+      logroService.crearLogro(proyectoId, logro("Release", 41), dueno),
       ErrorCatalog.PROYECTO_PORCENTAJE_MAXIMO,
       400,
     );
@@ -86,7 +99,7 @@ describe("LogroService.crearLogro", () => {
 
     // Ejecución + Validación
     await esperarAppError(
-      logroService.crearLogro(proyectoId, logro("MVP", 10)),
+      logroService.crearLogro(proyectoId, logro("MVP", 10), dueno),
       ErrorCatalog.PROYECTO_FINALIZADO,
       400,
     );
@@ -94,7 +107,7 @@ describe("LogroService.crearLogro", () => {
 
   test("falla si el proyecto no existe", async () => {
     await esperarAppError(
-      logroService.crearLogro(nuevoId(), logro("MVP", 10)),
+      logroService.crearLogro(nuevoId(), logro("MVP", 10), dueno),
       ErrorCatalog.PROYECTO_NO_ENCONTRADO,
       404,
     );
@@ -104,8 +117,8 @@ describe("LogroService.crearLogro", () => {
 describe("LogroService consultas", () => {
   test("obtenerLogros devuelve los logros del proyecto", async () => {
     // Preparación
-    await logroService.crearLogro(proyectoId, logro("MVP", 30));
-    await logroService.crearLogro(proyectoId, logro("Beta", 20));
+    await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
+    await logroService.crearLogro(proyectoId, logro("Beta", 20), dueno);
 
     // Ejecución
     const logros = await logroService.obtenerLogros(proyectoId);
@@ -120,7 +133,7 @@ describe("LogroService consultas", () => {
 
   test("obtenerLogroPorId devuelve el logro", async () => {
     // Preparación
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
 
     // Ejecución
     const encontrado = await logroService.obtenerLogroPorId(proyectoId, creado._id);
@@ -131,7 +144,7 @@ describe("LogroService consultas", () => {
 
   test("obtenerLogroPorId falla si el logro o el proyecto no existen", async () => {
     // Preparación
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
 
     // Ejecución + Validación
     await esperarAppError(
@@ -155,12 +168,15 @@ describe("LogroService consultas", () => {
 describe("LogroService.actualizarLogro", () => {
   test("actualiza los campos enviados", async () => {
     // Preparación
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
 
     // Ejecución
-    const actualizado = await logroService.actualizarLogro(proyectoId, creado._id, {
-      descripcion: "MVP terminado",
-    });
+    const actualizado = await logroService.actualizarLogro(
+      proyectoId,
+      creado._id,
+      { descripcion: "MVP terminado" },
+      dueno,
+    );
 
     // Validación
     expect(actualizado).toMatchObject({ descripcion: "MVP terminado", porcentaje: 30 });
@@ -168,13 +184,16 @@ describe("LogroService.actualizarLogro", () => {
 
   test("el cálculo del máximo descuenta el porcentaje anterior del propio logro", async () => {
     // Preparación
-    await logroService.crearLogro(proyectoId, logro("MVP", 50));
-    const beta = await logroService.crearLogro(proyectoId, logro("Beta", 40));
+    await logroService.crearLogro(proyectoId, logro("MVP", 50), dueno);
+    const beta = await logroService.crearLogro(proyectoId, logro("Beta", 40), dueno);
 
     // Ejecución
-    const actualizado = await logroService.actualizarLogro(proyectoId, beta._id, {
-      porcentaje: 50,
-    });
+    const actualizado = await logroService.actualizarLogro(
+      proyectoId,
+      beta._id,
+      { porcentaje: 50 },
+      dueno,
+    );
 
     // Validación
     expect(actualizado.porcentaje).toBe(50);
@@ -182,12 +201,12 @@ describe("LogroService.actualizarLogro", () => {
 
   test("rechaza un porcentaje que haría superar el 100%", async () => {
     // Preparación
-    await logroService.crearLogro(proyectoId, logro("MVP", 50));
-    const beta = await logroService.crearLogro(proyectoId, logro("Beta", 40));
+    await logroService.crearLogro(proyectoId, logro("MVP", 50), dueno);
+    const beta = await logroService.crearLogro(proyectoId, logro("Beta", 40), dueno);
 
     // Ejecución + Validación
     await esperarAppError(
-      logroService.actualizarLogro(proyectoId, beta._id, { porcentaje: 51 }),
+      logroService.actualizarLogro(proyectoId, beta._id, { porcentaje: 51 }, dueno),
       ErrorCatalog.PROYECTO_PORCENTAJE_MAXIMO,
       400,
     );
@@ -196,10 +215,10 @@ describe("LogroService.actualizarLogro", () => {
 
   test("sin cambios devuelve el logro tal cual", async () => {
     // Preparación
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
 
     // Ejecución
-    const resultado = await logroService.actualizarLogro(proyectoId, creado._id, {});
+    const resultado = await logroService.actualizarLogro(proyectoId, creado._id, {}, dueno);
 
     // Validación
     expect(resultado).toMatchObject(logro("MVP", 30));
@@ -207,12 +226,12 @@ describe("LogroService.actualizarLogro", () => {
 
   test("falla si el proyecto está finalizado", async () => {
     // Preparación
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
     await proyectoService.finalizarProyecto(proyectoId);
 
     // Ejecución + Validación
     await esperarAppError(
-      logroService.actualizarLogro(proyectoId, creado._id, { porcentaje: 40 }),
+      logroService.actualizarLogro(proyectoId, creado._id, { porcentaje: 40 }, dueno),
       ErrorCatalog.PROYECTO_FINALIZADO,
       400,
     );
@@ -220,7 +239,7 @@ describe("LogroService.actualizarLogro", () => {
 
   test("falla si el logro no existe", async () => {
     await esperarAppError(
-      logroService.actualizarLogro(proyectoId, nuevoId(), { porcentaje: 10 }),
+      logroService.actualizarLogro(proyectoId, nuevoId(), { porcentaje: 10 }, dueno),
       ErrorCatalog.PROYECTO_LOGRO_NO_ENCONTRADO,
       404,
     );
@@ -230,33 +249,33 @@ describe("LogroService.actualizarLogro", () => {
 describe("LogroService.eliminarLogro", () => {
   test("elimina el logro, lo devuelve y libera su porcentaje", async () => {
     // Preparación
-    const mvp = await logroService.crearLogro(proyectoId, logro("MVP", 70));
-    await logroService.crearLogro(proyectoId, logro("Beta", 30));
+    const mvp = await logroService.crearLogro(proyectoId, logro("MVP", 70), dueno);
+    await logroService.crearLogro(proyectoId, logro("Beta", 30), dueno);
 
     // Ejecución
-    const eliminado = await logroService.eliminarLogro(proyectoId, mvp._id);
+    const eliminado = await logroService.eliminarLogro(proyectoId, mvp._id, dueno);
 
     // Validación
     expect(eliminado).toMatchObject(logro("MVP", 70));
     expect((await logroService.obtenerLogros(proyectoId)).map((l) => l.descripcion)).toEqual([
       "Beta",
     ]);
-    await logroService.crearLogro(proyectoId, logro("Release", 70));
+    await logroService.crearLogro(proyectoId, logro("Release", 70), dueno);
   });
 
   test("falla si el logro no existe o el proyecto está finalizado", async () => {
     // Preparación
-    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30));
+    const creado = await logroService.crearLogro(proyectoId, logro("MVP", 30), dueno);
 
     // Ejecución + Validación
     await esperarAppError(
-      logroService.eliminarLogro(proyectoId, nuevoId()),
+      logroService.eliminarLogro(proyectoId, nuevoId(), dueno),
       ErrorCatalog.PROYECTO_LOGRO_NO_ENCONTRADO,
       404,
     );
     await proyectoService.finalizarProyecto(proyectoId);
     await esperarAppError(
-      logroService.eliminarLogro(proyectoId, creado._id),
+      logroService.eliminarLogro(proyectoId, creado._id, dueno),
       ErrorCatalog.PROYECTO_FINALIZADO,
       400,
     );

@@ -1,11 +1,14 @@
 import request from "supertest";
 import mongoose from "mongoose";
 import { app } from "./utils/app.js";
-import { conToken } from "../utils/tokenDeTest.js";
 import { usarBaseDeDatos } from "../utils/db.js";
+import { randomUUID } from "node:crypto";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authAdmin, authDe, authSinCuenta } from "./utils/auth.js";
+import { CAPTCHA_DE_PRUEBA, usarHcaptchaSimulado } from "./utils/captcha.js";
 
 usarBaseDeDatos();
+usarHcaptchaSimulado();
 
 const idInexistente = () => new mongoose.Types.ObjectId().toString();
 
@@ -17,32 +20,26 @@ const colectivoValido = (cambios = {}) => ({
   ...cambios,
 });
 
-const crearColectivo = (body = colectivoValido()) =>
-  request(app).post("/colectivos").set(conToken()).send(body);
+/**
+ * Da de alta un colectivo por la API con un usuario nuevo de Keycloak.
+ * Devolvé la respuesta con `cuenta` ({ keycloackId }) para después pedir su token con authDe.
+ */
+const crearColectivo = async (body = colectivoValido()) => {
+  const keycloackId = randomUUID();
+  const respuesta = await request(app)
+    .post("/colectivos")
+    .set(authSinCuenta(keycloackId))
+    .send({ captcha: CAPTCHA_DE_PRUEBA, ...body });
+  respuesta.cuenta = { keycloackId };
+  return respuesta;
+};
+
+/** PATCH /colectivos/:id logueado como `cuenta` (por defecto, el mismo colectivo). */
+const patchColectivo = (creado, body, cuenta = creado.cuenta) =>
+  request(app).patch(`/colectivos/${creado.body.id}`).set(authDe(cuenta)).send(body);
 
 describe("Colectivos (HTTP)", () => {
   describe("POST /colectivos", () => {
-    test("sin token de Keycloak responde 401 y no crea nada", async () => {
-      // Ejecución
-      const respuesta = await request(app).post("/colectivos").send(colectivoValido());
-
-      // Validación
-      expect(respuesta.status).toBe(401);
-      const listado = await request(app).get("/colectivos");
-      expect(listado.body.resultados).toHaveLength(0);
-    });
-
-    test("con un token que no firmó Keycloak responde 403", async () => {
-      // Ejecución
-      const respuesta = await request(app)
-        .post("/colectivos")
-        .set("Authorization", "Bearer token-trucho")
-        .send(colectivoValido());
-
-      // Validación
-      expect(respuesta.status).toBe(403);
-    });
-
     test("crea el colectivo y responde 201 con Location", async () => {
       // Ejecución
       const respuesta = await crearColectivo(
@@ -96,6 +93,28 @@ describe("Colectivos (HTTP)", () => {
       // Validación
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(error.code);
+    });
+
+    test("responde 401 sin token", async () => {
+      // Ejecución
+      const respuesta = await request(app)
+        .post("/colectivos")
+        .send({ captcha: CAPTCHA_DE_PRUEBA, ...colectivoValido() });
+
+      // Validación
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 400 sin captcha", async () => {
+      // Ejecución
+      const respuesta = await request(app)
+        .post("/colectivos")
+        .set(authSinCuenta())
+        .send(colectivoValido());
+
+      // Validación
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body.code).toBe(ErrorCatalog.CAPTCHA_REQUERIDO.code);
     });
 
     test("responde 409 si ya existe un colectivo con ese nombre", async () => {
@@ -180,9 +199,10 @@ describe("Colectivos (HTTP)", () => {
       const creado = await crearColectivo();
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colectivos/${creado.body.id}`)
-        .send({ descripcion: "Nueva descripción", tipoDeColectivo: "ong" });
+      const respuesta = await patchColectivo(creado, {
+        descripcion: "Nueva descripción",
+        tipoDeColectivo: "ong",
+      });
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -203,9 +223,9 @@ describe("Colectivos (HTTP)", () => {
       );
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colectivos/${creado.body.id}`)
-        .send({ redesSociales: [{ tipo: "YouTube", url: "https://youtube.com/a" }] });
+      const respuesta = await patchColectivo(creado, {
+        redesSociales: [{ tipo: "YouTube", url: "https://youtube.com/a" }],
+      });
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -221,14 +241,12 @@ describe("Colectivos (HTTP)", () => {
       );
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colectivos/${creado.body.id}`)
-        .send({
-          redesSociales: [
-            { tipo: "tiktok", url: "https://tiktok.com/a" },
-            { tipo: "TikTok", url: "https://tiktok.com/b" },
-          ],
-        });
+      const respuesta = await patchColectivo(creado, {
+        redesSociales: [
+          { tipo: "tiktok", url: "https://tiktok.com/a" },
+          { tipo: "TikTok", url: "https://tiktok.com/b" },
+        ],
+      });
 
       // Validación
       expect(respuesta.status).toBe(400);
@@ -249,22 +267,38 @@ describe("Colectivos (HTTP)", () => {
       const creado = await crearColectivo();
 
       // Ejecución
-      const respuesta = await request(app).patch(`/colectivos/${creado.body.id}`).send(body);
+      const respuesta = await patchColectivo(creado, body);
 
       // Validación
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(error.code);
     });
 
-    test("responde 404 si el colectivo no existe", async () => {
+    test("responde 403 si quien edita es otro colectivo y no lo modifica", async () => {
+      // Preparación
+      const creado = await crearColectivo();
+      const otro = await crearColectivo(colectivoValido({ nombre: "Otro" }));
+
+      // Ejecución
+      const respuesta = await patchColectivo(creado, { descripcion: "x" }, otro.cuenta);
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+      const consulta = await request(app).get(`/colectivos/${creado.body.id}`);
+      expect(consulta.body.descripcion).toBe("Asamblea barrial");
+    });
+
+    test("responde 401 sin token", async () => {
+      // Preparación
+      const creado = await crearColectivo();
+
       // Ejecución
       const respuesta = await request(app)
-        .patch(`/colectivos/${idInexistente()}`)
+        .patch(`/colectivos/${creado.body.id}`)
         .send({ descripcion: "x" });
 
       // Validación
-      expect(respuesta.status).toBe(404);
-      expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_NO_ENCONTRADO.code);
+      expect(respuesta.status).toBe(401);
     });
 
     // BUG: al crear se rechaza un nombre repetido (409), pero al editar no se chequea:
@@ -275,9 +309,7 @@ describe("Colectivos (HTTP)", () => {
       const otro = await crearColectivo(colectivoValido({ nombre: "Dos" }));
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colectivos/${otro.body.id}`)
-        .send({ nombre: "Uno" });
+      const respuesta = await patchColectivo(otro, { nombre: "Uno" });
 
       // Validación
       expect(respuesta.status).toBe(409);
@@ -289,9 +321,7 @@ describe("Colectivos (HTTP)", () => {
       const creado = await crearColectivo();
 
       // Ejecución
-      const respuesta = await request(app)
-        .patch(`/colectivos/${creado.body.id}`)
-        .send({ ubicacion: "narnia" });
+      const respuesta = await patchColectivo(creado, { ubicacion: "narnia" });
 
       // Validación
       expect(respuesta.status).toBe(400);
@@ -300,21 +330,39 @@ describe("Colectivos (HTTP)", () => {
   });
 
   describe("DELETE /colectivos/:id", () => {
+    test("responde 403 si lo intenta otro colectivo", async () => {
+      // Preparación
+      const creado = await crearColectivo();
+      const otro = await crearColectivo(colectivoValido({ nombre: "Otro" }));
+
+      // Ejecución
+      const respuesta = await request(app)
+        .delete(`/colectivos/${creado.body.id}`)
+        .set(authDe(otro.cuenta));
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+    });
+
     test("responde 404 si el colectivo no existe", async () => {
       // Ejecución
-      const respuesta = await request(app).delete(`/colectivos/${idInexistente()}`);
+      const respuesta = await request(app)
+        .delete(`/colectivos/${idInexistente()}`)
+        .set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_NO_ENCONTRADO.code);
     });
 
-    test("da de baja el colectivo y deja de listarse", async () => {
+    test("el propio colectivo se da de baja y deja de listarse", async () => {
       // Preparación
       const creado = await crearColectivo();
 
       // Ejecución
-      const respuesta = await request(app).delete(`/colectivos/${creado.body.id}`);
+      const respuesta = await request(app)
+        .delete(`/colectivos/${creado.body.id}`)
+        .set(authDe(creado.cuenta));
 
       // Validación
       expect(respuesta.status).toBe(204);
@@ -322,13 +370,13 @@ describe("Colectivos (HTTP)", () => {
       expect(listado.body.resultados).toEqual([]);
     });
 
-    test("responde 409 al eliminar un colectivo ya dado de baja", async () => {
+    test("responde 409 si el admin elimina un colectivo ya dado de baja", async () => {
       // Preparación
       const creado = await crearColectivo();
-      await request(app).delete(`/colectivos/${creado.body.id}`);
+      await request(app).delete(`/colectivos/${creado.body.id}`).set(authAdmin()).expect(204);
 
       // Ejecución
-      const respuesta = await request(app).delete(`/colectivos/${creado.body.id}`);
+      const respuesta = await request(app).delete(`/colectivos/${creado.body.id}`).set(authAdmin());
 
       // Validación
       expect(respuesta.status).toBe(409);

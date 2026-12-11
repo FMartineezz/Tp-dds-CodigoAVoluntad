@@ -82,20 +82,12 @@
     "schemas": {
       "OpcionAccesibilidad": {
         "type": "string",
-        "enum": [
-          "graficos",
-          "iconos",
-          "bordes",
-          "animaciones",
-          "texto"
-        ],
+        "enum": ["graficos", "iconos", "bordes", "animaciones", "texto"],
         "description": "graficos: texturas y cantidades en los gráficos · iconos: íconos en errores y estados · bordes: borde propio en cada estado · animaciones: menos animaciones · texto: texto 25% más grande"
       },
       "PreferenciasAccesibilidad": {
         "type": "object",
-        "required": [
-          "opciones"
-        ],
+        "required": ["opciones"],
         "properties": {
           "opciones": {
             "type": "array",
@@ -1257,18 +1249,12 @@
       },
       "ValoracionInput": {
         "type": "object",
-        "required": ["colaboracionId", "evaluador", "puntaje"],
+        "required": ["colaboracionId", "puntaje"],
         "properties": {
           "colaboracionId": {
             "type": "string",
             "example": "6acfd66a64d02459ba8dc6a8",
             "description": "ID de la colaboración finalizada a evaluar."
-          },
-          "evaluador": {
-            "type": "string",
-            "enum": ["colectivo", "persona"],
-            "example": "colectivo",
-            "description": "Indica si quien valora es el colectivo o la persona colaboradora."
           },
           "puntaje": {
             "type": "integer",
@@ -1283,7 +1269,8 @@
             "example": "Excelente compromiso y calidad técnica en la colaboración.",
             "description": "Comentario opcional de hasta 500 caracteres."
           }
-        }
+        },
+        "description": "Quién valora sale del token: la persona colaboradora valora al colectivo y el colectivo a la persona."
       },
       "Valoracion": {
         "type": "object",
@@ -1369,20 +1356,15 @@
       },
       "PostulacionInput": {
         "type": "object",
-        "required": ["personaColaboradoraId"],
         "properties": {
-          "personaColaboradoraId": {
-            "type": "string",
-            "example": "6acfd66264d02459ba8dc6a2",
-            "description": "Id de la persona colaboradora que se postula."
-          },
           "anonima": {
             "type": "boolean",
             "default": false,
             "example": false,
             "description": "Si es `true`, la colaboración que se cree al aceptar la postulación será anónima (se oculta la persona colaboradora en `GET /colaboraciones`)."
           }
-        }
+        },
+        "description": "Quién se postula sale del token de la persona colaboradora logueada."
       },
       "PostulacionResolucionInput": {
         "type": "object",
@@ -1989,9 +1971,7 @@
   "paths": {
     "/preferencias/accesibilidad": {
       "get": {
-        "tags": [
-          "Preferencias"
-        ],
+        "tags": ["Preferencias"],
         "summary": "Mis preferencias de accesibilidad",
         "description": "Las mejoras de accesibilidad que guardó la cuenta del token (colectivo, colaboradora o admin). Si nunca guardó, vienen todas apagadas.",
         "security": [
@@ -2028,9 +2008,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Preferencias"
-        ],
+        "tags": ["Preferencias"],
         "summary": "Guardar mis preferencias de accesibilidad",
         "description": "Reemplaza las opciones guardadas. Una lista vacía las apaga todas. Las repetidas se guardan una sola vez.",
         "security": [
@@ -2046,10 +2024,7 @@
                 "$ref": "#/components/schemas/PreferenciasAccesibilidad"
               },
               "example": {
-                "opciones": [
-                  "graficos",
-                  "texto"
-                ]
+                "opciones": ["graficos", "texto"]
               }
             }
           }
@@ -4505,8 +4480,19 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o es inválido."
+          },
+          "403": {
+            "description": "Solo el colectivo dueño del proyecto puede cargar, editar o borrar sus logros."
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       },
       "get": {
         "tags": ["Logros"],
@@ -4877,15 +4863,15 @@
             }
           },
           "400": {
-            "description": "Datos inválidos o la persona no tiene ninguna habilidad requerida por el perfil. Códigos posibles: `ERR-VAL-1001`, `ERR-VAL-1002`, `ERR-VAL-1007`",
+            "description": "Datos inválidos o la persona no tiene ninguna habilidad requerida por el perfil. Códigos posibles: `ERR-VAL-1002`, `ERR-VAL-1007`",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "code": "ERR-VAL-1001",
-                  "message": "La persona colaboradora que se postula es requerida"
+                  "code": "ERR-VAL-1002",
+                  "message": "El campo anonima debe ser true o false"
                 }
               }
             }
@@ -5296,8 +5282,19 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o es inválido."
+          },
+          "403": {
+            "description": "Solo el colectivo dueño del proyecto puede cargar, editar o borrar sus logros."
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": ["Logros"],
@@ -5372,8 +5369,19 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o es inválido."
+          },
+          "403": {
+            "description": "Solo el colectivo dueño del proyecto puede cargar, editar o borrar sus logros."
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/colaboraciones/{id}/denuncia": {
@@ -5442,8 +5450,19 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o es inválido."
+          },
+          "403": {
+            "description": "Solo puede denunciar la persona colaboradora que participó de esa colaboración."
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/admin/denuncias": {
@@ -5622,8 +5641,19 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o es inválido."
+          },
+          "403": {
+            "description": "La cuenta no es la persona ni el colectivo de esa colaboración."
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/personaColaboradora/{personaColaboradoraId}/valoraciones": {

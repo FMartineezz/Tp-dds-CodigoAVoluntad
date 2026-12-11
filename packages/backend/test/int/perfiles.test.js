@@ -2,9 +2,11 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
-import { habilidadService, colectivoService } from "../../src/container.js";
+import { habilidadService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { crearColectivo } from "../utils/escenarios.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
@@ -26,6 +28,8 @@ let habilidades;
 let proyectoId;
 let perfilId;
 let rutaPerfiles;
+// El colectivo dueño del proyecto: los perfiles solo los edita él
+let huerta;
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
@@ -34,10 +38,11 @@ beforeEach(async () => {
   habilidades = Object.fromEntries(
     (await habilidadService.obtenerHabilidades()).map((h) => [h.codigo, String(h._id)]),
   );
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  huerta = await crearColectivo("Huerta Comunitaria");
 
   const { body } = await request(app)
     .post("/proyectos")
+    .set(authDe(huerta))
     .send({
       titulo: "Huerta digital",
       descripcion: "Sistema para organizar la huerta",
@@ -94,6 +99,7 @@ describe("POST /proyectos/:id/perfiles", () => {
     // Ejecución
     const respuesta = await request(app)
       .post(rutaPerfiles)
+      .set(authDe(huerta))
       .send(
         perfilBody({
           descripcion: "Testing",
@@ -120,6 +126,7 @@ describe("POST /proyectos/:id/perfiles", () => {
     // Ejecución
     const respuesta = await request(app)
       .post(rutaPerfiles)
+      .set(authDe(huerta))
       .send(perfilBody({ habilidadesRequeridas: ["cobol"] }));
 
     // Validación
@@ -163,7 +170,10 @@ describe("POST /proyectos/:id/perfiles", () => {
     ],
   ])("responde 400 %s", async (_caso, cambios, error) => {
     // Ejecución
-    const respuesta = await request(app).post(rutaPerfiles).send(perfilBody(cambios));
+    const respuesta = await request(app)
+      .post(rutaPerfiles)
+      .set(authDe(huerta))
+      .send(perfilBody(cambios));
 
     // Validación
     expect(respuesta.status).toBe(400);
@@ -174,6 +184,7 @@ describe("POST /proyectos/:id/perfiles", () => {
     // Ejecución
     const respuesta = await request(app)
       .post(rutaPerfiles)
+      .set(authDe(huerta))
       .send(perfilBody({ habilidadesOpcionales: undefined }));
 
     // Validación
@@ -181,12 +192,11 @@ describe("POST /proyectos/:id/perfiles", () => {
     expect(respuesta.body.habilidadesOpcionales).toEqual([]);
   });
 
-  // BUG: si el proyecto no existe, agregarPerfil no lo valida y el repositorio devuelve null,
-  // por lo que la API responde 201 con body null en lugar de 404.
-  test.failing("responde 404 si el proyecto no existe", async () => {
+  test("responde 404 si el proyecto no existe", async () => {
     // Ejecución
     const respuesta = await request(app)
       .post(`/proyectos/${nuevoId()}/perfiles`)
+      .set(authDe(huerta))
       .send(perfilBody());
 
     // Validación
@@ -195,11 +205,46 @@ describe("POST /proyectos/:id/perfiles", () => {
   });
 });
 
+describe("permisos de edición de perfiles", () => {
+  test("responde 401 sin token", async () => {
+    // Ejecución
+    const respuesta = await request(app).post(rutaPerfiles).send(perfilBody());
+
+    // Validación
+    expect(respuesta.status).toBe(401);
+  });
+
+  test("responde 403 si el proyecto es de otro colectivo", async () => {
+    // Preparación
+    const otroColectivo = await crearColectivo();
+
+    // Ejecución
+    const alta = await request(app)
+      .post(rutaPerfiles)
+      .set(authDe(otroColectivo))
+      .send(perfilBody());
+    const edicion = await request(app)
+      .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(otroColectivo))
+      .send({ horas: 1 });
+    const baja = await request(app)
+      .delete(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(otroColectivo));
+
+    // Validación
+    expect([alta.status, edicion.status, baja.status]).toEqual([403, 403, 403]);
+    const guardado = await ProyectoModel.findById(proyectoId).lean();
+    expect(guardado.perfiles).toHaveLength(1);
+    expect(guardado.perfiles[0].horas).toBe(10);
+  });
+});
+
 describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
   test("editar un perfil sin tocar habilidades no las borra", async () => {
     // Ejecución
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(huerta))
       .send({ descripcion: "Backend senior", horas: 20 });
 
     // Validación
@@ -219,6 +264,7 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
     // Ejecución
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(huerta))
       .send({ habilidadesRequeridas: ["testing"] });
 
     // Validación
@@ -230,13 +276,17 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
   test("responde 400 si alguna habilidad no existe", async () => {
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(huerta))
       .send({ habilidadesOpcionales: ["cobol"] });
     expect(respuesta.status).toBe(400);
     expect(respuesta.body.code).toBe(ErrorCatalog.HABILIDADES_INEXISTENTES_GENERICO.code);
   });
 
   test("responde 400 con un body vacío", async () => {
-    const respuesta = await request(app).patch(`${rutaPerfiles}/${perfilId}`).send({});
+    const respuesta = await request(app)
+      .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(huerta))
+      .send({});
     expect(respuesta.status).toBe(400);
     expect(respuesta.body.code).toBe(ErrorCatalog.ARGUMENTO_INVALIDO.code);
   });
@@ -244,6 +294,7 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
   test("responde 400 si un campo enviado es inválido", async () => {
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(huerta))
       .send({ tipoDeCompromiso: "anual" });
     expect(respuesta.status).toBe(400);
     expect(respuesta.body.code).toBe(ErrorCatalog.PERFIL_TIPO_COMPROMISO_FORMATO.code);
@@ -252,6 +303,7 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
   test("responde 404 si el perfil no existe", async () => {
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${nuevoId()}`)
+      .set(authDe(huerta))
       .send({ descripcion: "X" });
     expect(respuesta.status).toBe(404);
     expect(respuesta.body.code).toBe(ErrorCatalog.PERFIL_NO_ENCONTRADO.code);
@@ -261,6 +313,7 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
     // Ejecución
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${perfilId}`)
+      .set(authDe(huerta))
       .send({ cantidadMaxima: 5 });
 
     // Validación
@@ -272,7 +325,7 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
 describe("DELETE /proyectos/:id/perfiles/:idPerfil", () => {
   test("elimina el perfil y lo devuelve", async () => {
     // Ejecución
-    const respuesta = await request(app).delete(`${rutaPerfiles}/${perfilId}`);
+    const respuesta = await request(app).delete(`${rutaPerfiles}/${perfilId}`).set(authDe(huerta));
 
     // Validación
     expect(respuesta.status).toBe(200);
@@ -284,13 +337,15 @@ describe("DELETE /proyectos/:id/perfiles/:idPerfil", () => {
   });
 
   test("responde 404 si el perfil no existe", async () => {
-    const respuesta = await request(app).delete(`${rutaPerfiles}/${nuevoId()}`);
+    const respuesta = await request(app).delete(`${rutaPerfiles}/${nuevoId()}`).set(authDe(huerta));
     expect(respuesta.status).toBe(404);
     expect(respuesta.body.code).toBe(ErrorCatalog.PERFIL_NO_ENCONTRADO.code);
   });
 
   test("responde 404 si el proyecto no existe", async () => {
-    const respuesta = await request(app).delete(`/proyectos/${nuevoId()}/perfiles/${perfilId}`);
+    const respuesta = await request(app)
+      .delete(`/proyectos/${nuevoId()}/perfiles/${perfilId}`)
+      .set(authDe(huerta));
     expect(respuesta.status).toBe(404);
     expect(respuesta.body.code).toBe(ErrorCatalog.PROYECTO_NO_ENCONTRADO.code);
   });

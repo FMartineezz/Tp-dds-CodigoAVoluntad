@@ -24,11 +24,14 @@ export class LogroService {
    * Agrega un logro al proyecto.
    * @param {Id} proyectoId
    * @param {{ descripcion: string, porcentaje: number, urlCodigoFuente: string }} datos
+   * @param {import("../types.js").Cuenta} cuenta Quien hace el pedido: tiene que ser el colectivo dueño.
    * @returns {Promise<LogroGuardado>}
-   * @throws {AppError} 404 si no existe el proyecto; 400 si está finalizado o se pasaría del 100%.
+   * @throws {AppError} 404 si no existe el proyecto; 403 si el proyecto es de otro colectivo;
+   *   400 si está finalizado o se pasaría del 100%.
    */
-  async crearLogro(proyectoId, datos) {
+  async crearLogro(proyectoId, datos, cuenta) {
     const proyecto = await this.proyectoService.obtenerProyectoPorId(proyectoId);
+    this.proyectoService.exigirDueno(proyecto, cuenta);
 
     if (proyecto.finalizado) {
       throw new AppError(ErrorCatalog.PROYECTO_FINALIZADO, 400, proyectoId);
@@ -78,12 +81,14 @@ export class LogroService {
    * @param {Id} proyectoId
    * @param {Id} logroId
    * @param {{ descripcion?: string, porcentaje?: number, urlCodigoFuente?: string }} cambios
+   * @param {import("../types.js").Cuenta} cuenta Quien hace el pedido: tiene que ser el colectivo dueño.
    * @returns {Promise<LogroGuardado>} El logro actualizado.
-   * @throws {AppError} 404 si no existe el proyecto o el logro; 400 si está finalizado o se
-   *   pasaría del 100%.
+   * @throws {AppError} 404 si no existe el proyecto o el logro; 403 si el proyecto es de otro
+   *   colectivo; 400 si está finalizado o se pasaría del 100%.
    */
-  async actualizarLogro(proyectoId, logroId, cambios) {
+  async actualizarLogro(proyectoId, logroId, cambios, cuenta) {
     const proyecto = await this.proyectoService.obtenerProyectoPorId(proyectoId);
+    this.proyectoService.exigirDueno(proyecto, cuenta);
 
     if (proyecto.finalizado) {
       throw new AppError(ErrorCatalog.PROYECTO_FINALIZADO, 400, proyectoId);
@@ -106,11 +111,14 @@ export class LogroService {
   /**
    * @param {Id} proyectoId
    * @param {Id} logroId
+   * @param {import("../types.js").Cuenta} cuenta Quien hace el pedido: tiene que ser el colectivo dueño.
    * @returns {Promise<any>} Lo que devuelve el repositorio al borrar.
-   * @throws {AppError} 404 si no existe el proyecto o el logro; 400 si está finalizado.
+   * @throws {AppError} 404 si no existe el proyecto o el logro; 403 si el proyecto es de otro
+   *   colectivo; 400 si está finalizado.
    */
-  async eliminarLogro(proyectoId, logroId) {
+  async eliminarLogro(proyectoId, logroId, cuenta) {
     const proyecto = await this.proyectoService.obtenerProyectoPorId(proyectoId);
+    this.proyectoService.exigirDueno(proyecto, cuenta);
 
     if (proyecto.finalizado) {
       throw new AppError(ErrorCatalog.PROYECTO_FINALIZADO, 400, proyectoId);

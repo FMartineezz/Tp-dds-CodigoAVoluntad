@@ -2,8 +2,10 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
-import { habilidadService, colectivoService } from "../../src/container.js";
+import { habilidadService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { crearColaboradora, crearColectivo } from "../utils/escenarios.js";
+import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
@@ -14,15 +16,20 @@ function logro(descripcion, porcentaje) {
 }
 
 let proyectoId;
+// El colectivo dueño del proyecto (crear y finalizar proyectos pide su token)
+let huerta;
 let rutaLogros;
 
-const postLogro = (body, ruta = rutaLogros) => request(app).post(ruta).send(body);
+// Cargar logros pide el token del colectivo dueño
+const postLogro = (body, ruta = rutaLogros) =>
+  request(app).post(ruta).set(authDe(huerta)).send(body);
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  huerta = await crearColectivo("Huerta Comunitaria");
   const { body } = await request(app)
     .post("/proyectos")
+    .set(authDe(huerta))
     .send({
       titulo: "Huerta digital",
       descripcion: "Sistema para organizar la huerta",
@@ -90,7 +97,11 @@ describe("POST /proyectos/:id/logros", () => {
 
   test("responde 400 si el proyecto está finalizado", async () => {
     // Preparación
-    await request(app).patch(`/proyectos/${proyectoId}`).send({ finalizado: true }).expect(200);
+    await request(app)
+      .patch(`/proyectos/${proyectoId}`)
+      .set(authDe(huerta))
+      .send({ finalizado: true })
+      .expect(200);
 
     // Ejecución
     const respuesta = await postLogro(logro("MVP", 30));
@@ -146,6 +157,7 @@ describe("PATCH /proyectos/:id/logros/:logroId", () => {
     // Ejecución
     const respuesta = await request(app)
       .patch(`${rutaLogros}/${beta._id}`)
+      .set(authDe(huerta))
       .send({ porcentaje: 50 });
 
     // Validación
@@ -161,6 +173,7 @@ describe("PATCH /proyectos/:id/logros/:logroId", () => {
     // Ejecución
     const respuesta = await request(app)
       .patch(`${rutaLogros}/${beta._id}`)
+      .set(authDe(huerta))
       .send({ porcentaje: 60 });
 
     // Validación
@@ -175,6 +188,7 @@ describe("PATCH /proyectos/:id/logros/:logroId", () => {
     // Ejecución
     const respuesta = await request(app)
       .patch(`${rutaLogros}/${mvp._id}`)
+      .set(authDe(huerta))
       .send({ urlCodigoFuente: "no-url" });
 
     // Validación
@@ -185,6 +199,7 @@ describe("PATCH /proyectos/:id/logros/:logroId", () => {
   test("responde 404 si el logro no existe", async () => {
     const respuesta = await request(app)
       .patch(`${rutaLogros}/${nuevoId()}`)
+      .set(authDe(huerta))
       .send({ porcentaje: 10 });
     expect(respuesta.status).toBe(404);
     expect(respuesta.body.code).toBe(ErrorCatalog.PROYECTO_LOGRO_NO_ENCONTRADO.code);
@@ -197,7 +212,7 @@ describe("DELETE /proyectos/:id/logros/:logroId", () => {
     const { body: mvp } = await postLogro(logro("MVP", 50)).expect(201);
 
     // Ejecución
-    const respuesta = await request(app).delete(`${rutaLogros}/${mvp._id}`);
+    const respuesta = await request(app).delete(`${rutaLogros}/${mvp._id}`).set(authDe(huerta));
 
     // Validación
     expect(respuesta.status).toBe(200);
@@ -209,10 +224,14 @@ describe("DELETE /proyectos/:id/logros/:logroId", () => {
   test("responde 400 si el proyecto está finalizado", async () => {
     // Preparación
     const { body: mvp } = await postLogro(logro("MVP", 50)).expect(201);
-    await request(app).patch(`/proyectos/${proyectoId}`).send({ finalizado: true }).expect(200);
+    await request(app)
+      .patch(`/proyectos/${proyectoId}`)
+      .set(authDe(huerta))
+      .send({ finalizado: true })
+      .expect(200);
 
     // Ejecución
-    const respuesta = await request(app).delete(`${rutaLogros}/${mvp._id}`);
+    const respuesta = await request(app).delete(`${rutaLogros}/${mvp._id}`).set(authDe(huerta));
 
     // Validación
     expect(respuesta.status).toBe(400);
@@ -220,8 +239,48 @@ describe("DELETE /proyectos/:id/logros/:logroId", () => {
   });
 
   test("responde 404 si el logro no existe", async () => {
-    const respuesta = await request(app).delete(`${rutaLogros}/${nuevoId()}`);
+    const respuesta = await request(app).delete(`${rutaLogros}/${nuevoId()}`).set(authDe(huerta));
     expect(respuesta.status).toBe(404);
     expect(respuesta.body.code).toBe(ErrorCatalog.PROYECTO_LOGRO_NO_ENCONTRADO.code);
+  });
+});
+
+describe("permisos sobre los logros", () => {
+  test("cargar, editar y borrar responden 401 sin token", async () => {
+    const { body: mvp } = await postLogro(logro("MVP", 30)).expect(201);
+
+    const alta = await request(app).post(rutaLogros).send(logro("Beta", 10));
+    const edicion = await request(app).patch(`${rutaLogros}/${mvp._id}`).send({ porcentaje: 40 });
+    const baja = await request(app).delete(`${rutaLogros}/${mvp._id}`);
+
+    expect([alta.status, edicion.status, baja.status]).toEqual([401, 401, 401]);
+  });
+
+  test("otro colectivo no puede cargar, editar ni borrar logros del proyecto", async () => {
+    const { body: mvp } = await postLogro(logro("MVP", 30)).expect(201);
+    const otro = await crearColectivo("Otro colectivo");
+
+    const alta = await postLogro(logro("Beta", 10)).set(authDe(otro));
+    const edicion = await request(app)
+      .patch(`${rutaLogros}/${mvp._id}`)
+      .set(authDe(otro))
+      .send({ porcentaje: 40 });
+    const baja = await request(app).delete(`${rutaLogros}/${mvp._id}`).set(authDe(otro));
+
+    expect([alta.status, edicion.status, baja.status]).toEqual([403, 403, 403]);
+    const { body: logros } = await request(app).get(rutaLogros);
+    expect(logros).toHaveLength(1);
+    expect(logros[0].porcentaje).toBe(30);
+  });
+
+  test("una colaboradora no puede cargar logros", async () => {
+    const persona = await crearColaboradora({ habilidades: ["backend"] });
+
+    const respuesta = await request(app)
+      .post(rutaLogros)
+      .set(authDe(persona))
+      .send(logro("Beta", 10));
+
+    expect(respuesta.status).toBe(403);
   });
 });

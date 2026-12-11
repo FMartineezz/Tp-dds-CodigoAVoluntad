@@ -3,26 +3,32 @@ import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import { armarEscenario, crearColaboracion, idInexistente } from "../utils/escenarios.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
+import { authAdmin, authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
 async function colaboracionDadaDeBaja() {
   const e = await armarEscenario();
   const { colaboracionId } = await crearColaboracion(e);
-  await request(app).delete(`/colaboraciones/${colaboracionId}`);
+  // La baja la da la propia colaboradora (requiere su token)
+  await request(app).delete(`/colaboraciones/${colaboracionId}`).set(authDe(e.persona)).expect(200);
   return { e, colaboracionId };
 }
 
-const valorar = (body) => request(app).post("/valoraciones").send(body);
+/**
+ * POST /valoraciones logueado como `cuenta` (la persona o el colectivo del escenario).
+ * @param {{ keycloackId: string }} cuenta
+ * @param {object} body
+ */
+const valorar = (cuenta, body) => request(app).post("/valoraciones").set(authDe(cuenta)).send(body);
 
 describe("Valoraciones (HTTP)", () => {
   describe("POST /valoraciones", () => {
     test("responde 201 al valorar una colaboración dada de baja", async () => {
-      const { colaboracionId } = await colaboracionDadaDeBaja();
+      const { e, colaboracionId } = await colaboracionDadaDeBaja();
 
-      const respuesta = await valorar({
+      const respuesta = await valorar(e.colectivo, {
         colaboracionId,
-        evaluador: "colectivo",
         puntaje: 5,
         comentario: "  Muy buena colaboración  ",
       });
@@ -36,62 +42,95 @@ describe("Valoraciones (HTTP)", () => {
       });
     });
 
+    test("el evaluador sale de la cuenta logueada, no del body", async () => {
+      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+
+      // La persona intenta hacerse pasar por el colectivo
+      const respuesta = await valorar(e.persona, {
+        colaboracionId,
+        evaluador: "colectivo",
+        puntaje: 1,
+      });
+
+      expect(respuesta.status).toBe(201);
+      expect(respuesta.body.evaluador).toBe("persona");
+    });
+
+    test("responde 401 sin token", async () => {
+      const { colaboracionId } = await colaboracionDadaDeBaja();
+
+      const respuesta = await request(app)
+        .post("/valoraciones")
+        .send({ colaboracionId, puntaje: 4 });
+
+      expect(respuesta.status).toBe(401);
+    });
+
+    test("responde 403 si quien valora no es parte de la colaboración", async () => {
+      const { colaboracionId } = await colaboracionDadaDeBaja();
+      const otra = await armarEscenario();
+
+      const otraPersona = await valorar(otra.persona, { colaboracionId, puntaje: 4 });
+      const otroColectivo = await valorar(otra.colectivo, { colaboracionId, puntaje: 4 });
+      const admin = await request(app)
+        .post("/valoraciones")
+        .set(authAdmin())
+        .send({ colaboracionId, puntaje: 4 });
+
+      expect(otraPersona.status).toBe(403);
+      expect(otroColectivo.status).toBe(403);
+      expect(admin.status).toBe(403);
+    });
+
     test("responde 400 si la colaboración no finalizó", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
 
-      const respuesta = await valorar({ colaboracionId, evaluador: "persona", puntaje: 4 });
+      const respuesta = await valorar(e.persona, { colaboracionId, puntaje: 4 });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.VALORACION_COLABORACION_NO_FINALIZADA.code);
     });
 
     test("responde 400 si la parte ya valoró esa colaboración", async () => {
-      const { colaboracionId } = await colaboracionDadaDeBaja();
-      await valorar({ colaboracionId, evaluador: "persona", puntaje: 4 });
+      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+      await valorar(e.persona, { colaboracionId, puntaje: 4 });
 
-      const respuesta = await valorar({ colaboracionId, evaluador: "persona", puntaje: 1 });
+      const respuesta = await valorar(e.persona, { colaboracionId, puntaje: 1 });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.VALORACION_EXISTENTE.code);
     });
 
     test("responde 404 si la colaboración no existe", async () => {
-      const respuesta = await valorar({
-        colaboracionId: idInexistente(),
-        evaluador: "persona",
-        puntaje: 4,
-      });
+      const e = await armarEscenario();
+
+      const respuesta = await valorar(e.persona, { colaboracionId: idInexistente(), puntaje: 4 });
 
       expect(respuesta.status).toBe(404);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLABORACION_NO_ENCONTRADA.code);
     });
 
     test("responde 400 si falta el id de la colaboración", async () => {
-      const respuesta = await valorar({ evaluador: "persona", puntaje: 4 });
+      const e = await armarEscenario();
+
+      const respuesta = await valorar(e.persona, { puntaje: 4 });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.VALORACION_COLABORACION_ID_INVALIDO.code);
     });
 
     test.each([
-      [{ evaluador: "admin", puntaje: 4 }, ErrorCatalog.VALORACION_EVALUADOR_TIPO_FORMATO],
-      [{ evaluador: "persona", puntaje: 6 }, ErrorCatalog.VALORACION_PUNTAJE_RANGO],
-      [{ evaluador: "persona", puntaje: 0 }, ErrorCatalog.VALORACION_PUNTAJE_RANGO],
-      [{ evaluador: "persona", puntaje: 3.5 }, ErrorCatalog.VALORACION_PUNTAJE_FORMATO],
-      [{ evaluador: "persona", puntaje: "5" }, ErrorCatalog.VALORACION_PUNTAJE_FORMATO],
-      [
-        { evaluador: "persona", puntaje: 4, comentario: "a".repeat(501) },
-        ErrorCatalog.VALORACION_COMENTARIO_LARGO,
-      ],
-      [
-        { evaluador: "persona", puntaje: 4, comentario: 10 },
-        ErrorCatalog.VALORACION_COMENTARIO_FORMATO,
-      ],
+      [{ puntaje: 6 }, ErrorCatalog.VALORACION_PUNTAJE_RANGO],
+      [{ puntaje: 0 }, ErrorCatalog.VALORACION_PUNTAJE_RANGO],
+      [{ puntaje: 3.5 }, ErrorCatalog.VALORACION_PUNTAJE_FORMATO],
+      [{ puntaje: "5" }, ErrorCatalog.VALORACION_PUNTAJE_FORMATO],
+      [{ puntaje: 4, comentario: "a".repeat(501) }, ErrorCatalog.VALORACION_COMENTARIO_LARGO],
+      [{ puntaje: 4, comentario: 10 }, ErrorCatalog.VALORACION_COMENTARIO_FORMATO],
     ])("responde 400 ante un body inválido %o", async (body, error) => {
-      const { colaboracionId } = await colaboracionDadaDeBaja();
+      const { e, colaboracionId } = await colaboracionDadaDeBaja();
 
-      const respuesta = await valorar({ colaboracionId, ...body });
+      const respuesta = await valorar(e.persona, { colaboracionId, ...body });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(error.code);
@@ -101,9 +140,9 @@ describe("Valoraciones (HTTP)", () => {
     // no existe en el ErrorCatalog, AppError recibe undefined y la API responde 500 en vez de
     // 400 VALORACION_PUNTAJE_REQUERIDO.
     test.failing("responde 400 si falta el puntaje", async () => {
-      const { colaboracionId } = await colaboracionDadaDeBaja();
+      const { e, colaboracionId } = await colaboracionDadaDeBaja();
 
-      const respuesta = await valorar({ colaboracionId, evaluador: "persona" });
+      const respuesta = await valorar(e.persona, { colaboracionId });
 
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.VALORACION_PUNTAJE_REQUERIDO.code);
@@ -113,8 +152,8 @@ describe("Valoraciones (HTTP)", () => {
   describe("GET de valoraciones", () => {
     async function conValoracionesCruzadas() {
       const { e, colaboracionId } = await colaboracionDadaDeBaja();
-      await valorar({ colaboracionId, evaluador: "colectivo", puntaje: 5 });
-      await valorar({ colaboracionId, evaluador: "persona", puntaje: 2 });
+      await valorar(e.colectivo, { colaboracionId, puntaje: 5 }).expect(201);
+      await valorar(e.persona, { colaboracionId, puntaje: 2 }).expect(201);
       return e;
     }
 

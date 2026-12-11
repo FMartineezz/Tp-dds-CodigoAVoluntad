@@ -190,7 +190,7 @@ export default function Mensajes({ rol }) {
       return;
     }
     marcandoRef.current.add(chatActual.id);
-    marcarComoLeida(chatActual, rol)
+    marcarComoLeida(chatActual)
       .then(() => {
         setLeidos((anteriores) => new Set(anteriores).add(chatActual.id));
         window.dispatchEvent(new Event("cav-mensajes-actualizados"));
@@ -249,7 +249,7 @@ export default function Mensajes({ rol }) {
     setErrorMensaje("");
     setEnviando(true);
     try {
-      await enviarMensaje(chatActual, rol, texto);
+      await enviarMensaje(chatActual, texto);
       setIdElegido(chatActual.id);
       setTextoMensaje("");
       setChatsEditados((previos) => {

@@ -8,17 +8,16 @@ export class ValoracionController {
     this.valoracionService = valoracionService;
   }
 
-  // La autenticación se integrará desde otra rama; actualmente el evaluador indica el rol
-  // ("colectivo" | "persona") y las partes (autor y destinatario) se derivan internamente.
   /**
    * POST /valoraciones (body validado por validarValoracion) → 201 con la valoración.
+   * Quién valora sale de la cuenta logueada, no del body.
    * @param {import("../types.js").RequestConParams} req
    * @param {import("express").Response} res
    */
   crearValoracion = async (req, res) => {
     const valoracion = await this.valoracionService.crearValoracion(
       req.body.colaboracionId,
-      req.body.evaluador,
+      req.cuenta,
       req.body.puntaje,
       req.body.comentario,
     );

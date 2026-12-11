@@ -9,6 +9,7 @@ import {
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import { esperarAppError } from "../utils/esperarAppError.js";
+import { cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -23,6 +24,9 @@ const perfil = (habilidadesRequeridas, habilidadesOpcionales = [], descripcion =
   modalidadDeColaboracion: "gratuita",
 });
 
+// El colectivo dueño de los proyectos (se crea en el beforeEach)
+let colectivo;
+
 const crearProyecto = (titulo, perfiles) =>
   proyectoService.crearProyecto(
     titulo,
@@ -30,6 +34,10 @@ const crearProyecto = (titulo, perfiles) =>
     perfiles,
     "Asamblea Norte",
     "https://sistema.org",
+    undefined,
+    undefined,
+    undefined,
+    cuentaDeColectivo(colectivo),
   );
 
 const crearPersona = (nombreFantasia, habilidades) =>
@@ -54,7 +62,12 @@ describe("BusquedaService", () => {
     await habilidadService.crearHabilidad("React", "Frontend");
     await habilidadService.crearHabilidad("Python", "Datos");
     await habilidadService.crearHabilidad("Diseño", "UX/UI");
-    await colectivoService.crearColectivo("Asamblea Norte", "Asamblea", "caba", "asamblea");
+    colectivo = await colectivoService.crearColectivo(
+      "Asamblea Norte",
+      "Asamblea",
+      "caba",
+      "asamblea",
+    );
   });
 
   describe("obtenerPersonasColaboradorasAcordesAPerfil", () => {

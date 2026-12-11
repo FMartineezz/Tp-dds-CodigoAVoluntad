@@ -114,8 +114,8 @@ export class PersonaColaboradoraService {
   }
 
   exigirPermiso(id, cuenta, { permitirAdmin = false } = {}) {
-    if (!actor) return;
-    if (permitirAdmin && actor.tipo === "adm") return;
+    if (!cuenta) return;
+    if (permitirAdmin && cuenta.tipo === "adm") return;
     if (String(cuenta.id) !== String(id)) {
       throw new AppError("Acceso denegado: no sos dueño de este recurso", 403);
     }
@@ -128,7 +128,8 @@ export class PersonaColaboradoraService {
    * @returns {Promise<PersonaColaboradoraGuardada>} La persona actualizada.
    * @throws {AppError} 400 si no hay cambios o son inválidos; 404 si la persona no existe.
    */
-  async actualizarPersonaColaboradora(id, cambios = {}) {
+  async actualizarPersonaColaboradora(id, cambios = {}, cuenta) {
+    this.exigirPermiso(id, cuenta);
     if (!cambios || Object.keys(cambios).length === 0) {
       throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
     }
@@ -284,7 +285,8 @@ export class PersonaColaboradoraService {
    * @returns {Promise<void>}
    * @throws {AppError} 404 si no existe; 409 si ya estaba dada de baja.
    */
-  async eliminarPersonaColaboradora(id) {
+  async eliminarPersonaColaboradora(id, cuenta) {
+    this.exigirPermiso(id, cuenta, { permitirAdmin: true });
     const resultado = await this.personaColaboradoraRepository.eliminar(id);
     if (!resultado.razon) return; // se anonimizó bien
 
@@ -303,7 +305,8 @@ export class PersonaColaboradoraService {
    * @returns {Promise<{ fotoSubida: Date }>}
    * @throws {AppError} 404 si la persona no existe o está dado/a de baja.
    */
-  async subirFoto(id, foto) {
+  async subirFoto(id, foto, cuenta) {
+    this.exigirPermiso(id, cuenta);
     const resultado = await this.personaColaboradoraRepository.guardarFoto(id, foto);
     if (!resultado) throw new AppError(ErrorCatalog.COLABORADORA_NO_ENCONTRADA, 404, id);
     return { fotoSubida: resultado.fotoSubida };
@@ -327,7 +330,8 @@ export class PersonaColaboradoraService {
    * @returns {Promise<void>}
    * @throws {AppError} 404 si la persona no existe o está dado/a de baja.
    */
-  async borrarFoto(id) {
+  async borrarFoto(id, cuenta) {
+    this.exigirPermiso(id, cuenta);
     const resultado = await this.personaColaboradoraRepository.borrarFoto(id);
     if (!resultado) throw new AppError(ErrorCatalog.COLABORADORA_NO_ENCONTRADA, 404, id);
   }

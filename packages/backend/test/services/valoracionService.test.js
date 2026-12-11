@@ -1,6 +1,12 @@
 import { usarBaseDeDatos } from "../utils/db.js";
 import { esperarAppError } from "../utils/esperarAppError.js";
-import { armarEscenario, crearColaboracion, idInexistente } from "../utils/escenarios.js";
+import {
+  armarEscenario,
+  crearColaboracion,
+  cuentaDeColaboradora,
+  cuentaDeColectivo,
+  idInexistente,
+} from "../utils/escenarios.js";
 import { valoracionService, colaboracionService, proyectoService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { TipoEvaluador } from "../../src/models/valoracion.js";
@@ -12,9 +18,13 @@ usarBaseDeDatos();
 async function colaboracionDadaDeBaja(opciones) {
   const e = await armarEscenario();
   const { colaboracionId } = await crearColaboracion(e, opciones);
-  await colaboracionService.desactivarColaboracion(colaboracionId);
+  await colaboracionService.desactivarColaboracion(colaboracionId, cuentaDeColaboradora(e.persona));
   return { e, colaboracionId };
 }
+
+// Las dos partes de la colaboración, logueadas
+const comoColectivo = (e) => cuentaDeColectivo(e.colectivo);
+const comoPersona = (e) => cuentaDeColaboradora(e.persona);
 
 describe("ValoracionService", () => {
   describe("crearValoracion", () => {
@@ -25,7 +35,7 @@ describe("ValoracionService", () => {
       // Ejecución
       const valoracion = await valoracionService.crearValoracion(
         colaboracionId,
-        TipoEvaluador.COLECTIVO,
+        comoColectivo(e),
         5,
         "Excelente trabajo",
       );
@@ -45,11 +55,7 @@ describe("ValoracionService", () => {
     test("la persona valora al colectivo (autor y destinatario invertidos)", async () => {
       const { e, colaboracionId } = await colaboracionDadaDeBaja();
 
-      const valoracion = await valoracionService.crearValoracion(
-        colaboracionId,
-        TipoEvaluador.PERSONA,
-        4,
-      );
+      const valoracion = await valoracionService.crearValoracion(colaboracionId, comoPersona(e), 4);
 
       const guardada = await ValoracionModel.findById(valoracion._id).lean();
       expect(guardada.autor.toString()).toBe(e.personaId);
@@ -61,11 +67,7 @@ describe("ValoracionService", () => {
       const { colaboracionId } = await crearColaboracion(e);
       await proyectoService.finalizarProyecto(e.proyectoId);
 
-      const valoracion = await valoracionService.crearValoracion(
-        colaboracionId,
-        TipoEvaluador.PERSONA,
-        3,
-      );
+      const valoracion = await valoracionService.crearValoracion(colaboracionId, comoPersona(e), 3);
 
       expect(valoracion.puntaje).toBe(3);
     });
@@ -75,7 +77,7 @@ describe("ValoracionService", () => {
 
       const valoracion = await valoracionService.crearValoracion(
         colaboracionId,
-        TipoEvaluador.COLECTIVO,
+        comoColectivo(e),
         4,
       );
 
@@ -87,7 +89,7 @@ describe("ValoracionService", () => {
       const { colaboracionId } = await crearColaboracion(e);
 
       await esperarAppError(
-        valoracionService.crearValoracion(colaboracionId, TipoEvaluador.COLECTIVO, 5),
+        valoracionService.crearValoracion(colaboracionId, comoColectivo(e), 5),
         ErrorCatalog.VALORACION_COLABORACION_NO_FINALIZADA,
         400,
       );
@@ -95,31 +97,35 @@ describe("ValoracionService", () => {
     });
 
     test("cada parte puede valorar una sola vez por colaboración", async () => {
-      const { colaboracionId } = await colaboracionDadaDeBaja();
-      await valoracionService.crearValoracion(colaboracionId, TipoEvaluador.COLECTIVO, 5);
-      await valoracionService.crearValoracion(colaboracionId, TipoEvaluador.PERSONA, 4);
+      const { e, colaboracionId } = await colaboracionDadaDeBaja();
+      await valoracionService.crearValoracion(colaboracionId, comoColectivo(e), 5);
+      await valoracionService.crearValoracion(colaboracionId, comoPersona(e), 4);
 
       await esperarAppError(
-        valoracionService.crearValoracion(colaboracionId, TipoEvaluador.COLECTIVO, 1),
+        valoracionService.crearValoracion(colaboracionId, comoColectivo(e), 1),
         ErrorCatalog.VALORACION_EXISTENTE,
         400,
       );
       expect(await ValoracionModel.countDocuments()).toBe(2);
     });
 
-    test("rechaza un tipo de evaluador desconocido", async () => {
+    test("falla con 403 si la cuenta no es parte de la colaboración", async () => {
       const { colaboracionId } = await colaboracionDadaDeBaja();
+      const otra = await armarEscenario();
 
-      await esperarAppError(
-        valoracionService.crearValoracion(colaboracionId, "admin", 5),
-        ErrorCatalog.VALORACION_EVALUADOR_TIPO_FORMATO,
-        400,
-      );
+      for (const cuenta of [comoPersona(otra), comoColectivo(otra), { tipo: "adm", id: null }]) {
+        await expect(
+          valoracionService.crearValoracion(colaboracionId, cuenta, 5),
+        ).rejects.toMatchObject({ statusCode: 403 });
+      }
+      expect(await ValoracionModel.countDocuments()).toBe(0);
     });
 
     test("falla con 404 si la colaboración no existe", async () => {
+      const e = await armarEscenario();
+
       await esperarAppError(
-        valoracionService.crearValoracion(idInexistente(), TipoEvaluador.COLECTIVO, 5),
+        valoracionService.crearValoracion(idInexistente(), comoColectivo(e), 5),
         ErrorCatalog.COLABORACION_NO_ENCONTRADA,
         404,
       );
@@ -129,18 +135,8 @@ describe("ValoracionService", () => {
   describe("listados", () => {
     async function conValoracionesCruzadas() {
       const { e, colaboracionId } = await colaboracionDadaDeBaja();
-      await valoracionService.crearValoracion(
-        colaboracionId,
-        TipoEvaluador.COLECTIVO,
-        5,
-        "Del colectivo",
-      );
-      await valoracionService.crearValoracion(
-        colaboracionId,
-        TipoEvaluador.PERSONA,
-        2,
-        "De la persona",
-      );
+      await valoracionService.crearValoracion(colaboracionId, comoColectivo(e), 5, "Del colectivo");
+      await valoracionService.crearValoracion(colaboracionId, comoPersona(e), 2, "De la persona");
       return e;
     }
 

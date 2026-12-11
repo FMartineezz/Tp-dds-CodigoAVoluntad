@@ -1,12 +1,34 @@
 import request from "supertest";
 import mongoose from "mongoose";
 import { app } from "./utils/app.js";
-import { conToken } from "../utils/tokenDeTest.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { randomUUID } from "node:crypto";
+import { authDe, authSinCuenta } from "./utils/auth.js";
+import { CAPTCHA_DE_PRUEBA, usarHcaptchaSimulado } from "./utils/captcha.js";
 
 usarBaseDeDatos();
+usarHcaptchaSimulado();
+
+// El colectivo logueado que publica los proyectos (se crea en el beforeEach)
+let asamblea;
+
+/**
+ * Da de alta una cuenta por la API, como lo hace el front después de registrarse en Keycloak.
+ * Devuelve lo que respondió la API más el keycloackId, para pedir tokens a su nombre.
+ * @param {string} ruta "/colectivos" o "/colaboradoras".
+ * @param {object} body
+ */
+const altaDeCuenta = async (ruta, body) => {
+  const keycloackId = randomUUID();
+  const respuesta = await request(app)
+    .post(ruta)
+    .set(authSinCuenta(keycloackId))
+    .send({ ...body, captcha: CAPTCHA_DE_PRUEBA });
+  expect(respuesta.status).toBe(201);
+  return { ...respuesta.body, keycloackId };
+};
 
 const idInexistente = () => new mongoose.Types.ObjectId().toString();
 
@@ -20,7 +42,7 @@ const perfil = (habilidadesRequeridas, habilidadesOpcionales = []) => ({
 });
 
 const crearProyecto = async (titulo, perfiles) => {
-  const respuesta = await request(app).post("/proyectos").send({
+  const respuesta = await request(app).post("/proyectos").set(authDe(asamblea)).send({
     titulo,
     descripcion: "Descripción",
     perfiles,
@@ -31,26 +53,28 @@ const crearProyecto = async (titulo, perfiles) => {
   return respuesta.body;
 };
 
-const crearColaboradora = async (nombreFantasia, habilidades) => {
-  const respuesta = await request(app)
-    .post("/colaboradoras").set(conToken())
-    .send({
-      nombreFantasia,
-      git: `github:${nombreFantasia}`,
-      habilidades,
-      presentacion: "Presentación",
-      contactos: [{ tipo: "email", valor: `${nombreFantasia}@mail.com` }],
-    });
-  expect(respuesta.status).toBe(201);
-  return respuesta.body;
-};
+const crearColaboradora = (nombreFantasia, habilidades) =>
+  altaDeCuenta("/colaboradoras", {
+    nombreFantasia,
+    git: `github:${nombreFantasia}`,
+    habilidades,
+    presentacion: "Presentación",
+    contactos: [{ tipo: "email", valor: `${nombreFantasia}@mail.com` }],
+  });
+
+/**
+ * Pide los proyectos acordes de la colaboradora, logueada como ella.
+ * @param {{ id: string, keycloackId: string }} colaboradora
+ */
+const proyectosAcordesDe = (colaboradora) =>
+  request(app).get(`/colaboradoras/${colaboradora.id}/proyectos-acordes`).set(authDe(colaboradora));
 
 describe("Búsquedas (HTTP)", () => {
   beforeEach(async () => {
     for (const titulo of ["Node", "React", "Python"]) {
       await request(app).post("/habilidades").send({ titulo, descripcion: "d" });
     }
-    await request(app).post("/colectivos").set(conToken()).send({
+    asamblea = await altaDeCuenta("/colectivos", {
       nombre: "Asamblea Norte",
       descripcion: "Asamblea",
       ubicacion: "caba",
@@ -112,14 +136,16 @@ describe("Búsquedas (HTTP)", () => {
       await crearProyecto("Backend", [perfil(["node"])]);
       await crearProyecto("Datos", [perfil(["python"])]);
       const finalizado = await crearProyecto("Viejo", [perfil(["node"])]);
-      await request(app).patch(`/proyectos/${finalizado._id}`).send({ finalizado: true });
+      await request(app)
+        .patch(`/proyectos/${finalizado._id}`)
+        .set(authDe(asamblea))
+        .send({ finalizado: true })
+        .expect(200);
       await crearProyecto("Front", [perfil(["react"], ["node"])]);
       const colaboradora = await crearColaboradora("ada", ["node"]);
 
       // Ejecución
-      const respuesta = await request(app).get(
-        `/colaboradoras/${colaboradora.id}/proyectos-acordes`,
-      );
+      const respuesta = await proyectosAcordesDe(colaboradora);
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -140,9 +166,7 @@ describe("Búsquedas (HTTP)", () => {
       const colaboradora = await crearColaboradora("eva", ["node"]);
 
       // Ejecución
-      const respuesta = await request(app).get(
-        `/colaboradoras/${colaboradora.id}/proyectos-acordes`,
-      );
+      const respuesta = await proyectosAcordesDe(colaboradora);
 
       // Validación
       expect(respuesta.body.resultados.map((p) => p.titulo)).toEqual(["Abierto"]);
@@ -154,24 +178,36 @@ describe("Búsquedas (HTTP)", () => {
       const colaboradora = await crearColaboradora("dan", ["react"]);
 
       // Ejecución
-      const respuesta = await request(app).get(
-        `/colaboradoras/${colaboradora.id}/proyectos-acordes`,
-      );
+      const respuesta = await proyectosAcordesDe(colaboradora);
 
       // Validación
       expect(respuesta.status).toBe(200);
       expect(respuesta.body.resultados).toEqual([]);
     });
 
-    test("responde 404 si la colaboradora no existe", async () => {
+    // Antes respondía 404 para una colaboradora inexistente: ahora solo la dueña pide los suyos
+    test("responde 403 si pide los proyectos acordes de otra colaboradora", async () => {
+      // Preparación
+      const ada = await crearColaboradora("ada", ["node"]);
+      const dan = await crearColaboradora("dan", ["react"]);
+
+      // Ejecución
+      const respuesta = await request(app)
+        .get(`/colaboradoras/${dan.id}/proyectos-acordes`)
+        .set(authDe(ada));
+
+      // Validación
+      expect(respuesta.status).toBe(403);
+    });
+
+    test("responde 401 sin token", async () => {
       // Ejecución
       const respuesta = await request(app).get(
         `/colaboradoras/${idInexistente()}/proyectos-acordes`,
       );
 
       // Validación
-      expect(respuesta.status).toBe(404);
-      expect(respuesta.body.code).toBe(ErrorCatalog.COLABORADORA_NO_ENCONTRADA.code);
+      expect(respuesta.status).toBe(401);
     });
   });
 });

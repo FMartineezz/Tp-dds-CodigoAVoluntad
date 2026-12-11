@@ -16,7 +16,7 @@ export class LogroController {
    */
   crearLogro = async (req, res) => {
     const proyectoId = req.params.proyectoId;
-    const logro = await this.logroService.crearLogro(proyectoId, req.body);
+    const logro = await this.logroService.crearLogro(proyectoId, req.body, req.cuenta);
 
     res.status(201).location(`/proyectos/${proyectoId}/logros/${logro._id}`).json(logro);
   };
@@ -56,6 +56,7 @@ export class LogroController {
       req.params.proyectoId,
       req.params.logroId,
       req.body,
+      req.cuenta,
     );
 
     res.status(200).json(logro);
@@ -67,7 +68,11 @@ export class LogroController {
    * @param {import("express").Response} res
    */
   eliminarLogro = async (req, res) => {
-    const logro = await this.logroService.eliminarLogro(req.params.proyectoId, req.params.logroId);
+    const logro = await this.logroService.eliminarLogro(
+      req.params.proyectoId,
+      req.params.logroId,
+      req.cuenta,
+    );
 
     res.status(200).json(logro);
   };

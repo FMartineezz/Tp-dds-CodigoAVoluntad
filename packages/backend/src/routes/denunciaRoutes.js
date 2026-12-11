@@ -10,6 +10,8 @@ import { cargarCuenta } from "../container.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
 
 const soloAdmin = [verifyToken, cargarCuenta, exigirRol("adm")];
+// Denuncia la persona colaboradora de la colaboración (el service chequea que sea ella)
+const soloColaboradora = [verifyToken, cargarCuenta, exigirRol("col")];
 
 /**
  * Rutas de denuncias: alta desde una colaboración y gestión en /admin/denuncias.
@@ -22,7 +24,12 @@ export default function denunciaRoutes() {
   });
 
   // Ruta operativa para denunciar desde una colaboración existente
-  router.post("/colaboraciones/:id/denuncia", validarDenuncia, denunciaController.crearDenuncia);
+  router.post(
+    "/colaboraciones/:id/denuncia",
+    ...soloColaboradora,
+    validarDenuncia,
+    denunciaController.crearDenuncia,
+  );
 
   // Rutas administrativas (gestión y consulta de denuncias)
   router.get("/admin/denuncias", ...soloAdmin, denunciaController.obtenerDenuncias);

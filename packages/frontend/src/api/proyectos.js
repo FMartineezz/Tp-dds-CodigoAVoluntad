@@ -6,7 +6,7 @@
  *     → { resultados: [proyecto…], pagina, limite, total, totalPaginas }
  *   const proyecto = await obtenerProyecto(id);
  *   const pagina = await obtenerProyectosDeColectivo(colectivoId, { pagina: 1, limite: 6 });
- *   await postularmeAPerfil(proyectoId, perfilId, { personaColaboradoraId, anonima });
+ *   await postularmeAPerfil(proyectoId, perfilId, { anonima });
  *   const ocupantes = await obtenerOcupantesDelProyecto(id);  → { [perfilId]: [ocupante…] }
  * Los proyectos salen con la forma que esperan ProyectoCard y las pantallas (ver aProyectoDeLaVista).
  * Otras áreas (panel de colaboradora, de organización) importan aProyectoDeLaVista de acá.
@@ -116,11 +116,11 @@ export async function obtenerProyectosDeColectivo(colectivoId, { pagina = 1, lim
 // POST /proyectos/:proyectoId/perfiles/:perfilId/postulaciones → la colaboradora se postula a
 // un perfil. Nace «pendiente» hasta que el colectivo la acepte o rechace.
 // `anonima: true` = si la aceptan, la colaboración figura sin su nombre.
+// Quién se postula lo sabe el backend por la cuenta logueada.
 // Si el backend la rechaza (no tiene las habilidades, búsqueda cerrada, ya se postuló…),
 // Axios lanza el error con { code, message } y la pantalla muestra ese mensaje.
-export async function postularmeAPerfil(proyectoId, perfilId, { personaColaboradoraId, anonima = false }) {
+export async function postularmeAPerfil(proyectoId, perfilId, { anonima = false } = {}) {
   const { data } = await api.post(`/proyectos/${proyectoId}/perfiles/${perfilId}/postulaciones`, {
-    personaColaboradoraId,
     anonima,
   });
   return data;

@@ -250,10 +250,7 @@ export default function DetalleProyecto() {
     setErrorDeEnvio(null);
     setEnviando(true);
     try {
-      await postularmeAPerfil(proyecto.id, perfilId, {
-        personaColaboradoraId: idCuenta,
-        anonima: !publica,
-      });
+      await postularmeAPerfil(proyecto.id, perfilId, { anonima: !publica });
       // Salió bien: se marca el perfil como postulado. `...anteriores` copia lo que había y
       // `[perfilId]: true` agrega este (ver packages/frontend/docs/GLOSARIO.md → Copiar con cambios).
       setPerfilesPostulados((anteriores) => ({ ...anteriores, [perfilId]: true }));

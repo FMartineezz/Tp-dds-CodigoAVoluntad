@@ -14,6 +14,8 @@ import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { EstadoPostulacion } from "../../src/models/postulacion.js";
 import { ValoracionModel } from "../../src/schemas/valoracionSchema.js";
 import { MensajeModel } from "../../src/schemas/mensajeSchema.js";
+import { randomUUID } from "node:crypto";
+import { authAdmin, authDe } from "../int/utils/auth.js";
 
 usarBaseDeDatos();
 
@@ -23,6 +25,18 @@ usarBaseDeDatos();
 const colectivo = (nombre) => ColectivoModel.findOne({ nombre });
 const colaboradora = (nombreFantasia) => PersonaColaboradoraModel.findOne({ nombreFantasia });
 const proyecto = (titulo) => ProyectoModel.findOne({ titulo });
+
+/**
+ * Las cuentas sembradas no tienen usuario de Keycloak: le asignás un keycloackId (como hace
+ * seeds/cuentasDePrueba.js con las cuentas de prueba) y te devuelve el header para actuar como ella.
+ * @param {import("mongoose").Document} cuenta Un colectivo o colaboradora sembrado.
+ * @returns {Promise<{ Authorization: string }>}
+ */
+async function loguearComo(cuenta) {
+  const keycloackId = randomUUID();
+  await cuenta.constructor.updateOne({ _id: cuenta._id }, { keycloackId });
+  return authDe({ keycloackId });
+}
 
 describe("Seed", () => {
   test("carga todas las entidades y devuelve las cantidades", async () => {
@@ -111,11 +125,12 @@ describe("Seed", () => {
     test("el colectivo ve sus postulaciones pendientes", async () => {
       // Preparación
       const ambiental = await colectivo("Colectivo Ambiental CABA");
+      const comoAmbiental = await loguearComo(ambiental);
 
       // Ejecución
-      const respuesta = await request(app).get(
-        `/colectivos/${ambiental._id}/postulaciones?estado=pendiente`,
-      );
+      const respuesta = await request(app)
+        .get(`/colectivos/${ambiental._id}/postulaciones?estado=pendiente`)
+        .set(comoAmbiental);
 
       // Validación
       expect(respuesta.status).toBe(200);
@@ -125,14 +140,16 @@ describe("Seed", () => {
     test("una postulación pendiente se puede aceptar y queda dentro del cupo", async () => {
       // Preparación: FullstackFer está pendiente en frontend (cupo 2, ocupado por DevNeko)
       const ambiental = await colectivo("Colectivo Ambiental CABA");
-      const pendientes = await request(app).get(
-        `/colectivos/${ambiental._id}/postulaciones?estado=pendiente`,
-      );
+      const comoAmbiental = await loguearComo(ambiental);
+      const pendientes = await request(app)
+        .get(`/colectivos/${ambiental._id}/postulaciones?estado=pendiente`)
+        .set(comoAmbiental);
       const postulacionId = pendientes.body[0].id ?? pendientes.body[0]._id;
 
       // Ejecución
       const respuesta = await request(app)
         .patch(`/postulaciones/${postulacionId}`)
+        .set(comoAmbiental)
         .send({ estado: EstadoPostulacion.ACEPTADA });
 
       // Validación
@@ -152,12 +169,15 @@ describe("Seed", () => {
       await PostulacionModel.deleteMany({ personaColaboradora: fer._id, perfil: backend._id });
       const postulacion = await request(app)
         .post(`/proyectos/${donaciones._id}/perfiles/${backend._id}/postulaciones`)
+        .set(await loguearComo(fer))
         .send({ personaColaboradoraId: String(fer._id) });
       expect(postulacion.status).toBe(201);
+      const duenio = await ColectivoModel.findById(donaciones.colectivo);
 
       // Ejecución
       const respuesta = await request(app)
         .patch(`/postulaciones/${postulacion.body.id ?? postulacion.body._id}`)
+        .set(await loguearComo(duenio))
         .send({ estado: EstadoPostulacion.ACEPTADA });
 
       // Validación
@@ -172,13 +192,13 @@ describe("Seed", () => {
         const perfil = proy.perfiles[0];
         const devNeko = await colaboradora("DevNeko");
         const fer = await colaboradora("FullstackFer");
+        const postulante = titulo.includes("Comedor") ? fer : devNeko;
 
         // Ejecución
         const respuesta = await request(app)
           .post(`/proyectos/${proy._id}/perfiles/${perfil._id}/postulaciones`)
-          .send({
-            personaColaboradoraId: String(titulo.includes("Comedor") ? fer._id : devNeko._id),
-          });
+          .set(await loguearComo(postulante))
+          .send({ personaColaboradoraId: String(postulante._id) });
 
         // Validación
         expect(respuesta.status).toBe(409);
@@ -192,7 +212,9 @@ describe("Seed", () => {
       const tester = huertas.perfiles.find((p) => p.descripcion === "Tester");
 
       // Ejecución
-      const proyectos = await request(app).get(`/colaboradoras/${dataSol._id}/proyectos-acordes`);
+      const proyectos = await request(app)
+        .get(`/colaboradoras/${dataSol._id}/proyectos-acordes`)
+        .set(await loguearComo(dataSol));
       const colaboradoras = await request(app).get(
         `/proyectos/${huertas._id}/perfiles/${tester._id}/colaboradoras-acordes`,
       );
@@ -211,7 +233,9 @@ describe("Seed", () => {
       const dataSol = await colaboradora("DataSol");
 
       // Ejecución
-      const mensajes = await request(app).get(`/colaboradoras/${devNeko._id}/mensajes`);
+      const mensajes = await request(app)
+        .get(`/colaboradoras/${devNeko._id}/mensajes`)
+        .set(await loguearComo(devNeko));
       const notifPersona = await request(app).get(`/colaboradoras/${dataSol._id}/notificaciones`);
       const notifColectivo = await request(app).get(`/colectivos/${ambiental._id}/notificaciones`);
 
@@ -242,7 +266,7 @@ describe("Seed", () => {
         `/personaColaboradora/${devNeko._id}/valoraciones`,
       );
       const delColectivo = await request(app).get(`/colectivo/${asamblea._id}/valoraciones`);
-      const denuncias = await request(app).get("/admin/denuncias");
+      const denuncias = await request(app).get("/admin/denuncias").set(authAdmin());
 
       // Validación
       expect(deLaPersona.status).toBe(200);

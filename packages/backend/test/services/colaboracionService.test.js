@@ -4,6 +4,8 @@ import {
   armarEscenario,
   crearColaboracion,
   crearColaboradora,
+  cuentaDeColaboradora,
+  cuentaDeColectivo,
   idInexistente,
 } from "../utils/escenarios.js";
 import { colaboracionService, postulacionService, proyectoService } from "../../src/container.js";
@@ -75,7 +77,7 @@ describe("ColaboracionService", () => {
       const otra = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
       await crearColaboracion(e);
       const { colaboracionId: deBaja } = await crearColaboracion(e, { persona: otra });
-      await colaboracionService.desactivarColaboracion(deBaja);
+      await colaboracionService.desactivarColaboracion(deBaja, cuentaDeColaboradora(otra));
 
       // Ejecución
       const colaboraciones = await colaboracionService.obtenerColaboraciones();
@@ -115,7 +117,10 @@ describe("ColaboracionService", () => {
       const { colaboracionId } = await crearColaboracion(e);
 
       // Ejecución
-      await colaboracionService.desactivarColaboracion(colaboracionId);
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(e.persona),
+      );
 
       // Validación
       const guardada = await ColaboracionModel.findById(colaboracionId).lean();
@@ -129,10 +134,13 @@ describe("ColaboracionService", () => {
     test("la baja es permanente: no se puede volver a dar de baja", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
-      await colaboracionService.desactivarColaboracion(colaboracionId);
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(e.persona),
+      );
 
       await esperarAppError(
-        colaboracionService.desactivarColaboracion(colaboracionId),
+        colaboracionService.desactivarColaboracion(colaboracionId, cuentaDeColaboradora(e.persona)),
         ErrorCatalog.COLABORACION_YA_DADA_DE_BAJA,
         409,
       );
@@ -141,10 +149,18 @@ describe("ColaboracionService", () => {
     test("la baja es permanente: la persona no puede volver a postularse al mismo perfil", async () => {
       const e = await armarEscenario();
       const { colaboracionId } = await crearColaboracion(e);
-      await colaboracionService.desactivarColaboracion(colaboracionId);
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(e.persona),
+      );
 
       await esperarAppError(
-        postulacionService.crearPostulacion(e.proyectoId, e.perfilId, e.personaId),
+        postulacionService.crearPostulacion(
+          e.proyectoId,
+          e.perfilId,
+          false,
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.POSTULACION_DUPLICADA,
         409,
       );
@@ -159,12 +175,20 @@ describe("ColaboracionService", () => {
       const pendiente = await postulacionService.crearPostulacion(
         e.proyectoId,
         e.perfilId,
-        otra.id,
+        false,
+        cuentaDeColaboradora(otra),
       );
 
       // Ejecución
-      await colaboracionService.desactivarColaboracion(colaboracionId);
-      await postulacionService.actualizarEstado(pendiente.id, EstadoPostulacion.ACEPTADA);
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(e.persona),
+      );
+      await postulacionService.actualizarEstado(
+        pendiente.id,
+        EstadoPostulacion.ACEPTADA,
+        cuentaDeColectivo(e.colectivo),
+      );
 
       // Validación
       const activas = await ColaboracionModel.find({ activo: true }).lean();
@@ -173,11 +197,66 @@ describe("ColaboracionService", () => {
     });
 
     test("falla con 404 si la colaboración no existe", async () => {
+      const e = await armarEscenario();
+
       await esperarAppError(
-        colaboracionService.desactivarColaboracion(idInexistente()),
+        colaboracionService.desactivarColaboracion(
+          idInexistente(),
+          cuentaDeColaboradora(e.persona),
+        ),
         ErrorCatalog.COLABORACION_NO_ENCONTRADA,
         404,
       );
+    });
+  });
+
+  describe("desactivarColaboracion (permisos)", () => {
+    test("el colectivo dueño del proyecto también puede dar de baja la colaboración", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+
+      // Ejecución
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColectivo(e.colectivo),
+      );
+
+      // Validación
+      const guardada = await ColaboracionModel.findById(colaboracionId).lean();
+      expect(guardada.activo).toBe(false);
+      expect(guardada.bajaPor).toBe("colectivo");
+    });
+
+    test("la persona puede dar de baja su propia colaboración anónima", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e, { anonima: true });
+
+      // Ejecución
+      await colaboracionService.desactivarColaboracion(
+        colaboracionId,
+        cuentaDeColaboradora(e.persona),
+      );
+
+      // Validación
+      const guardada = await ColaboracionModel.findById(colaboracionId).lean();
+      expect(guardada.activo).toBe(false);
+      expect(guardada.bajaPor).toBe("persona");
+    });
+
+    test("falla con 403 si quien la da de baja no participa de la colaboración", async () => {
+      // Preparación
+      const e = await armarEscenario();
+      const { colaboracionId } = await crearColaboracion(e);
+      const ajena = await crearColaboradora({ habilidades: [e.habilidad.codigo] });
+
+      // Ejecución y validación
+      await expect(
+        colaboracionService.desactivarColaboracion(colaboracionId, cuentaDeColaboradora(ajena)),
+      ).rejects.toMatchObject({ statusCode: 403 });
+      const guardada = await ColaboracionModel.findById(colaboracionId).lean();
+      expect(guardada.activo).toBe(true);
     });
   });
 

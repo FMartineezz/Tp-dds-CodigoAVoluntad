@@ -4,8 +4,8 @@
  *
  * USO:
  *   const chats = await obtenerConversaciones('org', idColectivo);   (o 'col', idPersona)
- *   await enviarMensaje(chat, 'org', 'Hola');
- *   await marcarComoLeida(chat, 'org');
+ *   await enviarMensaje(chat, 'Hola');
+ *   await marcarComoLeida(chat);
  * El backend devuelve una lista suelta de mensajes; una CONVERSACIÓN es el grupo de mensajes
  * con el mismo colectivo + persona + proyecto (así lo entiende el backend al responder).
  * Cada chat queda con la forma que dibuja la pantalla Mensajes:
@@ -122,27 +122,25 @@ export async function obtenerConversaciones(rol, idCuenta) {
   return aConversaciones(mensajes, rol, postulo);
 }
 
-// POST /mensajes → envía `texto` en la conversación `chat` de parte de `rol`.
+// POST /mensajes → envía `texto` en la conversación `chat` (quién escribe sale de la cuenta logueada).
 // La persona solo puede responder conversaciones que ya empezó el colectivo (ERR 403).
-export async function enviarMensaje(chat, rol, texto) {
+export async function enviarMensaje(chat, texto) {
   const { data } = await api.post("/mensajes", {
     colectivoId: chat.colectivoId,
     personaColaboradoraId: chat.personaId,
     proyectoId: chat.proyectoId,
-    emisor: EMISOR[rol],
     texto,
   });
   return data;
 }
 
 // PATCH /mensajes → marca como leídos los mensajes que la OTRA parte escribió en `chat`.
-// `lector` es quién los leyó ('colectivo' o 'persona').
-export async function marcarComoLeida(chat, rol) {
+// Quién los leyó lo sabe el backend por la cuenta logueada.
+export async function marcarComoLeida(chat) {
   const { data } = await api.patch("/mensajes", {
     colectivoId: chat.colectivoId,
     personaColaboradoraId: chat.personaId,
     proyectoId: chat.proyectoId,
-    lector: EMISOR[rol],
     leido: true,
   });
   return data;

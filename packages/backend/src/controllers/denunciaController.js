@@ -17,10 +17,7 @@ export class DenunciaController {
   crearDenuncia = async (req, res) => {
     const colaboracionId = req.params.id;
 
-    const denuncia = await this.denunciaService.crearDenuncia(
-      colaboracionId,
-      req.body,
-    );
+    const denuncia = await this.denunciaService.crearDenuncia(colaboracionId, req.body, req.cuenta);
 
     res
       .status(201)
@@ -60,10 +57,7 @@ export class DenunciaController {
    */
   actualizarEstado = async (req, res) => {
     const id = req.params.id;
-    const denuncia = await this.denunciaService.actualizarEstadoDenuncia(
-      id,
-      req.body.estado,
-    );
+    const denuncia = await this.denunciaService.actualizarEstadoDenuncia(id, req.body.estado);
     res.status(200).json(denuncia);
   };
 }

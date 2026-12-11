@@ -4,6 +4,7 @@ import { esperarAppError } from "../utils/esperarAppError.js";
 import { proyectoService, habilidadService, colectivoService } from "../../src/container.js";
 import ErrorCatalog from "../../src/errors/errorCatalog.js";
 import { ProyectoModel } from "../../src/schemas/proyectoSchema.js";
+import { cuentaDeColectivo } from "../utils/escenarios.js";
 
 usarBaseDeDatos();
 
@@ -21,10 +22,14 @@ function perfilBase(cambios = {}) {
   };
 }
 
+// El colectivo logueado por defecto (se crea en el beforeEach)
+let huerta;
+
+// El proyecto queda a nombre del colectivo de la cuenta, no del nombre que se pase
 function crearProyecto({
   titulo = "Huerta digital",
   perfiles = [perfilBase()],
-  colectivo = "Huerta Comunitaria",
+  colectivo = huerta,
   fechaCierre,
   fechaLimiteBusqueda,
   urlDonaciones,
@@ -33,18 +38,24 @@ function crearProyecto({
     titulo,
     "Sistema para organizar la huerta",
     perfiles,
-    colectivo,
+    colectivo.nombre,
     "https://huerta.org",
     fechaCierre,
     fechaLimiteBusqueda,
     urlDonaciones,
+    cuentaDeColectivo(colectivo),
   );
 }
 
 beforeEach(async () => {
   await habilidadService.crearHabilidad("Backend", "APIs y bases de datos");
   await habilidadService.crearHabilidad("Frontend", "Interfaces web");
-  await colectivoService.crearColectivo("Huerta Comunitaria", "Huerta del barrio", "caba", "ong");
+  huerta = await colectivoService.crearColectivo(
+    "Huerta Comunitaria",
+    "Huerta del barrio",
+    "caba",
+    "ong",
+  );
 });
 
 describe("ProyectoService.crearProyecto", () => {
@@ -155,23 +166,42 @@ describe("ProyectoService.crearProyecto", () => {
 
   test("permite el mismo título en otro colectivo", async () => {
     // Preparación
-    await colectivoService.crearColectivo("Otra Huerta", "Otra", "cordoba", "asamblea");
+    const otraHuerta = await colectivoService.crearColectivo(
+      "Otra Huerta",
+      "Otra",
+      "cordoba",
+      "asamblea",
+    );
     await crearProyecto();
 
     // Ejecución
-    await crearProyecto({ colectivo: "Otra Huerta" });
+    await crearProyecto({ colectivo: otraHuerta });
 
     // Validación
     expect(await ProyectoModel.countDocuments({ titulo: "Huerta digital" })).toBe(2);
   });
 
-  test("falla si el colectivo no existe", async () => {
+  test("falla si el colectivo de la cuenta no existe", async () => {
     // Ejecución + Validación
     await esperarAppError(
-      crearProyecto({ colectivo: "No existe" }),
-      ErrorCatalog.COLECTIVO_NO_ENCONTRADO_POR_NOMBRE,
-      400,
+      crearProyecto({ colectivo: { id: new mongoose.Types.ObjectId().toString() } }),
+      ErrorCatalog.COLECTIVO_NO_ENCONTRADO,
+      404,
     );
+    expect(await ProyectoModel.countDocuments()).toBe(0);
+  });
+
+  test("falla con 403 si no hay una cuenta autenticada", async () => {
+    // Ejecución + Validación
+    await expect(
+      proyectoService.crearProyecto(
+        "Sin cuenta",
+        "Desc",
+        [perfilBase()],
+        "Huerta",
+        "https://x.org",
+      ),
+    ).rejects.toMatchObject({ statusCode: 403 });
     expect(await ProyectoModel.countDocuments()).toBe(0);
   });
 
@@ -302,7 +332,11 @@ describe("ProyectoService.actualizarProyecto", () => {
     const { _id } = await crearProyecto();
 
     // Ejecución
-    const actualizado = await proyectoService.actualizarProyecto(_id, { finalizado: true });
+    const actualizado = await proyectoService.actualizarProyecto(
+      _id,
+      { finalizado: true },
+      cuentaDeColectivo(huerta),
+    );
 
     // Validación
     expect(actualizado.finalizado).toBe(true);
@@ -312,11 +346,11 @@ describe("ProyectoService.actualizarProyecto", () => {
   test("no permite finalizar dos veces", async () => {
     // Preparación
     const { _id } = await crearProyecto();
-    await proyectoService.actualizarProyecto(_id, { finalizado: true });
+    await proyectoService.actualizarProyecto(_id, { finalizado: true }, cuentaDeColectivo(huerta));
 
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, { finalizado: true }),
+      proyectoService.actualizarProyecto(_id, { finalizado: true }, cuentaDeColectivo(huerta)),
       ErrorCatalog.PROYECTO_FINALIZADO,
       400,
     );
@@ -328,7 +362,7 @@ describe("ProyectoService.actualizarProyecto", () => {
 
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, { finalizado: false }),
+      proyectoService.actualizarProyecto(_id, { finalizado: false }, cuentaDeColectivo(huerta)),
       ErrorCatalog.ARGUMENTO_INVALIDO,
       400,
     );
@@ -339,10 +373,18 @@ describe("ProyectoService.actualizarProyecto", () => {
     const { _id } = await crearProyecto();
 
     // Ejecución
-    const conUrl = await proyectoService.actualizarProyecto(_id, {
-      urlDonaciones: "https://mercadopago.com/huerta",
-    });
-    const sinUrl = await proyectoService.actualizarProyecto(_id, { urlDonaciones: null });
+    const conUrl = await proyectoService.actualizarProyecto(
+      _id,
+      {
+        urlDonaciones: "https://mercadopago.com/huerta",
+      },
+      cuentaDeColectivo(huerta),
+    );
+    const sinUrl = await proyectoService.actualizarProyecto(
+      _id,
+      { urlDonaciones: null },
+      cuentaDeColectivo(huerta),
+    );
 
     // Validación
     expect(conUrl.urlDonaciones).toBe("https://mercadopago.com/huerta");
@@ -355,12 +397,16 @@ describe("ProyectoService.actualizarProyecto", () => {
 
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, { urlDonaciones: "no es url" }),
+      proyectoService.actualizarProyecto(
+        _id,
+        { urlDonaciones: "no es url" },
+        cuentaDeColectivo(huerta),
+      ),
       ErrorCatalog.PROYECTO_URL_DONACIONES_INVALIDA,
       400,
     );
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, { urlDonaciones: 123 }),
+      proyectoService.actualizarProyecto(_id, { urlDonaciones: 123 }, cuentaDeColectivo(huerta)),
       ErrorCatalog.PROYECTO_URL_DONACIONES_INVALIDA,
       400,
     );
@@ -372,9 +418,13 @@ describe("ProyectoService.actualizarProyecto", () => {
     const fecha = new Date(Date.now() + UNA_HORA);
 
     // Ejecución
-    const actualizado = await proyectoService.actualizarProyecto(_id, {
-      fechaCierre: fecha.toISOString(),
-    });
+    const actualizado = await proyectoService.actualizarProyecto(
+      _id,
+      {
+        fechaCierre: fecha.toISOString(),
+      },
+      cuentaDeColectivo(huerta),
+    );
 
     // Validación
     expect(actualizado.fechaCierre).toEqual(fecha);
@@ -386,29 +436,45 @@ describe("ProyectoService.actualizarProyecto", () => {
 
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, {}),
+      proyectoService.actualizarProyecto(_id, {}, cuentaDeColectivo(huerta)),
       ErrorCatalog.ARGUMENTO_INVALIDO,
       400,
     );
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, { titulo: "Otro" }),
+      proyectoService.actualizarProyecto(_id, { titulo: "Otro" }, cuentaDeColectivo(huerta)),
       ErrorCatalog.ARGUMENTO_INVALIDO,
       400,
     );
     await esperarAppError(
-      proyectoService.actualizarProyecto(_id, [1]),
+      proyectoService.actualizarProyecto(_id, [1], cuentaDeColectivo(huerta)),
       ErrorCatalog.ARGUMENTO_INVALIDO,
       400,
     );
     expect((await ProyectoModel.findById(_id).lean()).titulo).toBe("Huerta digital");
   });
 
+  test("otro colectivo no puede modificar el proyecto (403)", async () => {
+    // Preparación
+    const { _id } = await crearProyecto();
+    const otraHuerta = await colectivoService.crearColectivo("Otra", "Otra", "caba", "ong");
+
+    // Ejecución + Validación
+    await expect(
+      proyectoService.actualizarProyecto(_id, { finalizado: true }, cuentaDeColectivo(otraHuerta)),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    expect((await ProyectoModel.findById(_id).lean()).finalizado).toBe(false);
+  });
+
   test("falla si el proyecto no existe", async () => {
     // Ejecución + Validación
     await esperarAppError(
-      proyectoService.actualizarProyecto(new mongoose.Types.ObjectId().toString(), {
-        finalizado: true,
-      }),
+      proyectoService.actualizarProyecto(
+        new mongoose.Types.ObjectId().toString(),
+        {
+          finalizado: true,
+        },
+        cuentaDeColectivo(huerta),
+      ),
       ErrorCatalog.PROYECTO_NO_ENCONTRADO,
       404,
     );
