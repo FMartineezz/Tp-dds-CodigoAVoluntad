@@ -3,10 +3,10 @@
  * elige el archivo (no espera al «Guardar» del formulario).
  *
  * USO: <SubirFoto recurso="colectivos" id={id} nombre={datos.nombre} square
- *        foto={fotoSubida} fotoDeRespaldo={fotoDe(id)} alCambiar={setFotoSubida} />
+ *        foto={fotoSubida} fotoDeRespaldo={enlace} alCambiar={setFotoSubida} />
  *   · recurso: 'colectivos' | 'colaboradoras' (la ruta del backend).
  *   · foto: URL de la foto subida, o null si no subió ninguna.
- *   · fotoDeRespaldo: lo que se ve si no subió foto (su enlace o la del seed); sin nada, la inicial.
+ *   · fotoDeRespaldo: lo que se ve si no subió foto (p. ej. su enlace); sin nada, la inicial.
  *   · alCambiar(urlNueva | null): avisa la foto nueva (o null si la quitó).
  * De dónde salen los datos: PUT y DELETE /:recurso/:id/foto (api/fotos.js).
  */

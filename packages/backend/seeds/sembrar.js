@@ -3,6 +3,8 @@
 // por eso verifica a mano las reglas del dominio y corta con un error si los datos no las cumplen.
 // Requiere una conexión de mongoose abierta: la usan seed.js y el test del seed.
 
+import { readFile } from "node:fs/promises";
+import { comprimirFoto } from "../src/utils/comprimirFoto.js";
 import { HabilidadModel } from "../src/schemas/habilidadSchema.js";
 import { ColectivoModel } from "../src/schemas/colectivoSchema.js";
 import { PersonaColaboradoraModel } from "../src/schemas/personaColaboradoraSchema.js";
@@ -66,6 +68,17 @@ function buscar(mapa, clave, entidad) {
 // Colectivo n.º 1 → "c00000000000000000000001"; colaboradora n.º 5 → "a00000000000000000000005".
 export const idFijo = (letra, numero) => letra + numero.toString(16).padStart(23, "0");
 
+/**
+ * Lee la foto de perfil de seeds/fotos y la comprime igual que una subida por la API.
+ * @param {string | undefined} archivo Ruta dentro de seeds/fotos (p. ej. "colectivos/radio-rebel.png").
+ * @returns {Promise<{ fotoArchivo?: { datos: Buffer, tipo: string }, fotoSubida?: Date }>} Vacío si no tiene foto.
+ */
+async function fotoDelSeed(archivo) {
+  if (!archivo) return {};
+  const bytes = await readFile(new URL(`./fotos/${archivo}`, import.meta.url));
+  return { fotoArchivo: await comprimirFoto(bytes), fotoSubida: new Date() };
+}
+
 const porClave = (documentos, clave) => new Map(documentos.map((doc) => [doc[clave], doc]));
 const mismoId = (a, b) => String(a) === String(b);
 
@@ -80,11 +93,21 @@ export async function sembrar(d = datos) {
 
   // Colectivos
   const colectivos = await ColectivoModel.create(
-    d.colectivos.map((c, i) =>
-      Object.assign(
-        // keycloackId va undefined: las cuentas de la demo no tienen usuario en Keycloak
-        new Colectivo(c.nombre, c.descripcion, c.ubicacion, c.tipo, undefined, c.redesSociales ?? []),
-        { _id: idFijo("c", i + 1) },
+    await Promise.all(
+      d.colectivos.map(async (c, i) =>
+        Object.assign(
+          // keycloackId va undefined: las cuentas de la demo no tienen usuario en Keycloak
+          new Colectivo(
+            c.nombre,
+            c.descripcion,
+            c.ubicacion,
+            c.tipo,
+            undefined,
+            c.redesSociales ?? [],
+          ),
+          { _id: idFijo("c", i + 1) },
+          await fotoDelSeed(c.foto),
+        ),
       ),
     ),
   );
@@ -92,22 +115,25 @@ export async function sembrar(d = datos) {
 
   // Personas colaboradoras
   const colaboradoras = await PersonaColaboradoraModel.create(
-    d.colaboradoras.map((c, i) =>
-      Object.assign(
-        new PersonaColaboradora(
-          c.nombreFantasia,
-          c.git,
-          c.nombre,
-          c.apellido,
-          idsHabilidades(c.habilidades),
-          c.pronombres,
-          c.presentacion,
-          c.contactos ?? [],
-          c.bloquearMensajeInterno ?? false,
-          undefined, // keycloackId: sin usuario en Keycloak
-          c.redesSociales ?? [],
+    await Promise.all(
+      d.colaboradoras.map(async (c, i) =>
+        Object.assign(
+          new PersonaColaboradora(
+            c.nombreFantasia,
+            c.git,
+            c.nombre,
+            c.apellido,
+            idsHabilidades(c.habilidades),
+            c.pronombres,
+            c.presentacion,
+            c.contactos ?? [],
+            c.bloquearMensajeInterno ?? false,
+            undefined, // keycloackId: sin usuario en Keycloak
+            c.redesSociales ?? [],
+          ),
+          { _id: idFijo("a", i + 1) },
+          await fotoDelSeed(c.foto),
         ),
-        { _id: idFijo("a", i + 1) },
       ),
     ),
   );

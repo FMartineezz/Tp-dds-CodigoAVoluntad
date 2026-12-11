@@ -40,7 +40,6 @@ import {
 } from "../../api/organizacion.js";
 import s from "./Organizacion.module.css";
 import sh from "../../plantillas/disposicion.module.css";
-import { fotoDe } from "../../datos/fotos.js";
 
 // ───── A. PerfilOrg ─────
 export default function PerfilOrg() {
@@ -249,7 +248,6 @@ function FormularioOrg({ colectivo }) {
               nombre={datos.nombre || "O"}
               square
               foto={logo}
-              fotoDeRespaldo={fotoDe(id)}
               alCambiar={setLogo}
             />
           </div>

@@ -45,7 +45,6 @@ import {
 } from "../../api/mensajes.js";
 import { obtenerColaboradora } from "../../api/organizacion.js";
 import { obtenerProyecto } from "../../api/proyectos.js";
-import { fotoDe } from "../../datos/fotos.js";
 import s from "./Mensajes.module.css";
 import sh from "../../plantillas/disposicion.module.css";
 
@@ -68,6 +67,7 @@ async function cargarMensajes(rol, idCuenta, personaId, proyectoId) {
     personaId,
     proyectoId,
     con: persona.nombre,
+    foto: persona.foto,
     proyecto: proyecto.titulo,
     rel: RELACIONES.org[2],
     hora: "Nueva",
@@ -209,7 +209,6 @@ export default function Mensajes({ rol }) {
   }, [chatActual?.id, cantidadDeMensajes]);
 
   // La otra parte de la conversación: la org habla con personas y la persona con colectivos.
-  const idDeLaOtraParte = (chat) => (rol === "org" ? chat.personaId : chat.colectivoId);
   const perfilDeLaOtraParte = (chat) =>
     rol === "org" ? `/org/colaboradoras/${chat.personaId}` : `/colectivos/${chat.colectivoId}`;
 
@@ -307,7 +306,7 @@ export default function Mensajes({ rol }) {
             onClick={() => setFichaAbierta(true)}
             aria-label={`Ver la ficha de ${chatActual.con}`}
           >
-            <Avatar nombre={chatActual.con} size={44} foto={fotoDe(idDeLaOtraParte(chatActual))} />
+            <Avatar nombre={chatActual.con} size={44} foto={chatActual.foto} />
             {/* Como el «en línea» de WhatsApp: abajo del nombre, chiquito, la relación y el proyecto */}
             <span className={s.chatNombre}>
               <b>{chatActual.con}</b>
@@ -330,7 +329,7 @@ export default function Mensajes({ rol }) {
           onCancel={() => setFichaAbierta(false)}
         >
           <div className={s.ficha}>
-            <Avatar nombre={chatActual.con} size={120} square foto={fotoDe(idDeLaOtraParte(chatActual))} />
+            <Avatar nombre={chatActual.con} size={120} square foto={chatActual.foto} />
             <dl>
               <dt>Proyecto</dt>
               <dd>{chatActual.proyecto}</dd>
@@ -469,7 +468,7 @@ export default function Mensajes({ rol }) {
                   {/* Dos renglones como WhatsApp: foto (con la flechita de la relación),
                       nombre y hora arriba; último mensaje y burbuja de no leídos abajo */}
                   <span className={s.fotoConMarca}>
-                    <Avatar nombre={chat.con} size={44} foto={fotoDe(idDeLaOtraParte(chat))} />
+                    <Avatar nombre={chat.con} size={44} foto={chat.foto} />
                     <span
                       className={s.marcaRelacion}
                       data-tono={tonoDeLaRelacion(chat.rel)}

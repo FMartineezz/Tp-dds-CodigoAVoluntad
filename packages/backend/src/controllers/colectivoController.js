@@ -1,5 +1,4 @@
 import { respuestaPaginada } from "../utils/paginacion.js";
-import { TIPOS_DE_FOTO } from "../middlewares/validations/fotoValidation.js";
 /** Endpoints de colectivos (rutas en routes/colectivoRoutes.js). */
 export class ColectivoController {
   /**
@@ -93,9 +92,7 @@ export class ColectivoController {
    * @param {import("express").Response} res
    */
   subirFoto = async (req, res) => {
-    // req.is devuelve el tipo sin «; charset…» (ya se validó en recibirFoto)
-    const foto = { datos: req.body, tipo: req.is(TIPOS_DE_FOTO) };
-    const respuesta = await this.service.subirFoto(req.params.id, foto, req.cuenta);
+    const respuesta = await this.service.subirFoto(req.params.id, req.body, req.cuenta);
     res.status(200).json(respuesta);
   };
 

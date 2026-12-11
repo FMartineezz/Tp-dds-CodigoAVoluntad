@@ -35,7 +35,6 @@ import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import { esNoEncontrado } from './auxiliares.js';
 import s from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
-import { fotoDe } from '../../datos/fotos.js';
 
 // Pide a la vez la persona, sus valoraciones, sus contactos (null si no colabora conmigo) y
 // mis proyectos.
@@ -151,7 +150,7 @@ export default function PerfilColaboradora() {
       <header className={s.credencial}>
         <div className={s.credencialBanda} aria-hidden="true" />
         <div className={s.credencialCabeza}>
-          <Avatar nombre={colaboradora.nombre} size={128} square foto={colaboradora.foto || fotoDe(colaboradora.id)} />
+          <Avatar nombre={colaboradora.nombre} size={128} square foto={colaboradora.foto} />
           <div>
             <Heading level={1} size="h2">
               {colaboradora.nombre}{' '}

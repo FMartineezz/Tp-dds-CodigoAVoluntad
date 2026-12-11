@@ -47,8 +47,8 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Health Check](#health-check)     | `GET /healthCheck`                                                                                                                                                                          |
 | [Habilidades](#habilidades)       | `GET /habilidades`, `GET /habilidades/:id`, `POST /habilidades`                                                                                                                             |
-| [Colectivos](#colectivos)         | `GET /colectivos`, `GET /colectivos/:id`, `POST /colectivos`, `PATCH /colectivos/:id`, `GET /admin/colectivos/bajas`, `PUT/GET/DELETE /colectivos/:id/foto`                                                                                                     |
-| [Colaboradoras](#colaboradoras)   | `GET /colaboradoras`, `GET /colaboradoras/:id`, `GET /colaboradoras/:id/contactos`, `POST /colaboradoras`, `PATCH /colaboradoras/:id`, `PUT/GET/DELETE /colaboradoras/:id/foto`                                                     |
+| [Colectivos](#colectivos)         | `GET /colectivos`, `GET /colectivos/:id`, `POST /colectivos`, `PATCH /colectivos/:id`, `GET /admin/colectivos/bajas`, `PUT/GET/DELETE /colectivos/:id/foto`                                 |
+| [Colaboradoras](#colaboradoras)   | `GET /colaboradoras`, `GET /colaboradoras/:id`, `GET /colaboradoras/:id/contactos`, `POST /colaboradoras`, `PATCH /colaboradoras/:id`, `PUT/GET/DELETE /colaboradoras/:id/foto`             |
 | [Proyectos](#proyectos)           | `GET /proyectos`, `GET /proyectos/:id`, `GET /colectivos/:colectivoId/proyectos`, `POST /proyectos`, `PATCH /proyectos/:id`                                                                 |
 | [Perfiles](#perfiles)             | `GET`, `POST /proyectos/:idProyecto/perfiles`; `GET`, `PATCH`, `DELETE /proyectos/:idProyecto/perfiles/:idPerfil`                                                                           |
 | [Logros](#logros)                 | `GET`, `POST /proyectos/:proyectoId/logros`; `GET`, `PATCH`, `DELETE /proyectos/:proyectoId/logros/:logroId`                                                                                |
@@ -59,7 +59,7 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 | [Notificaciones](#notificaciones) | `GET /colaboradoras/:colaboradoraId/notificaciones`, `GET /colectivos/:colectivoId/notificaciones`                                                                                          |
 | [Denuncias](#denuncias)           | `POST /colaboraciones/:id/denuncia`, `GET /admin/denuncias`, `GET /admin/denuncias/:id`, `PATCH /admin/denuncias/:id/estado`                                                                |
 | [Valoraciones](#valoraciones)     | `POST /valoraciones`, `GET /personaColaboradora/:personaColaboradoraId/valoraciones`, `GET /colectivo/:colectivoId/valoraciones`                                                            |
-| [Reportes](#reportes)             | `POST /reportes`, `GET /admin/reportes`, `GET /admin/reportes/:id`, `PATCH /admin/reportes/:id/estado`                                                                                     |
+| [Reportes](#reportes)             | `POST /reportes`, `GET /admin/reportes`, `GET /admin/reportes/:id`, `PATCH /admin/reportes/:id/estado`                                                                                      |
 | [Estadísticas](#estadísticas)     | `GET /estadisticas`                                                                                                                                                                         |
 
 ---
@@ -267,7 +267,7 @@ Lista los colectivos dados de baja (`DELETE /colectivos/:id`), del último al pr
 
 Colectivos y colaboradoras pueden subir una foto de perfil, que se guarda en MongoDB. Los cuatro casos funcionan igual para los dos recursos.
 
-- **`PUT …/:id/foto`**: sube o reemplaza la foto. El cuerpo son **los bytes de la imagen**, no JSON, con `Content-Type: image/jpeg`, `image/png` o `image/webp`. Pesa hasta 300 KB (el front la achica a 256×256 antes de mandarla). Responde `200` con `{ "fotoSubida": "2026-11-25T15:10:00.000Z" }`.
+- **`PUT …/:id/foto`**: sube o reemplaza la foto. El cuerpo son **los bytes de la imagen**, no JSON, con `Content-Type: image/jpeg`, `image/png` o `image/webp`. Pesa hasta 10 MB: el backend la recorta y la comprime a 256×256 en JPG con [sharp](https://sharp.pixelplumbing.com/) antes de guardarla. Responde `200` con `{ "fotoSubida": "2026-11-25T15:10:00.000Z" }`.
 - **`GET …/:id/foto`**: devuelve la imagen con su `Content-Type` y `Cache-Control: public, max-age=86400`.
 - **`DELETE …/:id/foto`**: borra la foto. Responde `204`.
 - **`GET /colectivos/:id`, `GET /colaboradoras/:id` y los listados** traen `fotoSubida` (fecha de la última foto, o `null`), nunca los bytes. El front arma la URL `…/:id/foto?v=<fotoSubida>`: cuando cambia la foto, cambia la URL y no se ve la vieja guardada en caché.
@@ -282,12 +282,12 @@ curl -X PUT http://localhost:8000/colectivos/6acfd66064d02459ba8dc695/foto \
 
 **Errores:**
 
-| Status | code                                         | Cuándo                                                        |
-| ------ | -------------------------------------------- | ------------------------------------------------------------- |
-| 400    | `ERR-VAL-1601`                               | El `Content-Type` no es JPG, PNG o WebP, o la foto viene vacía |
-| 413    | `ERR-VAL-1602`                               | La foto pesa más de 300 KB                                    |
-| 404    | `ERR-NOT-1603`                               | `GET`: la cuenta nunca subió una foto                         |
-| 404    | El de colectivo o colaboradora no encontrada | La cuenta no existe o está dada de baja                       |
+| Status | code                                         | Cuándo                                                            |
+| ------ | -------------------------------------------- | ----------------------------------------------------------------- |
+| 400    | `ERR-VAL-1601`                               | No es una imagen JPG, PNG o WebP que se pueda leer, o viene vacía |
+| 413    | `ERR-VAL-1602`                               | La foto pesa más de 10 MB                                         |
+| 404    | `ERR-NOT-1603`                               | `GET`: la cuenta nunca subió una foto                             |
+| 404    | El de colectivo o colaboradora no encontrada | La cuenta no existe o está dada de baja                           |
 
 ## Colaboradoras
 

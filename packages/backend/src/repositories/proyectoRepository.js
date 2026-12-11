@@ -95,7 +95,7 @@ export class ProyectoRepository {
    */
   async obtenerPagina(paginacion, filtros = {}) {
     return await paginar(this.model, filtroDeProyectos(filtros), paginacion, {
-      populate: { path: "colectivo", select: "nombre" },
+      populate: { path: "colectivo", select: "nombre fotoSubida" },
     });
   }
 
@@ -107,7 +107,7 @@ export class ProyectoRepository {
    */
   async obtenerPaginaDeColectivo(colectivoId, paginacion) {
     return await paginar(this.model, { colectivo: colectivoId }, paginacion, {
-      populate: { path: "colectivo", select: "nombre" },
+      populate: { path: "colectivo", select: "nombre fotoSubida" },
     });
   }
 

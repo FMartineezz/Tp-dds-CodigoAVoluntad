@@ -32,7 +32,6 @@ import { obtenerPostulacionesDelColectivo, resolverPostulacion } from '../../api
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import { esNoEncontrado, obtenerMiProyecto } from './auxiliares.js';
 import sh from '../../plantillas/disposicion.module.css';
-import { fotoDe } from '../../datos/fotos.js';
 
 // Pide el proyecto (solo si es mío) y todas las postulaciones del colectivo, y se queda
 // con las de este proyecto.
@@ -192,7 +191,7 @@ export default function PostulacionesOrg() {
               <tr key={postulacion.id}>
                 <td data-l="Persona">
                   <Link to={`/org/colaboradoras/${colaboradora.id}`} className={sh.person}>
-                    <Avatar nombre={colaboradora.nombre} size={36} foto={colaboradora.foto || fotoDe(colaboradora.id)} />
+                    <Avatar nombre={colaboradora.nombre} size={36} foto={colaboradora.foto} />
                     {colaboradora.nombre}
                   </Link>
                 </td>

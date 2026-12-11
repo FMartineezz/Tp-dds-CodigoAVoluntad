@@ -33,7 +33,6 @@ import {
 } from '../../api/organizacion.js';
 import s from './Organizacion.module.css';
 import sh from '../../plantillas/disposicion.module.css';
-import { fotoDe } from '../../datos/fotos.js';
 
 // Cuántas colaboradoras se piden por página.
 const POR_PAGINA = 10;
@@ -171,7 +170,7 @@ export default function BuscarColaboradoras() {
             <tr key={colaboradora.id}>
               <td data-l="Persona">
                 <Link to={`/org/colaboradoras/${colaboradora.id}`} className={sh.person}>
-                  <Avatar nombre={colaboradora.nombre} size={36} foto={colaboradora.foto || fotoDe(colaboradora.id)} />
+                  <Avatar nombre={colaboradora.nombre} size={36} foto={colaboradora.foto} />
                   {colaboradora.nombre}
                 </Link>
               </td>

@@ -1,4 +1,5 @@
 import request from "supertest";
+import sharp from "sharp";
 import { app } from "./utils/app.js";
 import { usarBaseDeDatos } from "../utils/db.js";
 import {
@@ -12,8 +13,12 @@ import { authDe } from "./utils/auth.js";
 
 usarBaseDeDatos();
 
-// Unos bytes cualquiera hacen de imagen: el backend guarda y devuelve lo que recibe
-const IMAGEN = Buffer.from("una imagen de prueba");
+// Una foto de verdad (rectangular y en PNG), para ver que el backend la recorta y la pasa a JPG
+const IMAGEN = await sharp({
+  create: { width: 800, height: 600, channels: 3, background: "#e85d2a" },
+})
+  .png()
+  .toBuffer();
 
 /**
  * Sube la foto de la cuenta con su propio token (o con el de `como`, si lo pasás).
@@ -60,7 +65,26 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
     expect(subida.body.fotoSubida).toBeDefined();
     expect(foto.status).toBe(200);
     expect(foto.headers["content-type"]).toBe("image/jpeg");
-    expect(Buffer.compare(foto.body, IMAGEN)).toBe(0);
+  });
+
+  test("PUT guarda la foto comprimida: JPG cuadrado de 256×256", async () => {
+    const cuenta = await crear();
+    await subir(ruta, cuenta, IMAGEN, "image/png");
+
+    const foto = await request(app).get(`/${ruta}/${cuenta.id}/foto`);
+    const { format, width, height } = await sharp(foto.body).metadata();
+
+    expect({ format, width, height }).toEqual({ format: "jpeg", width: 256, height: 256 });
+    expect(foto.body.length).toBeLessThan(IMAGEN.length);
+  });
+
+  test("PUT rechaza bytes que no son una imagen (400)", async () => {
+    const cuenta = await crear();
+
+    const respuesta = await subir(ruta, cuenta, Buffer.from("no soy una foto"));
+
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.code).toBe(ErrorCatalog.FOTO_TIPO_INVALIDO.code);
   });
 
   test("el GET de la cuenta trae fotoSubida pero no los bytes", async () => {
@@ -91,10 +115,10 @@ describe.each(RECURSOS)("Foto de perfil de $ruta", ({ ruta, crear, noEncontrado 
     expect(respuesta.body.code).toBe(ErrorCatalog.FOTO_TIPO_INVALIDO.code);
   });
 
-  test("PUT rechaza una foto de más de 300 KB (413)", async () => {
+  test("PUT rechaza una foto de más de 10 MB (413)", async () => {
     const cuenta = await crear();
 
-    const respuesta = await subir(ruta, cuenta, Buffer.alloc(400 * 1024));
+    const respuesta = await subir(ruta, cuenta, Buffer.alloc(11 * 1024 * 1024));
 
     expect(respuesta.status).toBe(413);
     expect(respuesta.body.code).toBe(ErrorCatalog.FOTO_MUY_GRANDE.code);

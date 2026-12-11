@@ -56,6 +56,7 @@ export const habilidades = [
 export const colectivos = [
   {
     nombre: "Colectivo Ambiental CABA",
+    foto: "colectivos/ong-ambiental.jpeg",
     descripcion:
       "Organizacion dedicada a promover el cuidado del medio ambiente y la sustentabilidad en la Ciudad de Buenos Aires.",
     ubicacion: "caba",
@@ -67,6 +68,7 @@ export const colectivos = [
   },
   {
     nombre: "Red de Huertas de Palermo",
+    foto: "colectivos/huerta-palermo.jpg",
     descripcion:
       "Colectivo de vecinos enfocado en la agricultura urbana, el compostaje comunitario y el intercambio de semillas.",
     ubicacion: "caba",
@@ -75,6 +77,7 @@ export const colectivos = [
   },
   {
     nombre: "Asamblea Abierta por los Espacios Verdes",
+    foto: "colectivos/espacios-verdes.jpg",
     descripcion:
       "Espacio horizontal de discusion y accion ciudadana para defender los parques publicos e impulsar proyectos ecologicos.",
     ubicacion: "buenos aires",
@@ -82,6 +85,7 @@ export const colectivos = [
   },
   {
     nombre: "Comedor Los Pibes",
+    foto: "colectivos/comedor-popular.jpeg",
     descripcion: "ONG que sostiene un comedor comunitario y talleres de oficios para jovenes.",
     ubicacion: "cordoba",
     tipo: TipoColectivo.ONG,
@@ -89,6 +93,7 @@ export const colectivos = [
   {
     // Recién registrado: todavía no cargó proyectos
     nombre: "Biblioteca Popular Sur",
+    foto: "colectivos/biblioteca-popular.jpeg",
     descripcion: "Biblioteca barrial con apoyo escolar y club de lectura.",
     ubicacion: "santa fe",
     tipo: TipoColectivo.ASOCIACION_BARRIAL,
@@ -108,6 +113,7 @@ export const colectivos = [
   // Van al final para no correr los ids fijos de los de arriba (c…1 a c…6).
   {
     nombre: "Cooperativa Textil Hilando Futuro",
+    foto: "colectivos/asamblea-hilado.jpeg",
     descripcion: "Cooperativa de costureras que vende ropa de trabajo y arma talleres de oficio.",
     ubicacion: "tucuman",
     tipo: TipoColectivo.ASOCIACION_BARRIAL,
@@ -115,6 +121,7 @@ export const colectivos = [
   },
   {
     nombre: "Radio Comunitaria La Rebelde",
+    foto: "colectivos/radio-rebel.png",
     descripcion:
       "Radio barrial que transmite por FM y streaming, con programas hechos por vecinos.",
     ubicacion: "salta",
@@ -123,12 +130,14 @@ export const colectivos = [
   },
   {
     nombre: "Fundación Aprender Jugando",
+    foto: "colectivos/aprender-jugando.jpeg",
     descripcion: "Apoyo escolar y ludotecas para chicos de 6 a 12 años en barrios populares.",
     ubicacion: "buenos aires",
     tipo: TipoColectivo.FUNDACION,
   },
   {
     nombre: "Asamblea por el Agua de Neuquén",
+    foto: "colectivos/agua-neuquen.jpeg",
     descripcion: "Vecinos que monitorean la calidad del agua y difunden los resultados.",
     ubicacion: "neuquen",
     tipo: TipoColectivo.ASAMBLEA,
@@ -136,6 +145,7 @@ export const colectivos = [
   },
   {
     nombre: "Club de Ciencia Patagonia",
+    foto: "colectivos/ciencia-patagonia.jpeg",
     descripcion: "Talleres de robótica y programación para adolescentes de la Patagonia.",
     ubicacion: "rio negro",
     tipo: TipoColectivo.ONG,
@@ -145,6 +155,7 @@ export const colectivos = [
 export const colaboradoras = [
   {
     nombreFantasia: "DevNeko",
+    foto: "colaboradoras/lucia.jpg",
     git: "https://github.com/devneko",
     nombre: "Lucía",
     apellido: "Gómez",
@@ -164,6 +175,7 @@ export const colaboradoras = [
   },
   {
     nombreFantasia: "BackendBeto",
+    foto: "colaboradoras/backendbeto.jpeg",
     git: "https://gitlab.com/backendbeto",
     habilidades: [
       "desarrollo_con_node_js_y_express",
@@ -175,6 +187,7 @@ export const colaboradoras = [
   },
   {
     nombreFantasia: "QA Tincho",
+    foto: "colaboradoras/martin.jpeg",
     git: "https://github.com/qatincho",
     nombre: "Martín",
     habilidades: [
@@ -188,6 +201,7 @@ export const colaboradoras = [
   },
   {
     nombreFantasia: "DataSol",
+    foto: "colaboradoras/sol.jpeg",
     git: "https://github.com/datasol",
     habilidades: ["conocimientos_de_pandas"],
     presentacion: "Analista de datos. Me interesan proyectos con impacto social.",
@@ -195,6 +209,7 @@ export const colaboradoras = [
   },
   {
     nombreFantasia: "FullstackFer",
+    foto: "colaboradoras/fernanda.jpeg",
     git: "https://github.com/fullstackfer",
     nombre: "Fernanda",
     apellido: "Ruiz",
@@ -211,6 +226,7 @@ export const colaboradoras = [
   },
   {
     nombreFantasia: "Ana Docs",
+    foto: "colaboradoras/ana.jpeg",
     git: "https://github.com/anadocs",
     habilidades: [
       "disenio_y_documentacion_de_ap_is_con_open_api",
@@ -223,12 +239,14 @@ export const colaboradoras = [
   {
     // Perfil mínimo: anónima, sin contactos, redes ni pronombres, y sin postulaciones
     nombreFantasia: "PixelPampa",
+    foto: "colaboradoras/pixel.jpeg",
     git: "https://gitlab.com/pixelpampa",
     habilidades: ["desarrollo_web_react", "testing_e_2_e_con_cypress"],
   },
   {
     // Eliminó su cuenta: se anonimiza al final del seed (mismo método que usa la app)
     nombreFantasia: "ExVoluntaria",
+    foto: "colaboradoras/eliminado.jpg",
     git: "https://github.com/exvoluntaria",
     nombre: "Carla",
     apellido: "Paz",

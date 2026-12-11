@@ -1,7 +1,7 @@
 /**
  * Foto de perfil, o un círculo/cuadrado con las iniciales si no hay foto.
  *
- * USO: <Avatar nombre="Ana Pérez" size={56} square foto={fotoDe(id)} />
+ * USO: <Avatar nombre="Ana Pérez" size={56} square foto={colectivo.foto} />
  * SI LO CAMBIÁS O SACÁS: Lo usan las tarjetas de colectivos, perfiles, postulaciones y mensajes.
  */
 import s from './Avatar.module.css';

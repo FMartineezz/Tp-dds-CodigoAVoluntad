@@ -114,11 +114,11 @@ describe.each(LISTADOS)("GET %s paginado", (ruta, contarEnLaBase) => {
 });
 
 describe("GET /proyectos", () => {
-  test("cada proyecto trae el id y el nombre de su colectivo", async () => {
+  test("cada proyecto trae el id, el nombre y la foto de su colectivo", async () => {
     const respuesta = await request(app).get("/proyectos?limite=5");
 
     respuesta.body.resultados.forEach((proyecto) => {
-      expect(proyecto.colectivo).toEqual({ _id: expect.any(String), nombre: expect.any(String) });
+      expect(Object.keys(proyecto.colectivo).sort()).toEqual(["_id", "fotoSubida", "nombre"]);
     });
   });
 });
@@ -137,7 +137,11 @@ describe("GET /colectivos/:colectivoId/proyectos", () => {
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toMatchObject({ pagina: 1, limite: 2, total });
     respuesta.body.resultados.forEach((p) =>
-      expect(p.colectivo).toEqual({ _id: String(colectivo._id), nombre: colectivo.nombre }),
+      expect(p.colectivo).toEqual({
+        _id: String(colectivo._id),
+        nombre: colectivo.nombre,
+        fotoSubida: colectivo.fotoSubida.toISOString(),
+      }),
     );
   });
 

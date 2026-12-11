@@ -37,7 +37,6 @@ import { mensajeDeError } from '../../api/errores.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
 import s from './Colectivos.module.css';
 import d from './DetalleColectivo.module.css';
-import { fotoDe } from '../../datos/fotos.js';
 
 // Cuántas tarjetas de proyecto se piden por página.
 const PROYECTOS_POR_PAGINA = 6;
@@ -208,7 +207,7 @@ export default function DetalleColectivo() {
             </div>
           )}
         </div>
-        <Avatar nombre={colectivo.nombre} size={120} square foto={colectivo.foto || fotoDe(colectivo.id)} />
+        <Avatar nombre={colectivo.nombre} size={120} square foto={colectivo.foto} />
       </header>
 
       {/* BLOQUE: Sus proyectos — tarjetas de los proyectos del colectivo */}

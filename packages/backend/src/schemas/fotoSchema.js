@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 // Foto de perfil subida (la guardan colectivos y colaboradoras). Son los bytes de la imagen
-// tal cual, ya achicada por el front (pesa unos pocos KB).
+// ya comprimida a 256×256 en JPG por el backend (ver utils/comprimirFoto.js).
 export const fotoSchema = new mongoose.Schema(
   {
     datos: { type: Buffer, required: true },

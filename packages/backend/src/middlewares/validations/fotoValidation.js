@@ -3,8 +3,8 @@ import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 
 export const TIPOS_DE_FOTO = ["image/jpeg", "image/png", "image/webp"];
-// El front la achica a 256×256 antes de mandarla (pesa unos 20 KB): esto es solo un tope.
-const PESO_MAXIMO = "300kb";
+// Tope para la foto original (una del celular pesa unos 3-5 MB); el service la comprime antes de guardarla.
+const PESO_MAXIMO = "10mb";
 
 // Lee el cuerpo del pedido como bytes (solo si el Content-Type es una imagen permitida).
 const leerImagen = express.raw({ type: TIPOS_DE_FOTO, limit: PESO_MAXIMO });

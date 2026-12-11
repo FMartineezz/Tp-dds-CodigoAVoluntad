@@ -21,7 +21,6 @@ import { Crumbs, Estrellas } from '../../moleculas';
 import { usePedido } from '../../hooks';
 import { esError } from '../../api/errores.js';
 import { obtenerColaboradora, obtenerValoracionesDeColaboradora } from '../../api/organizacion.js';
-import { fotoDe } from '../../datos/fotos.js';
 import { NoEncontrado } from '../sistema/Errores.js';
 import { PantallaCargando, PantallaDeError } from './auxiliares.js';
 import s from '../organizacion/Organizacion.module.css';
@@ -65,7 +64,7 @@ export default function PerfilColaboradoraAdm() {
       <header className={s.credencial}>
         <div className={s.credencialBanda} aria-hidden="true" />
         <div className={s.credencialCabeza}>
-          <Avatar nombre={colaboradora.nombre} size={128} square foto={colaboradora.foto || fotoDe(colaboradora.id)} />
+          <Avatar nombre={colaboradora.nombre} size={128} square foto={colaboradora.foto} />
           <div>
             <Heading level={1} size="h2">
               {colaboradora.nombre}{' '}

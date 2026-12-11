@@ -13,6 +13,7 @@
  *     msgs: [['yo' | 'ellos', texto], …] }
  */
 import { api } from "./cliente.js";
+import { urlDeFotoSubida } from "./fotos.js";
 
 // Quién escribe cada mensaje, como lo nombra el backend (campo `emisor`).
 const EMISOR = { org: "colectivo", col: "persona" };
@@ -73,6 +74,11 @@ function aConversaciones(mensajes, rol, postulo) {
           rol === "org"
             ? nombreDePersona(m.personaColaboradora)
             : (m.colectivo?.nombre ?? "Colectivo"),
+        // Foto subida de con quién se habla (o null: se ven sus iniciales)
+        foto:
+          rol === "org"
+            ? urlDeFotoSubida("colaboradoras", personaId, m.personaColaboradora?.fotoSubida)
+            : urlDeFotoSubida("colectivos", colectivoId, m.colectivo?.fotoSubida),
         proyecto: m.proyecto?.titulo ?? "Proyecto",
         // Si la persona bloqueó los mensajes, el colectivo ya no le puede escribir.
         bloqueada: rol === "org" && Boolean(m.personaColaboradora?.bloquearMensajeInterno),

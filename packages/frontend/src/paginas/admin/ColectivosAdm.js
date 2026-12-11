@@ -28,7 +28,6 @@ import { usePedido } from '../../hooks';
 import { obtenerColectivos } from '../../api/colectivos.js';
 import { darDeBajaColectivo, fechaCorta, obtenerColectivosDadosDeBaja, obtenerDenuncias } from '../../api/admin.js';
 import { mensajeDeError } from '../../api/errores.js';
-import { fotoDe } from '../../datos/fotos.js';
 import { PantallaCargando, PantallaDeError } from './auxiliares.js';
 import sh from '../../plantillas/disposicion.module.css';
 
@@ -69,7 +68,7 @@ function ColectivosDadosDeBaja({ alVolver }) {
               {/* Sin enlace: su página pública ya no se muestra en el sitio */}
               <td data-l="Colectivo">
                 <span className={sh.person}>
-                  <Avatar nombre={colectivo.nombre} size={36} square foto={colectivo.foto || fotoDe(colectivo.id)} />
+                  <Avatar nombre={colectivo.nombre} size={36} square foto={colectivo.foto} />
                   {colectivo.nombre}
                 </span>
               </td>
@@ -169,7 +168,7 @@ export default function ColectivosAdm() {
                 <tr key={colectivo.id}>
                   <td data-l="Colectivo">
                     <Link to={`/colectivos/${colectivo.id}`} className={sh.person}>
-                      <Avatar nombre={colectivo.nombre} size={36} square foto={colectivo.foto || fotoDe(colectivo.id)} />
+                      <Avatar nombre={colectivo.nombre} size={36} square foto={colectivo.foto} />
                       {colectivo.nombre}
                     </Link>
                   </td>

@@ -22,7 +22,6 @@ import { useDemorado, usePedido } from '../../hooks';
 import { obtenerColaboradoras } from '../../api/organizacion.js';
 import { eliminarColaboradora } from '../../api/admin.js';
 import { mensajeDeError } from '../../api/errores.js';
-import { fotoDe } from '../../datos/fotos.js';
 import sh from '../../plantillas/disposicion.module.css';
 
 const POR_PAGINA = 10;
@@ -92,7 +91,7 @@ export default function ColaboradorasAdm() {
               <tr key={persona.id}>
                 <td data-l="Persona">
                   <Link to={`/admin/colaboradoras/${persona.id}`} className={sh.person}>
-                    <Avatar nombre={persona.nombre} size={36} foto={persona.foto || fotoDe(persona.id)} />
+                    <Avatar nombre={persona.nombre} size={36} foto={persona.foto} />
                     {persona.nombre}
                   </Link>
                 </td>

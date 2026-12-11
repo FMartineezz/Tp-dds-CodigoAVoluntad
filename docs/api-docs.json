@@ -2544,7 +2544,7 @@
       "put": {
         "tags": ["Colectivos"],
         "summary": "Subir la foto de perfil de un colectivo",
-        "description": "El cuerpo son los bytes de la imagen (no JSON). Hasta 300 KB. Reemplaza la anterior. Sin autenticación por ahora.",
+        "description": "El cuerpo son los bytes de la imagen (no JSON). Hasta 10 MB: el backend la recorta y la comprime a 256×256 en JPG. Reemplaza la anterior. Sin autenticación por ahora.",
         "parameters": [
           {
             "name": "id",
@@ -2602,7 +2602,7 @@
             "description": "La cuenta no existe o está dada de baja"
           },
           "413": {
-            "description": "ERR-VAL-1602: pesa más de 300 KB"
+            "description": "ERR-VAL-1602: pesa más de 10 MB"
           }
         }
       },
@@ -3185,7 +3185,7 @@
       "put": {
         "tags": ["Colaboradoras"],
         "summary": "Subir la foto de perfil de una persona colaboradora",
-        "description": "El cuerpo son los bytes de la imagen (no JSON). Hasta 300 KB. Reemplaza la anterior. Sin autenticación por ahora.",
+        "description": "El cuerpo son los bytes de la imagen (no JSON). Hasta 10 MB: el backend la recorta y la comprime a 256×256 en JPG. Reemplaza la anterior. Sin autenticación por ahora.",
         "parameters": [
           {
             "name": "id",
@@ -3243,7 +3243,7 @@
             "description": "La cuenta no existe o está dada de baja"
           },
           "413": {
-            "description": "ERR-VAL-1602: pesa más de 300 KB"
+            "description": "ERR-VAL-1602: pesa más de 10 MB"
           }
         }
       },

@@ -1,5 +1,4 @@
 import { respuestaPaginada } from "../utils/paginacion.js";
-import { TIPOS_DE_FOTO } from "../middlewares/validations/fotoValidation.js";
 /** Endpoints de personas colaboradoras, bajo /colaboradoras (routes/personaColaboradoraRoutes.js). */
 export class PersonaColaboradoraController {
   /**
@@ -138,11 +137,9 @@ export class PersonaColaboradoraController {
    * @param {import("express").Response} res
    */
   subirFoto = async (req, res) => {
-    // req.is devuelve el tipo sin «; charset…» (ya se validó en recibirFoto)
-    const foto = { datos: req.body, tipo: req.is(TIPOS_DE_FOTO) };
     const respuesta = await this.personaColaboradoraService.subirFoto(
       req.params.id,
-      foto,
+      req.body,
       req.cuenta,
     );
     res.status(200).json(respuesta);

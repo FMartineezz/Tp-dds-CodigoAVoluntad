@@ -42,7 +42,6 @@ import { obtenerPostulaciones } from '../../api/colaboradora.js';
 import { denunciarColaboracion, obtenerColaboracionesDePersona } from '../../api/denuncias.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { NoEncontrado } from '../../paginas/sistema/Errores.js';
-import { fotoDe } from '../../datos/fotos.js';
 import s from './Detalle.module.css';
 
 // Código del backend cuando la persona no tiene ninguna habilidad que pide el perfil
@@ -398,7 +397,7 @@ export default function DetalleProyecto() {
             <Text variant="prose">{proyecto.descripcion}</Text>
             <div className={s.row}>
               <Link to={`/colectivos/${proyecto.colectivoId}`} className={s.colectivo}>
-                <Avatar nombre={proyecto.colectivo} size={32} square foto={proyecto.colectivoFoto || fotoDe(proyecto.colectivoId)} />
+                <Avatar nombre={proyecto.colectivo} size={32} square foto={proyecto.colectivoFoto} />
                 {proyecto.colectivo}
               </Link>
               {/* «Denunciar al colectivo» aparece solo si es una colaboradora que participa */}

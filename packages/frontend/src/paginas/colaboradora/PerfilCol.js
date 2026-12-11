@@ -28,7 +28,7 @@
  *
  * Foto: se sube apenas se elige (PUT /colaboradoras/:id/foto, ver organismos/SubirFoto), sin
  *   esperar a «Guardar». También se puede pegar el enlace a una foto publicada en otro lado.
- *   Se ve la subida; si no hay, la del enlace; si no, la del seed (datos/fotos.js) o la inicial.
+ *   Se ve la subida; si no hay, la del enlace; si no, la inicial.
  * PENDIENTE (backend): no hay importación desde LinkedIn ni correo de la cuenta (vendrá con
  *   el login).
  */
@@ -47,7 +47,6 @@ import { mensajeDeError } from '../../api/errores.js';
 import { llevarAlPrimerError } from '../../utilidades/llevarAlPrimerError.js';
 import s from './Colaboradora.module.css';
 import sh from '../../plantillas/disposicion.module.css'; // sh = layout común (.page, .form…)
-import { fotoDe } from '../../datos/fotos.js';
 
 // Pide a la vez el perfil, sus contactos y el catálogo de habilidades (para el TagPicker).
 async function pedirPerfilYCatalogo(id) {
@@ -231,7 +230,7 @@ function FormularioDePerfil({ id, inicial, contactosIniciales, opciones }) {
               id={id}
               nombre={datos.fantasia}
               foto={fotoSubida}
-              fotoDeRespaldo={datos.foto.trim() || fotoDe(id)}
+              fotoDeRespaldo={datos.foto.trim()}
               alCambiar={setFotoSubida}
             />
             <Field

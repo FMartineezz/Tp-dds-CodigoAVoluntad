@@ -13,6 +13,7 @@
  */
 import { api, sinVacios } from './cliente.js';
 import { nombresDeHabilidades, titulos } from './habilidades.js';
+import { urlDeFotoSubida } from './fotos.js';
 
 export const COMPROMISOS = { total: 'en total', semanal: 'por semana', mensual: 'por mes' };
 export const MODALIDADES = {
@@ -54,6 +55,7 @@ export function aProyectoDeLaVista(p, nombres) {
     descripcion: p.descripcion,
     colectivo: colectivo?.nombre ?? '',
     colectivoId: colectivo?._id ?? p.colectivo,
+    colectivoFoto: urlDeFotoSubida('colectivos', colectivo?._id, colectivo?.fotoSubida),
     estado: estadoDelProyecto(p),
     finalizado: Boolean(p.finalizado),
     busquedaCerrada: Boolean(p.busquedaCerrada),

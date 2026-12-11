@@ -1,6 +1,7 @@
 import { PersonaColaboradora } from "../models/personaColaboradora.js";
 import { AppError } from "../errors/appError.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
+import { comprimirFoto } from "../utils/comprimirFoto.js";
 import { validarYNormalizarRedesSociales } from "./redSocialService.js";
 import { eventos, EVENTO_PERSONA_CREADA } from "../events/events.js";
 
@@ -299,14 +300,15 @@ export class PersonaColaboradoraService {
   // ───── Foto de perfil subida ─────
 
   /**
-   * Guarda (o reemplaza) la foto subida.
+   * Comprime la foto (ver utils/comprimirFoto.js) y la guarda, reemplazando la anterior.
    * @param {Id} id
-   * @param {{ datos: Buffer, tipo: string }} foto
+   * @param {Buffer} bytes La imagen tal como llegó.
    * @returns {Promise<{ fotoSubida: Date }>}
-   * @throws {AppError} 404 si la persona no existe o está dado/a de baja.
+   * @throws {AppError} 404 si la persona no existe o está dado/a de baja; 400 si no es una imagen.
    */
-  async subirFoto(id, foto, cuenta) {
+  async subirFoto(id, bytes, cuenta) {
     this.exigirPermiso(id, cuenta);
+    const foto = await comprimirFoto(bytes);
     const resultado = await this.personaColaboradoraRepository.guardarFoto(id, foto);
     if (!resultado) throw new AppError(ErrorCatalog.COLABORADORA_NO_ENCONTRADA, 404, id);
     return { fotoSubida: resultado.fotoSubida };
