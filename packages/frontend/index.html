@@ -3,7 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Código a Voluntad · Plantillas</title>
+    <script>
+      // Aplica las mejoras de accesibilidad guardadas antes de dibujar, así no parpadea
+      // (después las maneja contexto/Accesibilidad.js con la misma clave).
+      try {
+        var guardadas = JSON.parse(localStorage.getItem('cav-accesibilidad') || '[]');
+        if (Array.isArray(guardadas)) document.documentElement.dataset.accesibilidad = guardadas.join(' ');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

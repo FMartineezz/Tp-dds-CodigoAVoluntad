@@ -81,7 +81,7 @@ export default function ProyectosAdm() {
                   <Link to={`/colectivos/${proyecto.colectivoId}`}>{proyecto.colectivo || 'Ver colectivo'}</Link>
                 </td>
                 <td data-l="Estado">
-                  {proyecto.finalizado ? 'Finalizado' : <StatusBadge status={proyecto.estado} />}
+                  <StatusBadge status={proyecto.finalizado ? 'finalizado' : proyecto.estado} />
                 </td>
                 <td data-l="Avance">{proyecto.avance}%</td>
               </tr>

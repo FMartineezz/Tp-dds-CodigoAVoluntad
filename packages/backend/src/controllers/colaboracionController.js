@@ -72,7 +72,7 @@ export class ColaboracionController {
   desactivarColaboracion = async (req, res) => {
     const id = req.params.id;
 
-    await this.colaboracionService.desactivarColaboracion(id, req.query.por);
-    res.status(200).json( { message: "Colaboración desactivada correctamente" });
-  }
+    await this.colaboracionService.desactivarColaboracion(id, req.cuenta);
+    res.status(200).json({ message: "Colaboración desactivada correctamente" });
+  };
 }

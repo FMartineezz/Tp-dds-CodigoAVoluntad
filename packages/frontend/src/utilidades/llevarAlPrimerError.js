@@ -1,3 +1,5 @@
+import { sinAnimaciones } from './sinAnimaciones.js';
+
 /**
  * Lleva a la persona hasta el primer campo con error de un formulario y lo enfoca.
  *
@@ -10,7 +12,7 @@ export function llevarAlPrimerError(formulario) {
   requestAnimationFrame(() => {
     const primero = formulario?.querySelector('[aria-invalid="true"], [role="alert"]');
     if (!primero) return;
-    primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    primero.scrollIntoView({ behavior: sinAnimaciones() ? 'auto' : 'smooth', block: 'center' });
     primero.focus?.({ preventScroll: true });
   });
 }

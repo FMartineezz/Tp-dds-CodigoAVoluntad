@@ -9,20 +9,25 @@
  *   · Terminos (componente chico) → documento con índice al costado y cláusulas numeradas.
  *   · ApiDeEstadisticas (componente chico) → para qué sirve, qué devuelve cada campo y
  *                        ejemplos (curl, JavaScript y la respuesta real en vivo).
+ *   · OpcionesDeAccesibilidad (componente chico) → las casillas y «Guardar preferencias»:
+ *                        con sesión se guardan en la cuenta; sin sesión, en este navegador.
  *   · EstadisticasEnVivo (componente chico) → pide GET /estadisticas y muestra la respuesta
  *                        real; solo se dibuja en la pestaña «Respuesta en vivo» (así no se
  *                        gastan pedidos: el backend permite 5 cada 20 minutos).
- *   1. DATOS Y ESTADO  → el prop `tema` y lo que viene de la sesión para el modo daltónico.
- *   4. LO QUE SE DIBUJA → la página que pide `tema` y, siempre, el botón «Volver al inicio».
+ *   1. DATOS Y ESTADO  → el prop `tema`.
+ *   4. LO QUE SE DIBUJA → la página que pide `tema` y el botón «Volver al inicio»
+ *                        (menos en accesibilidad, que termina en «Guardar preferencias»).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Heading, Icon, Text } from '../../atomos';
 import { Alert, RowsSkeleton, Tabs } from '../../moleculas';
-import { useAuth } from '../../contexto';
+import { ListaDeAccesibilidad } from '../../organismos';
+import { useAccesibilidad, useAuth } from '../../contexto';
 import { usePedido } from '../../hooks';
 import { obtenerEstadisticas } from '../../api/estadisticas.js';
 import { mensajeDeError } from '../../api/errores.js';
+import { guardarPreferenciasAccesibilidad } from '../../api/preferencias.js';
 import s from './Info.module.css';
 import sh from '../../plantillas/disposicion.module.css';
 
@@ -203,6 +208,63 @@ function ApiDeEstadisticas() {
   );
 }
 
+// ═════ COMPONENTE AUXILIAR: OpcionesDeAccesibilidad ═════
+// Las casillas editan un borrador: nada cambia en la página hasta tocar «Guardar preferencias».
+// Con sesión se guardan en la cuenta (y se traen al entrar desde cualquier navegador);
+// sin sesión quedan en este navegador. Por defecto están todas apagadas.
+function OpcionesDeAccesibilidad() {
+  const { rol } = useAuth();
+  const { activas, elegir } = useAccesibilidad();
+  const [borrador, setBorrador] = useState(activas);
+  const [guardando, setGuardando] = useState(false);
+  const [resultado, setResultado] = useState(null); // null | 'guardado' | el error del pedido
+
+  /** Si las guardadas cambian desde afuera (llegan las de la cuenta, o el toggle), el borrador las sigue. */
+  useEffect(() => {
+    setBorrador(activas);
+  }, [activas]);
+
+  const hayCambios = [...borrador].sort().join() !== [...activas].sort().join();
+
+  /** Cambia el borrador y borra el aviso del guardado anterior. */
+  function cambiar(nuevas) {
+    setBorrador(nuevas);
+    setResultado(null);
+  }
+
+  /** Guarda en la cuenta (si hay sesión) y aplica lo elegido en la página y en este navegador. */
+  async function guardar() {
+    setGuardando(true);
+    setResultado(null);
+    try {
+      const guardadas = rol ? await guardarPreferenciasAccesibilidad(borrador) : borrador;
+      elegir(guardadas);
+      setResultado('guardado');
+    } catch (error) {
+      setResultado(error);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <section className={`${s.tarjeta} ${s.accesibilidad}`}>
+      <ListaDeAccesibilidad activas={borrador} alCambiar={cambiar} />
+      {resultado === 'guardado' && (
+        <Alert kind="success">
+          {rol ? 'Listo: tus preferencias quedaron guardadas en tu cuenta.' : 'Listo: tus preferencias quedaron guardadas en este navegador.'}
+        </Alert>
+      )}
+      {resultado && resultado !== 'guardado' && (
+        <Alert kind="error" title="No pudimos guardar tus preferencias">{mensajeDeError(resultado)}</Alert>
+      )}
+      <div className={s.accionesAccesibilidad}>
+        <Button onClick={guardar} loading={guardando} disabled={!hayCambios}>Guardar preferencias</Button>
+      </div>
+    </section>
+  );
+}
+
 // ═════ COMPONENTE AUXILIAR: EstadisticasEnVivo ═════
 // Pide las estadísticas al backend y las muestra tal cual llegan (JSON con sangría).
 // Está aparte porque un hook (usePedido) no se puede llamar «solo a veces»: como este
@@ -230,13 +292,9 @@ function EstadisticasEnVivo() {
 // Recibe un único prop: `tema`, que puede ser 'terminos', 'accesibilidad', 'api' o 'contacto'.
 // Se lo define en App.js, una vez por cada ruta (ver packages/frontend/docs/GLOSARIO.md → Props).
 export default function Info({ tema }) {
-  // ───── 1. DATOS Y ESTADO ─────
-  // `dalt` es true si el modo daltónico está activado, y `toggleDalt` lo prende o apaga.
-  const { dalt, toggleDalt } = useAuth();
-
   // ───── 4. LO QUE SE DIBUJA ─────
   return (
-    <div className={`container ${sh.page}`}>
+    <div className={tema === 'accesibilidad' ? `${s.contenedorAncho} ${sh.page}` : `container ${sh.page}`}>
       {tema === 'terminos' && <Terminos />}
 
       {tema === 'api' && <ApiDeEstadisticas />}
@@ -245,20 +303,26 @@ export default function Info({ tema }) {
       {tema === 'accesibilidad' && (
         <>
           <Heading level={1}>Accesibilidad</Heading>
-          <Text variant="prose">
-            La plataforma busca cumplir WCAG AA: contraste de texto de al menos 4,5:1,
-            navegación completa por teclado, etiquetas ARIA, textos y botones grandes y
-            respeto por la preferencia de movimiento reducido.
-          </Text>
-          <Text variant="prose">
-            El modo daltónico reemplaza los pares rojo y verde por una paleta segura. Los
-            estados nunca dependen solo del color: siempre llevan texto e ícono.
-          </Text>
-          <div>
-            {/* Interruptor del modo daltónico: el texto dice en qué estado quedó */}
-            <Button variant="secondary" role="switch" aria-checked={dalt} onClick={toggleDalt}>
-              Modo daltónico: {dalt ? 'activado' : 'desactivado'}
-            </Button>
+          <div className={s.accesibilidadLayout}>
+            <section className={`${s.tarjeta} ${s.tarjetaPautas}`} aria-label="Pautas de accesibilidad">
+              <Text variant="prose" className={s.proseAncho}>
+                La plataforma incorpora mejoras de accesibilidad tomando como referencia las pautas{' '}
+                <strong>WCAG 2.2 nivel AA</strong>, contemplando:
+              </Text>
+              <ul className={s.pautas}>
+                <li>Contraste adecuado entre texto y fondo.</li>
+                <li>Navegación mediante teclado e indicadores de foco visibles.</li>
+                <li>Etiquetas y atributos semánticos para facilitar el uso de lectores de pantalla.</li>
+                <li>Textos, botones y controles legibles y fáciles de utilizar.</li>
+                <li>
+                  Respeto por la preferencia de movimiento reducido (<code>prefers-reduced-motion</code>).
+                </li>
+                <li>
+                  Alternativas visuales que permiten identificar información sin depender exclusivamente del color.
+                </li>
+              </ul>
+            </section>
+            <OpcionesDeAccesibilidad />
           </div>
         </>
       )}
@@ -274,8 +338,10 @@ export default function Info({ tema }) {
         </>
       )}
 
-      {/* BLOQUE: Volver — botón que se ve siempre, sea cual sea el tema */}
-      <div><Button as={Link} to="/" variant="secondary">Volver al inicio</Button></div>
+      {/* BLOQUE: Volver — en todos los temas menos accesibilidad, que termina en «Guardar preferencias» */}
+      {tema !== 'accesibilidad' && (
+        <div><Button as={Link} to="/" variant="secondary">Volver al inicio</Button></div>
+      )}
     </div>
   );
 }

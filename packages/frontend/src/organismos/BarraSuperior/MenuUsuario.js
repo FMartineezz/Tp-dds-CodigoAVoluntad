@@ -1,4 +1,6 @@
-/* MenuUsuario: ver el comentario de Campana.js (mismas piezas, mismo CSS). */
+/* MenuUsuario: ver el comentario de Campana.js (mismas piezas, mismo CSS).
+   Con sesión no hay botón de accesibilidad en la barra: sus opciones están en
+   la pantalla /accesibilidad, a la que lleva este menú. */
 import { useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../../atomos';
@@ -7,7 +9,7 @@ import { useDisclosure } from '../../hooks';
 import s from './BarraSuperior.module.css';
 
 export function MenuUsuario() {
-  const { rol, salir, dalt, toggleDalt } = useAuth();
+  const { rol, salir } = useAuth();
   const nav = useNavigate();
   const { open, setOpen, ref } = useDisclosure();
   const id = useId();
@@ -22,11 +24,7 @@ export function MenuUsuario() {
           {rol !== 'adm' && (
             <li><Link to={rol === 'org' ? '/org/perfil' : '/panel/perfil'} onClick={() => setOpen(false)}>Mi perfil</Link></li>
           )}
-          <li>
-            <button type="button" role="switch" aria-checked={dalt} onClick={toggleDalt}>
-              Modo daltónico <span className={`${s.interruptor} ${dalt ? s.encendido : ''}`} aria-hidden="true" />
-            </button>
-          </li>
+          <li><Link to="/accesibilidad" onClick={() => setOpen(false)}>Opciones de accesibilidad</Link></li>
           <li><button type="button" onClick={() => { setOpen(false); salir(); nav('/'); }}>Salir</button></li>
         </ul>
       )}

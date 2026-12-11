@@ -15,6 +15,7 @@ import { cx } from '../../utilidades/cx.js';
 const ESTADOS = {
   abierto: { glyph: '●', label: 'Abierto' },
   cerrado: { glyph: '■', label: 'Cerrado' },
+  finalizado: { glyph: '■', label: 'Finalizado' },
   pendiente: { glyph: '◷', label: 'Pendiente' },
   aceptada: { glyph: '✓', label: 'Aceptada' },
   rechazada: { glyph: '✕', label: 'Rechazada' },
@@ -24,7 +25,7 @@ export default function StatusBadge({ status }) {
   const e = ESTADOS[status];
   if (!e) return null;
   return (
-    <span className={cx(s.badge, s[status])}>
+    <span className={cx(s.badge, s[status])} data-status={status}>
       <span aria-hidden="true">{e.glyph}</span>
       {e.label}
     </span>

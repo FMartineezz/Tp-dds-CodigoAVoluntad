@@ -90,9 +90,14 @@ export class ProyectoService {
     fechaCierre,
     fechaLimiteBusqueda,
     urlDonaciones,
+    cuenta,
   ) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
+
     //en vez de nombre, usar id
-    const colectivoEncontrado = await this.colectivoService.obtenerColectivoPorNombre(colectivo);
+    const colectivoEncontrado = await this.colectivoService.obtenerColectivoPorId(cuenta.id);
 
     const proyecto = await this.proyectoRepository.obtenerPorTituloYColectivo(
       titulo,
@@ -134,9 +139,20 @@ export class ProyectoService {
 
     await this.colectivoService.agregarProyecto(colectivoEncontrado._id, proyectoGuardado._id);
 
-    eventos.emit(EVENTO_PROYECTO_CREADO, proyectoGuardado, colectivo);
+    eventos.emit(EVENTO_PROYECTO_CREADO, proyectoGuardado, colectivoEncontrado.nombre);
 
     return proyectoGuardado;
+  }
+
+  exigirDueno(proyecto, cuenta) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
+    const duenoId = proyecto.colectivo?._id ?? proyecto.colectivo;
+
+    if (String(cuenta.id) !== String(duenoId)) {
+      throw new AppError("Acceso denegado: este proyecto pertenece a otro colectivo", 403);
+    }
   }
 
   // La habilidad llega por CÓDIGO (como en el resto de la API) y se pasa a id para filtrar
@@ -242,7 +258,14 @@ export class ProyectoService {
    * @throws {AppError} 400 si los cambios están vacíos, tienen campos no permitidos o valores
    *   inválidos, o si ya estaba finalizado; 404 si el proyecto no existe.
    */
-  async actualizarProyecto(id, cambios = {}) {
+  async actualizarProyecto(id, cambios = {}, cuenta) {
+    //Compruebo que el proyecto exista y pertenezca al colectivo loggeado
+    const proyecto = await this.proyectoRepository.obtenerPorId(id);
+    if (!proyecto) {
+      throw new AppError(ErrorCatalog.PROYECTO_NO_ENCONTRADO, 404, id);
+    }
+    this.exigirDueno(proyecto, cuenta);
+
     if (!cambios || typeof cambios !== "object" || Array.isArray(cambios)) {
       throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
     }
@@ -256,11 +279,6 @@ export class ProyectoService {
     const tieneCamposNoPermitidos = campos.some((campo) => !camposPermitidos.includes(campo));
     if (tieneCamposNoPermitidos) {
       throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
-    }
-
-    const proyecto = await this.proyectoRepository.obtenerPorId(id);
-    if (!proyecto) {
-      throw new AppError(ErrorCatalog.PROYECTO_NO_ENCONTRADO, 404, id);
     }
 
     /** @type {ActualizacionesDeProyecto} */
@@ -327,7 +345,12 @@ export class ProyectoService {
     tipoDeCompromiso,
     modalidadDeColaboracion,
     cantidadMaxima,
+    cuenta,
   ) {
+    //Chequeo que el proyecto exista y que quien agregue el perfil sea el colectivo dueño del proyecto
+    const proyecto = await this.obtenerProyectoPorId(proyectoId);
+    this.exigirDueno(proyecto, cuenta);
+
     const perfil = await this.perfilService.crearPerfil(
       descripcion,
       habilidadesRequeridas,
@@ -375,8 +398,10 @@ export class ProyectoService {
    * @throws {AppError} 404 si no existe el proyecto o el perfil; 400 si algún código de
    *   habilidad no existe.
    */
-  async actualizarPerfil(proyectoId, perfilId, cambios) {
-    await this.obtenerProyectoPorId(proyectoId);
+  async actualizarPerfil(proyectoId, perfilId, cambios, cuenta) {
+    const proyecto = await this.obtenerProyectoPorId(proyectoId);
+    this.exigirDueno(proyecto, cuenta);
+
     await this.obtenerPerfilPorId(proyectoId, perfilId);
 
     const cambiosPreparados = await this.perfilService.prepararCambios(cambios);
@@ -391,8 +416,9 @@ export class ProyectoService {
    * @returns {Promise<PerfilGuardado | null>} El perfil eliminado.
    * @throws {AppError} 404 si no existe el proyecto o el perfil.
    */
-  async eliminarPerfil(proyectoId, perfilId) {
-    await this.obtenerProyectoPorId(proyectoId);
+  async eliminarPerfil(proyectoId, perfilId, cuenta) {
+    const proyecto = await this.obtenerProyectoPorId(proyectoId);
+    this.exigirDueno(proyecto, cuenta);
     await this.obtenerPerfilPorId(proyectoId, perfilId);
 
     return await this.proyectoRepository.eliminarPerfil(proyectoId, perfilId);

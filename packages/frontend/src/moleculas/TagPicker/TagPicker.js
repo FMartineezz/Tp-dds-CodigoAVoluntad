@@ -59,13 +59,18 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
   return (
     <div
       className={s.picker}
+      data-field-invalid={error ? 'true' : undefined}
       // Se cierra cuando el foco sale del componente entero (no al tocar una opción)
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAbierta(false)}
     >
-      <label className={s.label} htmlFor={id}>{label}</label>
+      <label className={s.label} data-field-label="" htmlFor={id}>{label}</label>
       {hint && <span className={s.hint}>{hint}</span>}
 
-      <div className={cx(s.caja, error && s.invalida)} onClick={() => input.current?.focus()}>
+      <div
+        className={cx(s.caja, error && s.invalida)}
+        data-field-control-invalid={error ? 'true' : undefined}
+        onClick={() => input.current?.focus()}
+      >
         {value.map((elegida) => (
           <button
             key={elegida}
@@ -81,6 +86,7 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
           id={id}
           ref={input}
           className={s.buscador}
+          data-campo-interno=""
           role="combobox"
           aria-expanded={abierta}
           aria-controls={idLista}
@@ -117,8 +123,8 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
       )}
 
       {error && (
-        <p id={idError} className={s.error}>
-          <span aria-hidden="true">✕ </span>{error}
+        <p id={idError} className={s.error} data-field-error="">
+          <span data-error-icon="" aria-hidden="true">✕ </span>{error}
         </p>
       )}
     </div>

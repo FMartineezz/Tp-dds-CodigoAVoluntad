@@ -81,11 +81,12 @@ const colectivoSchema = new mongoose.Schema(
         message: "No se permiten tipos de redes sociales duplicados",
       },
     },
-    // sparse: las cuentas sin Keycloak (seed, tests) no tienen id y no chocan entre sí
     keycloackId: {
       type: String,
       unique: true,
-      sparse: true
+      // sparse: las cuentas sin usuario de Keycloak (seeds, tests) no chocan entre sí
+      sparse: true,
+      select: false,
     },
     denuncias: {
       type: [denunciaSchema],

@@ -39,6 +39,18 @@ export class MensajeService {
     this.proyectoService = proyectoService;
   }
 
+  exigirParticipante(colectivoId, personaColaboradoraId, cuenta) {
+    if (!cuenta) {
+      throw new AppError("Acceso denegado: cuenta no identificada", 403);
+    }
+    if (cuenta.tipo === "org" && String(cuenta.id) !== String(colectivoId)) {
+      throw new AppError("Acceso denegado: no podés operar mensajes de otro colectivo", 403);
+    }
+    if (cuenta.tipo === "col" && String(cuenta.id) !== String(personaColaboradoraId)) {
+      throw new AppError("Acceso denegado: no podés operar mensajes de otra persona", 403);
+    }
+  }
+
   /**
    * Envía un mensaje en la conversación colectivo–persona–proyecto, según quién lo emite.
    * @param {Id} colectivoId
@@ -50,7 +62,11 @@ export class MensajeService {
    * @throws {AppError} 404 si no existe el colectivo, la persona o el proyecto; 403 si el
    *   proyecto no es del colectivo, la persona no acepta mensajes o no hay conversación previa.
    */
-  async enviarMensaje(colectivoId, personaColaboradoraId, proyectoId, emisor, texto) {
+  async enviarMensaje(colectivoId, personaColaboradoraId, proyectoId, texto, cuenta) {
+    this.exigirParticipante(colectivoId, personaColaboradoraId, cuenta);
+
+    const emisor = cuenta.tipo === "org" ? Emisor.COLECTIVO : Emisor.PERSONA;
+
     const colectivo = await this.colectivoService.obtenerColectivoPorId(colectivoId);
     const personaColaboradora =
       await this.personaColaboradoraService.obtenerPersonaColaboradoraPorIdConContactos(
@@ -112,7 +128,11 @@ export class MensajeService {
    * @returns {Promise<MensajeGuardado[]>}
    * @throws {AppError} 404 si no existe la persona.
    */
-  async verMensajesColaboradora(personaColaboradoraId) {
+  async verMensajesColaboradora(personaColaboradoraId, cuenta) {
+    if (!cuenta || String(cuenta.id) !== String(personaColaboradoraId)) {
+      throw new AppError("Acceso denegado: no podés ver mensajes de otra persona", 403);
+    }
+
     await this.personaColaboradoraService.obtenerPersonaColaboradoraPorId(personaColaboradoraId);
 
     const mensajes = await this.repository.obtenerPorColaboradoraId(personaColaboradoraId);
@@ -126,7 +146,11 @@ export class MensajeService {
    * @returns {Promise<MensajeGuardado[]>}
    * @throws {AppError} 404 si no existe el colectivo.
    */
-  async verMensajesColectivo(colectivoId) {
+  async verMensajesColectivo(colectivoId, cuenta) {
+    if (!cuenta || String(cuenta.id) !== String(colectivoId)) {
+      throw new AppError("Acceso denegado: no podés ver mensajes de otro colectivo", 403);
+    }
+
     await this.colectivoService.obtenerColectivoPorId(colectivoId);
 
     const mensajes = await this.repository.obtenerPorColectivoId(colectivoId);
@@ -171,7 +195,10 @@ export class MensajeService {
    * @returns {Promise<{ actualizados: number }>} Cantidad de mensajes modificados.
    * @throws {AppError} 404 si no existe el colectivo o la persona.
    */
-  async marcarComoLeidos(colectivoId, personaColaboradoraId, proyectoId, lector, leido) {
+  async marcarComoLeidos(colectivoId, personaColaboradoraId, proyectoId, leido, cuenta) {
+    this.exigirParticipante(colectivoId, personaColaboradoraId, cuenta);
+    const lector = cuenta.tipo === "org" ? Emisor.COLECTIVO : Emisor.PERSONA;
+
     await this.colectivoService.obtenerColectivoPorId(colectivoId);
     await this.personaColaboradoraService.obtenerPersonaColaboradoraPorId(personaColaboradoraId);
 

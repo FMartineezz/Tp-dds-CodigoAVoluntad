@@ -1,8 +1,7 @@
 /**
- * Pie de página con enlaces e interruptor de modo daltónico.
+ * Pie de página con enlaces informativos.
  *
- * USO: enlaces=[{to,label}], dalt, onToggleDalt.
- * SI LO CAMBIÁS O SACÁS: El enunciado pide accesibilidad: dejá el interruptor.
+ * USO: enlaces=[{to,label}].
  *
  * CÓMO AGREGAR UN HERMANO / EXTENDERLO:
  *   Un enlace más: una fila más en ENLACES_PIE (plantillas/menus.js).
@@ -11,7 +10,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '../../atomos';
 import s from './Footer.module.css';
 
-export function Footer({ enlaces, dalt, onToggleDalt }) {
+export function Footer({ enlaces }) {
   const { pathname } = useLocation();
   // Algunos enlaces (ej. «Reportar un problema») llevan la pantalla actual en ?desde=
   // (salvo que ya estés en esa pantalla: no tiene sentido decir que el problema fue ahí).
@@ -26,7 +25,6 @@ export function Footer({ enlaces, dalt, onToggleDalt }) {
         <Logo as="span" />
         <nav aria-label="Información" className={s.enlaces}>
           {enlaces.map((e) => <Link key={e.to} to={destino(e)}>{e.label}</Link>)}
-          <button type="button" role="switch" aria-checked={dalt} onClick={onToggleDalt}>Modo daltónico: {dalt ? 'sí' : 'no'}</button>
         </nav>
       </div>
     </footer>

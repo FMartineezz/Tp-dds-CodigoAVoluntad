@@ -13,6 +13,7 @@ import { MensajeRepository } from "./repositories/mensajesRepository.js";
 import { ValoracionRepository } from "./repositories/valoracionRepository.js";
 import { PostulacionRepository } from "./repositories/postulacionRepository.js";
 import { NotificacionRepository } from "./repositories/notificacionRepository.js";
+import { PreferenciasAccesibilidadRepository } from "./repositories/preferenciasAccesibilidadRepository.js";
 
 import { ProyectoService } from "./services/proyectoService.js";
 import { ColectivoService } from "./services/colectivoService.js";
@@ -29,6 +30,7 @@ import { ValoracionService } from "./services/valoracionService.js";
 import { PostulacionService } from "./services/postulacionService.js";
 import { DenunciaService } from "./services/denunciaService.js";
 import { NotificacionAutomaticaService } from "./services/notificacionAutomaticaService.js";
+import { PreferenciasAccesibilidadService } from "./services/preferenciasAccesibilidadService.js";
 
 import { ProyectoController } from "./controllers/proyectoController.js";
 import { ColectivoController } from "./controllers/colectivoController.js";
@@ -45,10 +47,12 @@ import { ValoracionController } from "./controllers/valoracionController.js";
 import { PostulacionController } from "./controllers/postulacionController.js";
 import { DenunciaController } from "./controllers/denunciaController.js";
 import { NotificacionController } from "./controllers/notificacionController.js";
+import { PreferenciasAccesibilidadController } from "./controllers/preferenciasAccesibilidadController.js";
 
 import { AuthService } from "./services/authService.js";
 import { AuthController } from "./controllers/authController.js";
 import { cierreProyectosJob } from "./cronTasks/cierreProyectoJob.js";
+import { crearCargarCuenta } from "./middlewares/auth.js";
 
 // Repositorios: no tienen dependencias.
 const proyectoRepository = new ProyectoRepository();
@@ -61,6 +65,7 @@ const mensajeRepository = new MensajeRepository();
 const valoracionRepository = new ValoracionRepository();
 const postulacionRepository = new PostulacionRepository();
 const notificacionRepository = new NotificacionRepository();
+const preferenciasAccesibilidadRepository = new PreferenciasAccesibilidadRepository();
 
 // Transporter de mails para las notificaciones por medios externos.
 // Sin SMTP configurado (por ejemplo, en desarrollo o en los tests) se usa el transporte JSON de
@@ -80,6 +85,9 @@ const mailTransporter = process.env.SMTP_HOST
 // Services: dependen de repositorios y de otros services ya creados.
 const habilidadService = new HabilidadService({ repository: habilidadRepository });
 const reporteService = new ReporteService({ reporteRepository });
+const preferenciasAccesibilidadService = new PreferenciasAccesibilidadService({
+  preferenciasAccesibilidadRepository,
+});
 
 const perfilService = new PerfilService({ habilidadService });
 
@@ -128,8 +136,11 @@ const postulacionService = new PostulacionService({
   colaboracionService,
 });
 const authService = new AuthService({
-  personaColaboradoraRepository, colectivoRepository, postulacionRepository, mensajeRepository
-})
+  personaColaboradoraRepository,
+  colectivoRepository,
+  postulacionRepository,
+  mensajeRepository,
+});
 
 const denunciaService = new DenunciaService({
   colectivoRepository,
@@ -174,6 +185,7 @@ export {
   denunciaService,
   valoracionService,
   estadisticasService,
+  preferenciasAccesibilidadService,
   mailTransporter,
 };
 
@@ -198,6 +210,14 @@ export const authController = new AuthController({ authService });
 export const denunciaController = new DenunciaController({ denunciaService });
 export const notificacionController = new NotificacionController({ notificacionAutomaticaService });
 export const reporteController = new ReporteController({ reporteService });
+export const preferenciasAccesibilidadController = new PreferenciasAccesibilidadController({
+  preferenciasAccesibilidadService,
+});
 
 //Job task
 export const cierreProyectos = new cierreProyectosJob({ proyectoService });
+//Middlewar
+export const cargarCuenta = crearCargarCuenta({
+  personaColaboradoraRepository,
+  colectivoRepository,
+});

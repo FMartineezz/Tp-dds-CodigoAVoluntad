@@ -9,7 +9,7 @@ import s from './Spinner.module.css';
 export default function Spinner({ label = 'Cargando', inline = false }) {
   return (
     <span role="status" className={inline ? s.inline : s.block}>
-      <span className={s.ring} aria-hidden="true" />
+      <span className={s.ring} data-movimiento-necesario aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>
   );

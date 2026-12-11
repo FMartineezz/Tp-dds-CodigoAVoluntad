@@ -16,6 +16,12 @@ const TRAMOS = [
 
 const totalDe = (fila) => fila.aceptadas + fila.pendientes + fila.rechazadas;
 
+// Cantidad de dígitos para mostrar el número dentro del tramo solo si entra sin cortarse.
+const digitosDe = (valor) => {
+  const largo = String(valor).length;
+  return largo >= 4 ? '4+' : String(largo);
+};
+
 export function BarrasApiladas({ titulo, datos }) {
   const maximo = Math.max(1, ...datos.map(totalDe));
 
@@ -26,14 +32,23 @@ export function BarrasApiladas({ titulo, datos }) {
         {datos.map((fila) => (
           <li key={fila.etiqueta}>
             <span className={s.etiqueta}>{fila.etiqueta}</span>
-            <span className={s.barra} aria-hidden="true">
-              {TRAMOS.filter((tramo) => fila[tramo.clave] > 0).map((tramo) => (
-                <span
-                  key={tramo.clave}
-                  className={tramo.clase}
-                  style={{ width: `${(fila[tramo.clave] / maximo) * 100}%` }}
-                />
-              ))}
+            <span className={s.barra} data-barras-barra="" aria-hidden="true">
+              {TRAMOS.filter((tramo) => fila[tramo.clave] > 0).map((tramo) => {
+                const cantidad = fila[tramo.clave];
+                return (
+                  <span
+                    key={tramo.clave}
+                    className={tramo.clase}
+                    data-tramo={tramo.clave}
+                    data-digitos={digitosDe(cantidad)}
+                    style={{ width: `${(cantidad / maximo) * 100}%` }}
+                  >
+                    <span data-barras-cantidad="">
+                      {cantidad}
+                    </span>
+                  </span>
+                );
+              })}
             </span>
             <b>{totalDe(fila)}</b>
             {/* Lo que el gráfico muestra con colores, dicho en palabras */}
@@ -44,10 +59,10 @@ export function BarrasApiladas({ titulo, datos }) {
           </li>
         ))}
       </ul>
-      <p className={s.leyenda} aria-hidden="true">
+      <p className={s.leyenda} data-barras-leyenda="" aria-hidden="true">
         {TRAMOS.map((tramo) => (
           <span key={tramo.clave}>
-            <i className={tramo.clase} />
+            <i className={tramo.clase} data-tramo={tramo.clave} />
             {tramo.texto}
           </span>
         ))}

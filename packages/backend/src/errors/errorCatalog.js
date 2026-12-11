@@ -744,6 +744,20 @@ const ErrorCatalog = {
   },
 
   // =========================
+  // Preferencias de accesibilidad (GET/PUT /preferencias/accesibilidad)
+  // =========================
+  PREFERENCIAS_OPCIONES_REQUERIDAS: {
+    code: "ERR-VAL-1701",
+    message: "Mandá las opciones de accesibilidad como una lista (vacía para apagarlas todas)",
+  },
+
+  PREFERENCIAS_OPCION_INVALIDA: {
+    code: "ERR-VAL-1702",
+    message: (opcion) =>
+      `La opción de accesibilidad ${opcion} no existe: puede ser graficos, iconos, bordes, animaciones o texto`,
+  },
+
+  // =========================
   // CAPTCHA
   // =========================
   CAPTCHA_REQUERIDO: {

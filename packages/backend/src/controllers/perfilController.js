@@ -60,6 +60,7 @@ export class PerfilController {
       req.body.tipoDeCompromiso,
       req.body.modalidadDeColaboracion,
       req.body.cantidadMaxima,
+      req.cuenta,
     );
 
     // 201 + header Location: la URL donde se puede consultar el perfil recién creado
@@ -74,7 +75,12 @@ export class PerfilController {
   actualizarPerfil = async (req, res) => {
     const { idProyecto, idPerfil } = req.params;
 
-    const perfil = await this.proyectoService.actualizarPerfil(idProyecto, idPerfil, req.body);
+    const perfil = await this.proyectoService.actualizarPerfil(
+      idProyecto,
+      idPerfil,
+      req.body,
+      req.cuenta,
+    );
 
     res.status(200).json(perfil);
   };
@@ -87,7 +93,7 @@ export class PerfilController {
   eliminarPerfil = async (req, res) => {
     const { idProyecto, idPerfil } = req.params;
 
-    const perfil = await this.proyectoService.eliminarPerfil(idProyecto, idPerfil);
+    const perfil = await this.proyectoService.eliminarPerfil(idProyecto, idPerfil, req.cuenta);
 
     res.status(200).json(perfil);
   };

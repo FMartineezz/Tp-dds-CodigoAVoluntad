@@ -33,3 +33,4 @@
 .stamp { position: absolute; right: -1.75rem; bottom: -2.25rem; }
 @media (max-width: 600px) { .stamp { right: var(--space-2); bottom: -2rem; } }
 @media (prefers-reduced-motion: reduce) { .tilt { transform: none; } }
+:global(:root[data-accesibilidad~='animaciones']) .tilt { transform: none; }

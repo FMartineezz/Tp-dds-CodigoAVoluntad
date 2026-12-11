@@ -45,3 +45,5 @@
 @media (prefers-reduced-motion: reduce) {
   .primary:hover, .success:hover { transform: none; }
 }
+:global(:root[data-accesibilidad~='animaciones']) .primary:hover,
+:global(:root[data-accesibilidad~='animaciones']) .success:hover { transform: none; }

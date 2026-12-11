@@ -124,17 +124,18 @@ export const personaColaboradoraSchema = new mongoose.Schema(
         message: "No se permiten tipos de redes sociales duplicados",
       },
     },
-    // sparse: las cuentas sin Keycloak (seed, tests) no tienen id y no chocan entre sí
     keycloackId: {
       type: String,
       unique: true,
-      sparse: true
+      // sparse: las cuentas sin usuario de Keycloak (seeds, tests) no chocan entre sí
+      sparse: true,
+      select: false,
     },
-    activo:{
+    activo: {
       type: Boolean,
       required: false,
       default: true,
-      select: false
+      select: false,
     },
     // Foto subida (los bytes). No se lee por defecto: solo la pide GET …/foto
     fotoArchivo: { type: fotoSchema, select: false },

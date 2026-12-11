@@ -72,10 +72,39 @@
     {
       "name": "Reportes",
       "description": "Reportes de problemas en la plataforma"
+    },
+    {
+      "name": "Preferencias",
+      "description": "Preferencias de la cuenta que hace el pedido"
     }
   ],
   "components": {
     "schemas": {
+      "OpcionAccesibilidad": {
+        "type": "string",
+        "enum": [
+          "graficos",
+          "iconos",
+          "bordes",
+          "animaciones",
+          "texto"
+        ],
+        "description": "graficos: texturas y cantidades en los gráficos · iconos: íconos en errores y estados · bordes: borde propio en cada estado · animaciones: menos animaciones · texto: texto 25% más grande"
+      },
+      "PreferenciasAccesibilidad": {
+        "type": "object",
+        "required": [
+          "opciones"
+        ],
+        "properties": {
+          "opciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcionAccesibilidad"
+            }
+          }
+        }
+      },
       "Error": {
         "type": "object",
         "description": "Formato estándar de error. Los códigos salen de `errorCatalog.js`.",
@@ -1937,6 +1966,12 @@
       }
     },
     "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token de Keycloak (realm CodigoAVoluntad)."
+      },
       "ApiKeyHeader": {
         "type": "apiKey",
         "in": "header",
@@ -1952,6 +1987,112 @@
     }
   },
   "paths": {
+    "/preferencias/accesibilidad": {
+      "get": {
+        "tags": [
+          "Preferencias"
+        ],
+        "summary": "Mis preferencias de accesibilidad",
+        "description": "Las mejoras de accesibilidad que guardó la cuenta del token (colectivo, colaboradora o admin). Si nunca guardó, vienen todas apagadas.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Las opciones prendidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasAccesibilidad"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o venció",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Preferencias"
+        ],
+        "summary": "Guardar mis preferencias de accesibilidad",
+        "description": "Reemplaza las opciones guardadas. Una lista vacía las apaga todas. Las repetidas se guardan una sola vez.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenciasAccesibilidad"
+              },
+              "example": {
+                "opciones": [
+                  "graficos",
+                  "texto"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lo que quedó guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasAccesibilidad"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ERR-VAL-1701 falta la lista de opciones · ERR-VAL-1702 opción inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o venció",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/healthCheck": {
       "get": {
         "tags": ["Health Check"],

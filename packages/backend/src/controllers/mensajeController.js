@@ -21,8 +21,8 @@ export class MensajeController {
       req.body.colectivoId,
       req.body.personaColaboradoraId,
       req.body.proyectoId,
-      req.body.emisor,
       req.body.texto,
+      req.cuenta,
     );
     // Sin header Location: no hay GET de un solo recurso (los mensajes se consultan como conversación),
     // así que no existe una URL propia a la cual apuntar.
@@ -40,8 +40,8 @@ export class MensajeController {
       req.body.colectivoId,
       req.body.personaColaboradoraId,
       req.body.proyectoId,
-      req.body.lector,
       req.body.leido,
+      req.cuenta,
     );
     res.status(200).json(resultado);
   };
@@ -54,7 +54,10 @@ export class MensajeController {
   verMensajesColaboradora = async (req, res) => {
     const personaColaboradoraId = req.params.personaColaboradoraId;
 
-    const mensajes = await this.mensajeService.verMensajesColaboradora(personaColaboradoraId);
+    const mensajes = await this.mensajeService.verMensajesColaboradora(
+      personaColaboradoraId,
+      req.cuenta,
+    );
 
     res.status(200).json(mensajes);
   };
@@ -67,7 +70,7 @@ export class MensajeController {
   verMensajesColectivo = async (req, res) => {
     const colectivoId = req.params.colectivoId;
 
-    const mensajes = await this.mensajeService.verMensajesColectivo(colectivoId);
+    const mensajes = await this.mensajeService.verMensajesColectivo(colectivoId, req.cuenta);
 
     res.status(200).json(mensajes);
   };

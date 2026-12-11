@@ -14,3 +14,4 @@
 @media (prefers-reduced-motion: reduce) {
   .ring { animation-duration: 2.4s; }
 }
+:global(:root[data-accesibilidad~='animaciones']) .ring { animation-duration: 2.4s; }

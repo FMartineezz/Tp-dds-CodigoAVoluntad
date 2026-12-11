@@ -10,6 +10,10 @@
 import s from './Tag.module.css';
 import { cx } from '../../utilidades/cx.js';
 
-export default function Tag({ tone = 'outline', children }) {
-  return <span className={cx(s.tag, s[tone])}>{children}</span>;
+export default function Tag({ tone = 'outline', className, children, ...rest }) {
+  return (
+    <span className={cx(s.tag, s[tone], className)} {...rest}>
+      {children}
+    </span>
+  );
 }

@@ -22,6 +22,7 @@ export class PostulacionController {
       perfilId,
       req.body.personaColaboradoraId,
       req.body.anonima,
+      req.cuenta,
     );
 
     // Sin header Location: no hay GET de un solo recurso (las postulaciones se consultan en listados por persona o por colectivo),
@@ -42,6 +43,7 @@ export class PostulacionController {
       postulacionId,
       req.body.estado,
       req.body.colectivoId,
+      req.cuenta,
     );
 
     res.status(200).json(postulacion);
@@ -53,7 +55,7 @@ export class PostulacionController {
    * @param {import("express").Response} res
    */
   listarDePersona = async (req, res) => {
-    const postulaciones = await this.postulacionService.obtenerDePersona(req.params.id);
+    const postulaciones = await this.postulacionService.obtenerDePersona(req.params.id, req.cuenta);
 
     res.status(200).json(postulaciones);
   };
@@ -68,6 +70,7 @@ export class PostulacionController {
     const postulaciones = await this.postulacionService.obtenerDeColectivo(
       req.params.colectivoId,
       req.query.estado,
+      req.cuenta,
     );
 
     res.status(200).json(postulaciones);

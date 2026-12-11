@@ -91,9 +91,9 @@ export default function RegistroOrganizacion() {
     if (!valores.terminos) {
       erroresDelFormulario.terminos = "Tenés que aceptar los términos.";
     }
-    /*     if (!valores.captcha) {
+    if (!valores.captcha) {
       erroresDelFormulario.captcha = "Confirmá que no sos un robot.";
-    } */
+    }
     return erroresDelFormulario;
   }
 
@@ -131,7 +131,7 @@ export default function RegistroOrganizacion() {
         descripcion: valores.desc.trim(),
         tipoDeColectivo: valores.tipo,
         ubicacion: valores.ubicacion,
-        captchaToken: valores.captcha,
+        captcha: valores.captcha,
       });
       // Salió bien: sesión abierta con el colectivo nuevo y a su panel.
       entrar("org", creado.id);
@@ -220,11 +220,15 @@ export default function RegistroOrganizacion() {
           <Captcha ref={captchaRef} onChange={alCambiarCaptcha} error={errores.captcha} />
         </div>
         <div className={sh.fullWidth}>
-          <Checkbox checked={datos.terminos} onChange={alCambiarCampo("terminos")}>
+          <Checkbox
+            checked={datos.terminos}
+            onChange={alCambiarCampo("terminos")}
+            aria-invalid={errores.terminos ? true : undefined}
+          >
             Acepto los <Link to="/terminos">términos y condiciones</Link>
           </Checkbox>
           {/* Aparece solo si hay error en términos (no se tildó y ya se tocó o se intentó enviar) */}
-          {errores.terminos && <p className={s.error}>{errores.terminos}</p>}
+          {errores.terminos && <p className={s.error} data-field-error="">{errores.terminos}</p>}
         </div>
       </div>
 

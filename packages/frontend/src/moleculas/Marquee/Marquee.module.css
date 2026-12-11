@@ -17,4 +17,8 @@
 @media (prefers-reduced-motion: reduce) {
   .strip { overflow-x: auto; transform: none; }
   .track { animation: none; }
+  .track > span[aria-hidden='true'] { display: none; }
 }
+/* lo mismo desde el toggle de accesibilidad: cinta quieta, sin duplicados y con scroll */
+:global(:root[data-accesibilidad~='animaciones']) .strip { overflow-x: auto; transform: none; }
+:global(:root[data-accesibilidad~='animaciones']) .track > span[aria-hidden='true'] { display: none; }

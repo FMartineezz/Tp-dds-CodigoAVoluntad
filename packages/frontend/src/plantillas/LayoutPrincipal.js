@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Button, Logo, NavItem } from "../atomos";
-import { BottomNav, Campana, Footer, MenuUsuario, Navbar } from "../organismos";
+import { BottomNav, Campana, Footer, MenuUsuario, Navbar, ToggleAccesibilidad } from "../organismos";
 import { useAuth } from "../contexto";
 import { obtenerCantidadNoLeidos } from "../api/mensajes.js";
+import { usePreferenciasDeLaCuenta } from "../hooks";
 import { ENLACES_PIE, MENUS, destinosMovil } from "./menus.js";
 import s from "./LayoutPrincipal.module.css";
 
@@ -15,11 +16,12 @@ import s from "./LayoutPrincipal.module.css";
  * USO: en App.js, como <Route element={<LayoutPrincipal />}> que envuelve las rutas.
  */
 export function LayoutPrincipal() {
-  const { rol, id, dalt, toggleDalt } = useAuth();
+  const { rol, id } = useAuth();
   const { pathname } = useLocation();
   const [noLeidos, setNoLeidos] = useState(0);
   const menu = MENUS[rol];
-  console.log(menu)
+  // Con sesión, las preferencias de accesibilidad guardadas en la cuenta pisan las del navegador
+  usePreferenciasDeLaCuenta();
 
   /**
    * Cada pantalla nueva arranca arriba de todo. Si no, al tocar un enlace del pie la
@@ -69,19 +71,21 @@ export function LayoutPrincipal() {
       <Navbar
         logo={<Logo as={Link} to="/" />}
         actions={
-          rol ? (
-            <>
-              {/* El admin no tiene notificaciones: sin campana */}
-              {rol !== "adm" && <Campana />}
-              <MenuUsuario />
-            </>
-          ) : (
-            <>
+          <>
+            {/* Con sesión, las opciones de accesibilidad están en «Mi cuenta» */}
+            {!rol && <ToggleAccesibilidad />}
+            {rol ? (
+              <>
+                {/* El admin no tiene notificaciones: sin campana */}
+                {rol !== "adm" && <Campana />}
+                <MenuUsuario />
+              </>
+            ) : (
               <Button as={Link} to="/ingresar" variant="secondary">
                 Ingresar
               </Button>
-            </>
-          )
+            )}
+          </>
         }
       >
         {menu.map(([to, label, end]) => (
@@ -103,7 +107,7 @@ export function LayoutPrincipal() {
         <Outlet />
       </main>
 
-      <Footer enlaces={ENLACES_PIE} dalt={dalt} onToggleDalt={toggleDalt} />
+      <Footer enlaces={ENLACES_PIE} />
       {rol && <BottomNav items={destinosMovil(rol, noLeidos)} />}
     </div>
   );
