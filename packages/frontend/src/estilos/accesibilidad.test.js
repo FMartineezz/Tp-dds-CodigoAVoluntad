@@ -31,7 +31,7 @@ vi.mock('../api/preferencias.js', () => ({
 const htmlBase = readFileSync(resolve(import.meta.dirname, '../../index.html'), 'utf8');
 const cssAccesibilidad = readFileSync(resolve(import.meta.dirname, 'accesibilidad.css'), 'utf8');
 
-const TODAS = 'graficos iconos bordes animaciones texto';
+const TODAS = 'graficos iconos bordes animaciones';
 
 /** Lo que tiene <html data-accesibilidad>, ordenado para comparar sin importar el orden. */
 const mejorasEnHtml = () =>
@@ -75,9 +75,13 @@ describe('toggle de accesibilidad', () => {
     expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='graficos'\] \[data-tramo='pendientes'\]/);
     expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='iconos'\] \[aria-invalid='true'\]/);
     expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='iconos'\] \[data-grupo='espera'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='iconos'\] \[data-grupo='descartado'\]::before \{\s*content: '✕';/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='bordes'\] \[data-status='pendiente'\],\s*:root\[data-accesibilidad~='bordes'\] \[data-grupo='espera'\]/);
     expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='bordes'\] \[data-status='rechazada'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='bordes'\] \[data-grupo='descartado'\]/);
+    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='bordes'\] \[data-status='cerrado'\],\s*:root\[data-accesibilidad~='bordes'\] \[data-status='finalizado'\]/);
     expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='animaciones'\] \*:not\(\[data-movimiento-necesario\]\)/);
-    expect(cssAccesibilidad).toMatch(/:root\[data-accesibilidad~='texto'\] \{\s*font-size: 125%;/);
+    expect(cssAccesibilidad).not.toMatch(/data-accesibilidad~='texto|--escala-texto/);
   });
 
   test('«Reducir animaciones» también frena los movimientos hechos con JS', () => {
@@ -89,63 +93,94 @@ describe('toggle de accesibilidad', () => {
     expect(sinAnimaciones()).toBe(true);
   });
 
-  test('arranca sin mejoras: nada cambia hasta que alguien aprieta el toggle', () => {
+  test('arranca sin mejoras: abrir y cerrar el menú no activa ninguna opción', () => {
     renderConToggleYPantalla();
     expect(mejorasEnHtml()).toBe('');
     expect(boton()).toHaveAttribute('aria-expanded', 'false');
-  });
 
-  test('el primer clic prende todo y abre el menú; los siguientes solo abren y cierran', () => {
-    renderConToggleYPantalla();
-
+    // Primer clic: abre el menú pero mantiene todo desactivado
     fireEvent.click(boton());
-    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
     expect(boton()).toHaveAttribute('aria-expanded', 'true');
-    expect(boton()).toHaveAccessibleName(/activadas/i);
+    expect(boton()).toHaveAccessibleName('Accesibilidad');
+    expect(mejorasEnHtml()).toBe('');
 
-    // Segundo clic: cierra, sin apagar nada
+    const lista = within(menu());
+    const casillas = lista.getAllByRole('checkbox');
+    expect(casillas.every((casilla) => !casilla.checked)).toBe(true);
+    const todas = lista.getByRole('checkbox', { name: /^seleccionar todas/i });
+    expect(todas.indeterminate).toBe(false);
+
+    // Segundo clic: cierra, sigue sin activar nada
     fireEvent.click(boton());
     expect(boton()).toHaveAttribute('aria-expanded', 'false');
-    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+    expect(mejorasEnHtml()).toBe('');
 
-    // Tercero: vuelve a abrir, sin cambiar lo elegido
+    // Tercero: vuelve a abrir, sigue sin activar nada
     fireEvent.click(boton());
     expect(boton()).toHaveAttribute('aria-expanded', 'true');
-    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+    expect(mejorasEnHtml()).toBe('');
   });
 
-  test('«Seleccionar todas» prende y apaga todo, y queda a medias si hay algunas', () => {
+  test('«Seleccionar todas» activa y desactiva todo solo al marcarla explícitamente, y refleja cambios individuales', () => {
     renderConToggleYPantalla();
     fireEvent.click(boton());
     const lista = within(menu());
 
-    const todas = lista.getByRole('checkbox', { name: /deseleccionar todas/i });
-    expect(todas).toBeChecked();
+    // Al marcar «Seleccionar todas» se activan todas las mejoras
+    fireEvent.click(lista.getByRole('checkbox', { name: /^seleccionar todas/i }));
+    expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+    expect(boton()).toHaveAccessibleName(/activadas/i);
+    const deseleccionar = lista.getByRole('checkbox', { name: /deseleccionar todas/i });
+    expect(deseleccionar).toBeChecked();
+    expect(deseleccionar.indeterminate).toBe(false);
 
-    // Apago una: «Todas» queda a medias y la mejora sale de <html>
+    // Al apagar una individual, «Seleccionar todas» queda a medias y la mejora sale de <html>
     fireEvent.click(lista.getByRole('checkbox', { name: /errores y estados con íconos/i }));
-    expect(mejorasEnHtml()).toBe(ordenadas('graficos bordes animaciones texto'));
+    expect(mejorasEnHtml()).toBe(ordenadas('graficos bordes animaciones'));
     const aMedias = lista.getByRole('checkbox', { name: /^seleccionar todas/i });
     expect(aMedias).not.toBeChecked();
     expect(aMedias.indeterminate).toBe(true);
 
-    // «Seleccionar todas» vuelve a prender todo
-    fireEvent.click(aMedias);
+    // Al volver a marcar la opción individual faltante, «Seleccionar todas» pasa a marcada
+    fireEvent.click(lista.getByRole('checkbox', { name: /errores y estados con íconos/i }));
     expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+    const todasOtraVez = lista.getByRole('checkbox', { name: /deseleccionar todas/i });
+    expect(todasOtraVez).toBeChecked();
+    expect(todasOtraVez.indeterminate).toBe(false);
 
     // «Deseleccionar todas» apaga todo
-    fireEvent.click(lista.getByRole('checkbox', { name: /deseleccionar todas/i }));
+    fireEvent.click(todasOtraVez);
     expect(mejorasEnHtml()).toBe('');
     expect(boton()).toHaveAccessibleName('Accesibilidad');
+    const todasApagadas = lista.getByRole('checkbox', { name: /^seleccionar todas/i });
+    expect(todasApagadas).not.toBeChecked();
+    expect(todasApagadas.indeterminate).toBe(false);
   });
 
-  test('si se apagó todo, el próximo clic en el toggle vuelve a prender todo', () => {
+  test('muestra solo las cuatro mejoras sin descripciones y sin «Texto más grande»', () => {
     renderConToggleYPantalla();
     fireEvent.click(boton());
-    fireEvent.click(within(menu()).getByRole('checkbox', { name: /deseleccionar todas/i }));
-    fireEvent.click(boton()); // cierra
-    fireEvent.click(boton()); // abre y, como no había nada, prende todo
+    const lista = within(menu());
+
+    expect(lista.getAllByRole('checkbox')).toHaveLength(5); // Seleccionar todas + 4 mejoras
+    expect(lista.queryByText(/texto más grande/i)).toBeNull();
+    expect(lista.queryByRole('radiogroup')).toBeNull();
+    expect(lista.queryByText(/rayas, puntos/i)).toBeNull();
+  });
+
+  test('si se apagó todo, cerrar y volver a abrir el menú mantiene todo desactivado', () => {
+    renderConToggleYPantalla();
+    fireEvent.click(boton());
+    fireEvent.click(within(menu()).getByRole('checkbox', { name: /^seleccionar todas/i }));
     expect(mejorasEnHtml()).toBe(ordenadas(TODAS));
+
+    fireEvent.click(within(menu()).getByRole('checkbox', { name: /deseleccionar todas/i }));
+    expect(mejorasEnHtml()).toBe('');
+
+    fireEvent.click(boton()); // cierra
+    fireEvent.click(boton()); // vuelve a abrir: no debe reactivar nada
+    expect(mejorasEnHtml()).toBe('');
+    expect(within(menu()).getAllByRole('checkbox').every((casilla) => !casilla.checked)).toBe(true);
   });
 
   test('el toggle y la pantalla comparten el mismo estado; el pie no tiene casillas', () => {
@@ -154,9 +189,9 @@ describe('toggle de accesibilidad', () => {
     expect(mejorasEnHtml()).toBe('bordes');
 
     fireEvent.click(boton());
-    // Ya había una prendida: el primer clic no prende el resto
     expect(mejorasEnHtml()).toBe('bordes');
     expect(within(menu()).getByRole('checkbox', { name: /bordes distintivos/i })).toBeChecked();
+    expect(within(menu()).getByRole('checkbox', { name: /^seleccionar todas/i }).indeterminate).toBe(true);
     expect(within(screen.getByRole('contentinfo')).queryByRole('checkbox')).toBeNull();
   });
 
@@ -214,8 +249,10 @@ describe('toggle de accesibilidad', () => {
         <Field label="Email" error="Falta el dominio" />
         <EstadoTag estado="en_revision" />
         <EstadoTag estado="resuelto" />
+        <EstadoTag estado="descartada" />
         <Tag tone="sand">Diseño</Tag>
         <StatusBadge status="rechazada" />
+        <StatusBadge status="finalizado" />
       </MemoryRouter>,
     );
 
@@ -223,8 +260,10 @@ describe('toggle de accesibilidad', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('En revisión')).toHaveAttribute('data-grupo', 'revision');
     expect(screen.getByText('Resuelto')).toHaveAttribute('data-grupo', 'cerrado');
+    expect(screen.getByText('Descartada')).toHaveAttribute('data-grupo', 'descartado');
     expect(screen.getByText('Diseño')).not.toHaveAttribute('data-grupo');
     expect(screen.getByText('Rechazada')).toHaveAttribute('data-status', 'rechazada');
+    expect(screen.getByText('Finalizado')).toHaveAttribute('data-status', 'finalizado');
   });
 });
 
@@ -257,14 +296,14 @@ describe('pantalla /accesibilidad con sesión', () => {
   test('las casillas no cambian nada hasta «Guardar preferencias», que las guarda en la cuenta', async () => {
     renderPantalla();
     fireEvent.click(screen.getByRole('checkbox', { name: /bordes distintivos/i }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /texto más grande/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /reducir animaciones/i }));
     expect(mejorasEnHtml()).toBe('');
 
     fireEvent.click(guardarBoton());
 
     expect(await screen.findByText(/guardadas en tu cuenta/i)).toBeInTheDocument();
-    expect(guardarPreferenciasAccesibilidad).toHaveBeenCalledWith(['bordes', 'texto']);
-    expect(mejorasEnHtml()).toBe('bordes texto');
+    expect(guardarPreferenciasAccesibilidad).toHaveBeenCalledWith(['bordes', 'animaciones']);
+    await waitFor(() => expect(mejorasEnHtml()).toBe('animaciones bordes'));
     expect(guardarBoton()).toHaveAttribute('aria-disabled', 'true');
   });
 

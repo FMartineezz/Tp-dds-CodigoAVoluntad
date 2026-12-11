@@ -15,6 +15,7 @@ import { cx } from '../../utilidades/cx.js';
 const ESTADOS = {
   abierto: { glyph: '●', label: 'Abierto' },
   cerrado: { glyph: '■', label: 'Cerrado' },
+  finalizado: { glyph: '■', label: 'Finalizado' },
   pendiente: { glyph: '◷', label: 'Pendiente' },
   aceptada: { glyph: '✓', label: 'Aceptada' },
   rechazada: { glyph: '✕', label: 'Rechazada' },

@@ -1,7 +1,7 @@
 /* eslint-disable react/react-in-jsx-scope */
 /**
- * Mejoras de accesibilidad que cada persona prende o apaga (texturas, íconos, bordes,
- * menos movimiento y texto más grande).
+ * Mejoras de accesibilidad que cada persona prende o apaga (texturas, íconos, bordes
+ * y menos movimiento).
  *
  * USO: useAccesibilidad() → { opciones, activas, estaActiva, activarTodas, elegir,
  *                             todasActivas, algunaActiva }
@@ -20,14 +20,13 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 export const CLAVE_ACCESIBILIDAD = 'cav-accesibilidad';
 
-// Cada mejora: id (va en el atributo de <html>), nombre y qué cambia.
+// Mejoras independientes (prendido / apagado).
 // Los ids son los mismos que models/preferenciasAccesibilidad.js del backend.
 export const OPCIONES_DE_ACCESIBILIDAD = [
-  { id: 'graficos', nombre: 'Texturas en gráficos', descripcion: 'Rayas, puntos y cantidades en cada tramo' },
-  { id: 'iconos', nombre: 'Errores y estados con íconos', descripcion: '⚠ en los campos con error y ◷ ◐ ✓ en cada estado' },
-  { id: 'bordes', nombre: 'Bordes distintivos', descripcion: 'Pendiente, rechazado y cerrado con un borde propio' },
-  { id: 'animaciones', nombre: 'Reducir animaciones', descripcion: 'Sin cinta en movimiento, transiciones ni scroll suave' },
-  { id: 'texto', nombre: 'Texto más grande', descripcion: 'Agranda todo el texto un 25%' },
+  { id: 'graficos', nombre: 'Texturas en gráficos' },
+  { id: 'iconos', nombre: 'Errores y estados con íconos' },
+  { id: 'bordes', nombre: 'Bordes distintivos' },
+  { id: 'animaciones', nombre: 'Reducir animaciones' },
 ];
 
 const IDS = OPCIONES_DE_ACCESIBILIDAD.map((opcion) => opcion.id);
@@ -52,7 +51,7 @@ function aplicarEnDocumento(activas) {
 
 const AccesibilidadCtx = createContext(null);
 
-/** Guarda qué mejoras están prendidas y las comparte con el toggle y el footer. */
+/** Guarda qué mejoras están prendidas y las comparte con el toggle y la pantalla /accesibilidad. */
 export function AccesibilidadProvider({ children }) {
   const [activas, setActivas] = useState(leerGuardadas);
 
@@ -68,7 +67,7 @@ export function AccesibilidadProvider({ children }) {
 
   const todasActivas = activas.length === IDS.length;
 
-  /** Prende todas (lo usa el primer clic del toggle). */
+  /** Prende todas las mejoras de una vez. */
   const activarTodas = () => setActivas(IDS);
 
   /** Reemplaza todas de una vez (al guardar la pantalla o al traer las de la cuenta). */

@@ -5,10 +5,9 @@
  *
  * USO: <ToggleAccesibilidad />
  * Cómo se comporta:
- *   · Primer clic (nada activado): prende todas las mejoras y abre el menú.
- *   · Clics siguientes: abren y cierran el menú, sin tocar lo elegido.
+ *   · Clic en el botón: abre o cierra el menú, sin activar ni modificar ninguna mejora.
+ *   · Cada mejora se activa o desactiva explícitamente con su casilla o con «Seleccionar todas».
  *   · Escape o clic afuera cierran el menú; Escape devuelve el foco al botón.
- * Para apagar todo: «Deseleccionar todas» dentro del menú (o en la pantalla /accesibilidad).
  */
 import { useId, useRef } from 'react';
 import { useAccesibilidad } from '../../contexto';
@@ -19,15 +18,14 @@ import { ListaDeAccesibilidad } from './ListaDeAccesibilidad.js';
 import s from './ToggleAccesibilidad.module.css';
 
 export function ToggleAccesibilidad() {
-  const { algunaActiva, activarTodas } = useAccesibilidad();
+  const { algunaActiva } = useAccesibilidad();
   const { open, setOpen, ref } = useDisclosure();
   const botonRef = useRef(null);
   const menuId = useId();
 
-  /** Abre o cierra el menú; si todavía no había nada prendido, prende todo. */
+  /** Abre o cierra el menú sin modificar las mejoras elegidas. */
   function alApretar() {
-    if (!open && !algunaActiva) activarTodas();
-    setOpen(!open);
+    setOpen((abierto) => !abierto);
   }
 
   /** Con Escape el menú se cierra (useDisclosure) y el foco vuelve al botón. */
@@ -51,7 +49,7 @@ export function ToggleAccesibilidad() {
 
       {open && (
         <div id={menuId} className={s.menu}>
-          <ListaDeAccesibilidad />
+          <ListaDeAccesibilidad compacta />
         </div>
       )}
     </div>

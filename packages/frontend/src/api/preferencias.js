@@ -2,7 +2,7 @@
  * SERVICIO de preferencias de la cuenta (GET/PUT /preferencias/accesibilidad).
  *
  * USO: const opciones = await obtenerPreferenciasAccesibilidad();
- *      await guardarPreferenciasAccesibilidad(['graficos', 'texto']);
+ *      await guardarPreferenciasAccesibilidad(['graficos', 'bordes']);
  * Necesitan sesión: el token lo agrega cliente.js. Sirven para colectivos, colaboradoras y admin.
  */
 import { api } from './cliente.js';

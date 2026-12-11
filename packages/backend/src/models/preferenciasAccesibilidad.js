@@ -7,7 +7,6 @@ export const OpcionAccesibilidad = Object.freeze({
   ICONOS: "iconos", // íconos en los errores y en los estados
   BORDES: "bordes", // borde propio en pendiente, rechazado y cerrado
   ANIMACIONES: "animaciones", // menos animaciones
-  TEXTO: "texto", // texto 25% más grande
 });
 
 /**
