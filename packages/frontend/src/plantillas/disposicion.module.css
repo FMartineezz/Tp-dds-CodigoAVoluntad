@@ -29,6 +29,8 @@
 .table td { padding: var(--space-3) var(--space-4); vertical-align: middle; border-top: var(--border-thin); }
 .table tbody tr:first-child td { border-top: 0; }
 .table .actions { width: 1%; white-space: nowrap; }
+/* Columna de estado: tan ancha como su insignia más larga, con la insignia al centro */
+.table .estado { width: 1%; white-space: nowrap; text-align: center; }
 .table td { line-height: 1.5; }
 .table .actions .row { flex-wrap: nowrap; justify-content: flex-end; }
 .person { display: flex; align-items: center; gap: var(--space-3); font-weight: 600; }
@@ -47,6 +49,7 @@
   .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
   .table tr + tr { border-top: var(--border); }
   .table td { border: 0; padding: var(--space-2) var(--space-4); }
+  .table .estado { width: 100%; text-align: left; }
   .table td::before { content: attr(data-l); display: block; font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
   .table td:first-child { padding-top: var(--space-4); }
   .table td:last-child { padding-bottom: var(--space-4); }

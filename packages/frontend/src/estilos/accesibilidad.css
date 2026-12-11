@@ -36,10 +36,6 @@
   background-size: 7px 7px;
 }
 
-:root[data-accesibilidad~='graficos'] [data-barras-barra] {
-  height: 1.625rem;
-}
-
 :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo] {
   container-type: inline-size;
   display: flex;
@@ -47,8 +43,8 @@
   justify-content: center;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -60,30 +56,40 @@
 :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo='pendientes'],
 :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo='rechazadas'] {
   color: var(--ink-900);
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
 }
 
-@container (min-width: 1rem) {
+/* Círculo del color del tramo detrás del número: tapa la textura para que se lea,
+   con el borde esfumado para que no parezca una pastilla pegada encima */
+:root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo] > [data-barras-cantidad] {
+  min-width: 2em;
+  height: 2em;
+  padding-inline: 0.45em;
+  place-items: center;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--fondo-tramo) 78%, transparent 100%);
+}
+
+@container (min-width: 2.25rem) {
   :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo][data-digitos='1'] > [data-barras-cantidad] {
-    display: inline;
+    display: inline-grid;
   }
 }
 
-@container (min-width: 1.55rem) {
+@container (min-width: 2.75rem) {
   :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo][data-digitos='2'] > [data-barras-cantidad] {
-    display: inline;
+    display: inline-grid;
   }
 }
 
-@container (min-width: 2.1rem) {
+@container (min-width: 3.3rem) {
   :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo][data-digitos='3'] > [data-barras-cantidad] {
-    display: inline;
+    display: inline-grid;
   }
 }
 
-@container (min-width: 2.8rem) {
+@container (min-width: 4rem) {
   :root[data-accesibilidad~='graficos'] [data-barras-barra] > [data-tramo][data-digitos='4+'] > [data-barras-cantidad] {
-    display: inline;
+    display: inline-grid;
   }
 }
 

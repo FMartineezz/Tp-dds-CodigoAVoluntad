@@ -105,7 +105,7 @@ export default function PostulacionesCol() {
           <div className={s.celdas}>
             <div role="columnheader">Proyecto</div>
             <div role="columnheader">Perfil</div>
-            <div role="columnheader">Estado</div>
+            <div role="columnheader" className={s.estado}>Estado</div>
           </div>
           <div className={s.acciones} aria-hidden="true" />
         </div>
@@ -120,7 +120,7 @@ export default function PostulacionesCol() {
                 {/* Si se postuló en forma anónima, se marca con una etiqueta */}
                 {postulacion.anonima && <> <Tag tone="outline">Anónima</Tag></>}
               </div>
-              <div role="cell" data-l="Estado"><StatusBadge status={postulacion.estado} /></div>
+              <div role="cell" data-l="Estado" className={s.estado}><StatusBadge status={postulacion.estado} /></div>
             </div>
             {/* Acciones fuera de la tabla: solo las aceptadas tienen una (ir a Mis proyectos) */}
             <div className={s.acciones}>

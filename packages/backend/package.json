@@ -10,7 +10,8 @@
     "test:int": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js test/int",
     "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage",
     "seed": "node seeds/seed.js",
-    "seed:volumen": "node seeds/seed.js --volumen"
+    "seed:volumen": "node seeds/seed.js --volumen",
+    "seed:cuentas": "node seeds/cuentasDePrueba.js"
   },
   "keywords": [],
   "author": "",

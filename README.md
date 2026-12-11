@@ -69,6 +69,16 @@ El backend es la capa responsable de la lógica de negocio, la validación de da
 5. `npm run dev:backend`
 6. La API queda en `http://localhost:8000` (el `SERVER_PORT` del `.env`) y la documentación Swagger en `/api-docs`.
 
+### Keycloak local (login)
+
+```bash
+docker compose -f docker-compose.local.yml up -d   # http://localhost:8080, admin / admin
+```
+
+- La primera vez importa el realm de `deploy/keycloak/realm-CodigoAVoluntad.json`, que ya trae el tema de login con la marca (`deploy/keycloak/themes/cav`). Producción monta la misma carpeta de temas en `docker-compose.yml`.
+- Cuentas de prueba (contraseña `prueba1234`): `admin.prueba`, `colectivo.prueba` y `colaboradora.prueba`. Se crean desde `packages/backend` con `KEYCLOAK_ADMIN_PASSWORD=admin npm run seed:cuentas` (corrélo de nuevo después de cada `npm run seed`). Ese script también le pone el tema a un realm que se haya creado antes de que existiera.
+- Para cambiar el login, editá `deploy/keycloak/themes/cav/login/resources/css/cav.css` y recargá la página: en modo desarrollo Keycloak no guarda los temas en caché.
+
 Para probar la API a mano está la colección de Postman en `docs/CodigoAVoluntad.postman_collection.json`. Las carpetas están en orden: si se corre entera, cada alta guarda su id en una variable de la colección y los requests siguientes lo usan.
 
 ### Tests

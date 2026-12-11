@@ -151,13 +151,13 @@ export default function ProyectosOrg() {
     contenidoDeLaLista = (
       <table className={sh.table}>
         <thead>
-          <tr><th>Proyecto</th><th>Estado</th><th>Postulaciones</th><th>Acciones</th></tr>
+          <tr><th>Proyecto</th><th className={sh.estado}>Estado</th><th>Postulaciones</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           {proyectosVisibles.map((proyecto) => (
             <tr key={proyecto.id}>
               <td data-l="Proyecto"><b>{proyecto.titulo}</b></td>
-              <td data-l="Estado"><StatusBadge status={proyecto.estado} /></td>
+              <td data-l="Estado" className={sh.estado}><StatusBadge status={proyecto.estado} /></td>
               <td data-l="Postulaciones">{celdaDePostulaciones(proyecto)}</td>
               <td className={sh.actions}>
                 <div className={sh.row}>

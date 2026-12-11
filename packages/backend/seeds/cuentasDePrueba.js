@@ -1,4 +1,5 @@
 // Crea (o repara) las tres cuentas de prueba en el Keycloak LOCAL y las vincula con la demo del seed.
+// De paso le pone al realm el tema de login con la marca.
 //
 //   KEYCLOAK_ADMIN_PASSWORD=... npm run seed:cuentas
 //
@@ -83,6 +84,17 @@ async function hacerAdmin(token, idUsuario) {
   await admin(token, `/users/${idUsuario}/role-mappings/realm`, { method: "POST", body: JSON.stringify([rol]) });
 }
 
+/**
+ * Pone el login con la marca (tema «cav», en deploy/keycloak/themes) y en castellano.
+ * El JSON del realm ya lo trae, pero Keycloak solo lo importa al crear el realm: esto arregla los que ya existían.
+ */
+async function usarTemaDeLaMarca(token) {
+  await admin(token, "", {
+    method: "PUT",
+    body: JSON.stringify({ loginTheme: "cav", internationalizationEnabled: true, supportedLocales: ["es"], defaultLocale: "es" }),
+  });
+}
+
 /** Une la cuenta con su documento de la demo (y se la saca a cualquier otro que la tuviera). */
 async function vincular(idUsuario, { coleccion, filtro, usuario }) {
   const db = mongoose.connection.db;
@@ -101,6 +113,8 @@ async function main() {
   await MongoDBClient.connect();
   try {
     const token = await tokenDeAdmin();
+    await usarTemaDeLaMarca(token);
+    console.log("✓ login con el tema cav");
     for (const cuenta of CUENTAS) {
       const id = await asegurarUsuario(token, cuenta);
       if (cuenta.admin) await hacerAdmin(token, id);
